@@ -101,11 +101,13 @@ function renderOvL(){
 }
 function openBal(){setOv('L',true);$('#ovL').scrollTop=0;}
 $('#ovLX').onclick=()=>setOv('L',false);
+/* 定時重畫之後，鍵盤焦點留返喺同一粒掣 */
+function keepFocus(el,draw){const i=[...el.querySelectorAll('button')].indexOf(document.activeElement);draw();const b=i<0?null:el.querySelectorAll('button')[i];if(b)b.focus({preventScroll:true});}
 function renderOvR(){
   const el=$('#ovR');el.hidden=!ovOpen.R;if(!ovOpen.R)return;
   const its=S.items.filter(i=>['plant','animal'].includes(CAT[i.type].kind)).sort((a,b)=>(CAT[a.type].kind==='animal'?0:1)-(CAT[b.type].kind==='animal'?0:1)||a.uid-b.uid);
-  el.innerHTML=`<h4>${L('瓶內','In jar')} · ${its.filter(i=>i.alive).length}</h4>`+(its.length?its.map(it=>{const [t,c]=statusOf(it);
-    return`<button class="ovrow${S.sel===it?' on':''}" data-u="${it.uid}" title="${esc(t)}"><i class="${c}"></i><span>${esc(label(it))}</span><em>${it.alive?Math.round(it.health*100)+'%':'✕'}</em><span class="mini"><b style="width:${it.health*100}%;background:var(--${c==='bad'?'bad':c==='warn'?'warn':'good'})"></b></span></button>`;}).join(''):`<p class="ovnote">${L('空的','Empty')}</p>`);
+  keepFocus(el,()=>{el.innerHTML=`<h4>${L('瓶內','In jar')} · ${its.filter(i=>i.alive).length}</h4>`+(its.length?its.map(it=>{const [t,c]=statusOf(it);
+    return`<button class="ovrow${S.sel===it?' on':''}" data-u="${it.uid}" title="${esc(t)}"><i class="${c}"></i><span>${esc(label(it))}</span><em>${it.alive?Math.round(it.health*100)+'%':'✕'}</em><span class="mini"><b style="width:${it.health*100}%;background:var(--${c==='bad'?'bad':c==='warn'?'warn':'good'})"></b></span></button>`;}).join(''):`<p class="ovnote">${L('空的','Empty')}</p>`);});
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.uid==b.dataset.u);if(it)select(it,null,b);});
 }
 function fitOverlays(){const m=$('#meters'),st=$('#stage');if(m)st.style.setProperty('--mh',(m.offsetHeight+20)+'px');
@@ -190,7 +192,7 @@ const FIX={
   seal:[['密封保濕','Seal to hold moisture'],()=>{S.sealed=true;}],
   wc:[['立即換 30% 水','Change 30% now'],()=>{const c=S.c;c.NH3*=.7;c.NO3*=.7;c.detritus*=.85;c.algae*=.9;logEv('立即換了 30% 水','Changed 30% of the water','muted');}],
   feedLess:[['每日少餵 1 份','Feed 1 less a day'],()=>{S.feed=Math.max(0,S.feed-1);}],
-  feedMore:[['每日多餵 0.5 份','Feed 0.5 more a day'],()=>{S.feed+=.5;}],
+  feedMore:[['每日多餵 0.5 份','Feed 0.5 more a day'],()=>{S.feed=Math.min(10,S.feed+.5);}],
   feedNow:[['立即餵食','Feed now'],()=>$('#feedBtn').click()],
   lightLess:[['光照減 2 小時','2 h less light'],()=>{S.light=Math.max(4,S.light-2);}],
   lightMore:[['光照加 2 小時','2 h more light'],()=>{S.light=Math.min(18,S.light+2);}],
@@ -232,11 +234,11 @@ $('#status').onclick=()=>{issueOpen=!issueOpen;renderIssuePop();};
 function renderIssuePop(){
   const pop=$('#issuePop');if(!issueOpen){pop.hidden=true;return;}
   const list=liveIssues();pop.hidden=false;
-  pop.innerHTML=`<div class="ed-head"><b style="margin-right:auto">${list.length?L(`${list.length} 個問題`,`${list.length} issue${list.length>1?'s':''}`):L('沒有問題','All good')}</b><button class="x" id="issX" aria-label="${L('關閉','Close')}">×</button></div>
+  keepFocus(pop,()=>{pop.innerHTML=`<div class="ed-head"><b style="margin-right:auto">${list.length?L(`${list.length} 個問題`,`${list.length} issue${list.length>1?'s':''}`):L('沒有問題','All good')}</b><button class="x" id="issX" aria-label="${L('關閉','Close')}">×</button></div>
     ${S.real?`<p class="lede">${L('這是真實的瓶：以下只是建議，你按才會改模擬。','This is a real tank: these are suggestions and only change the simulation if you tap them.')}</p>`:''}
     ${list.length?list.map((x,i)=>`<div class="issue ${x.cls}"><div class="bh"><b>${esc(x.t)}</b>${x.items?`<button class="linkbtn" data-see="${i}">${L('去看','Show')}</button>`:`<button class="linkbtn" data-bal="1">${L('分析','Details')}</button>`}</div>
       ${x.d?`<p>${esc(x.d)}</p>`:''}${x.extra?`<p>${esc(x.extra)}</p>`:''}${x.fixes.length?`<div class="fixes">${x.fixes.filter(f=>FIX[f]).map(f=>`<button data-fix="${f}">${N(FIX[f][0])}</button>`).join('')}</div>`:''}</div>`).join('')
-      :`<p class="lede">${L('現在沒有生物受壓，讀數都正常。','Nothing is stressed and all readings are normal.')}</p>`}`;
+      :`<p class="lede">${L('現在沒有生物受壓，讀數都正常。','Nothing is stressed and all readings are normal.')}</p>`}`;});
   $('#issX').onclick=()=>{issueOpen=false;renderIssuePop();};
   pop.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const f=FIX[b.dataset.fix];f[1]();toast(L('已處理：','Done: ')+N(f[0]));renderAll();save();renderIssuePop();});
   pop.querySelectorAll('[data-see]').forEach(b=>b.onclick=()=>{const x=list[+b.dataset.see],it=x.items[0];issueOpen=false;pop.hidden=true;
@@ -310,18 +312,18 @@ $('#shareBtn').onclick=async()=>{
 async function checkShareLink(){
   const m=location.hash.match(/^#s=([\w-]+)$/);if(!m)return;
   history.replaceState(null,'',location.pathname+location.search);
-  let d;try{d=await unpackJar(m[1]);if(!d||!Array.isArray(d.items))throw 0;}catch(e){toast(L('這條分享連結不完整，無法開啟','This share link is incomplete and cannot be opened'));return;}
-  d.real=false;d.chal=null;d.deathN=0;d.items=d.items.filter(o=>CAT[o.type]);const name=String(d.name||L('朋友的瓶','A friend\'s jar')).slice(0,24);d.name=name;
+  let d;try{const o=await unpackJar(m[1]);if(!o||!Array.isArray(o.items))throw 0;d=cleanSnap(o);}catch(e){toast(L('這條分享連結不完整，無法開啟','This share link is incomplete and cannot be opened'));return;}
+  d.real=false;d.chal=null;d.deathN=0;d.items.forEach(o=>{o.d0=d.day;});const name=d.name||L('朋友的瓶','A friend\'s jar');d.name=name;
   const cnt={};d.items.forEach(o=>{if(['plant','animal'].includes(CAT[o.type].kind))cnt[o.type]=(cnt[o.type]||0)+1;});
   const life=Object.entries(cnt).map(([t,n])=>`${N(CAT[t].name)} ×${n}`).join(L('、',', '));
   const mk=d.mode==='aqua'?'aqua':(d.level>0?'palu':'rain'),modeN=N({aqua:['水族','Aquatic'],rain:['雨林','Rainforest'],palu:['水陸','Paludarium']}[mk]);
   const snapOf=i=>i===S.cur?snapshot():S.jars[i],names=jarNames();
-  const slots=[0,1,2].map(i=>{const j=snapOf(i),n=j?(j.items||[]).length:0;return{i,n,real:!!(j&&j.real)||!!jarLock(i)};});
+  const slots=[0,1,2].map(i=>{const j=snapOf(i),n=j?(j.items||[]).length:0;const lock=!!jarLock(i);return{i,n,lock,real:!!(j&&j.real)||lock};});
   const def=(slots.find(s=>!s.n&&!s.real)||{}).i;
   const dl=openDlg(`<h4>${L('朋友分享了個生態瓶','A friend shared an eco jar')}</h4>
     <p class="sum"><b>${esc(name)}</b> · ${modeN} · ${d.V} L<br><span class="lede">${life||L('還沒有生物','No living things yet')}</span></p>
     <p class="lede">${L('選放入你哪個瓶：','Choose which of your jars to put it in:')}</p>
-    <fieldset class="slots">${slots.map(s=>`<label><input type="radio" name="slot" value="${s.i}" ${s.real?'disabled':''} ${s.i===def?'checked':''}><span>${esc(names[s.i])} <small>${s.real?L('真實的瓶，不會取代','real tank, never replaced'):s.n?L(`會取代裡面 ${s.n} 樣東西`,`replaces ${s.n} thing${s.n>1?'s':''} inside`):L('空','empty')}</small></span></label>`).join('')}</fieldset>
+    <fieldset class="slots">${slots.map(s=>`<label><input type="radio" name="slot" value="${s.i}" ${s.real?'disabled':''} ${s.i===def?'checked':''}><span>${esc(names[s.i])} <small>${s.lock?L('未解鎖','locked'):s.real?L('真實的瓶，不會取代','real tank, never replaced'):s.n?L(`會取代裡面 ${s.n} 樣東西`,`replaces ${s.n} thing${s.n>1?'s':''} inside`):L('空','empty')}</small></span></label>`).join('')}</fieldset>
     <div class="acts"><button class="btn" data-close>${L('不用了','No thanks')}</button><button class="btn primary" id="cpyGo" ${def==null?'disabled':''}>${L('複製這個瓶','Copy this jar')}</button></div>`);
   const go=dl.querySelector('#cpyGo');dl.querySelectorAll('[name=slot]').forEach(r=>r.onchange=()=>go.disabled=false);
   go.onclick=()=>{const r=dl.querySelector('[name=slot]:checked');if(!r)return;const i=+r.value;if(slots[i].real)return;

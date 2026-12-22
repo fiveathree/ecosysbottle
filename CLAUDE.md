@@ -46,7 +46,9 @@ npm test             # build + automated tests (needs `npm install` once)
 - `localStorage['ecojar.v4']` = `{cur, jars[3], ana}`, with migration from v2.
 - Overlay prefs: `ecojar.ov`.
 - Language: `ecojar.lang`. Header: Share and language live in the 「⋯」 menu (`#moreMenu`). Day/night view lock: `ecojar.dn`. Use the `pref` helper (data.js) for these per-viewer settings.
-- New per-jar state must be added to `SNAP_KEYS` in `ui.js` (e.g. `fan`, `chal`, `deathN`). Shared links and split/trial copies clear `chal` and `deathN`.
+- New per-jar state must be added to `SNAP_KEYS` in `ui.js` (e.g. `fan`, `chal`, `deathN`), with a range in `SNAP_NUM` / a list in `SNAP_OPT` (otherwise it is stored as a boolean). Per-item state goes in `snapshot()` and `cleanSnap()`. Shared links and split/trial copies clear `chal` and `deathN`.
+- `cleanSnap(d)` is the only way in for share links and saves: it copies known fields only and clamps them. Never use raw link/save data in HTML or the simulation.
+- An unreadable save is copied to `ecojar.v4.bad` and a new jar opens.
 
 ## Conventions
 - Keep it a single page: there is no npm runtime dependency.

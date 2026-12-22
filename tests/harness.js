@@ -3,8 +3,10 @@ const {JSDOM}=require('jsdom');
 const THREE=require('three');
 const {read,bundleJs}=require('../build.js');
 
-function boot(){
-  const dom=new JSDOM('<!doctype html><html><body>'+read('body.html')+'</body></html>',{runScripts:'outside-only',url:'http://localhost/'});
+/* hash＝網址 #…；store＝開機前放入 localStorage 嘅資料 */
+function boot(hash='',store={}){
+  const dom=new JSDOM('<!doctype html><html><body>'+read('body.html')+'</body></html>',{runScripts:'outside-only',url:'http://localhost/'+hash});
+  for(const k in store)dom.window.localStorage.setItem(k,store[k]);
   const w=dom.window;
   class FakeRenderer{constructor(o){this.domElement=(o&&o.canvas)||w.document.createElement('canvas');this.shadowMap={};this.capabilities={};}
     setSize(){}setPixelRatio(){}render(){}setClearColor(){}dispose(){}}
@@ -18,7 +20,7 @@ function boot(){
   if(w.HTMLDialogElement){w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};}
   w.CompressionStream=globalThis.CompressionStream;w.DecompressionStream=globalThis.DecompressionStream;
   w.Response=globalThis.Response;w.Blob=globalThis.Blob;w.TextEncoder=globalThis.TextEncoder;w.TextDecoder=globalThis.TextDecoder;
-  w.eval('(()=>{\n'+bundleJs()+'\nwindow.__T={S,CAT,PRESETS,step,trialState,runTrial,autoBalance,addItem,loadPreset,buildJar,resetChem,moveDoomed,packJar,unpackJar,snapshot,switchJar,PLAY,CHAL,startChal,playTick,travelPreview,fastForward,renderPlay,lockOf,presetLock,addFromCatalog,setUnlockAll,taskFlag,$};\n})();');
+  w.eval('(()=>{\n'+bundleJs()+'\nwindow.__T={w:window,KEY,cleanSnap:typeof cleanSnap==="function"?cleanSnap:null,emptyJar,restoreSnap,budgets,renderBalance,renderOvR,S,CAT,PRESETS,step,trialState,runTrial,autoBalance,addItem,loadPreset,buildJar,resetChem,moveDoomed,packJar,unpackJar,snapshot,switchJar,PLAY,CHAL,startChal,playTick,travelPreview,fastForward,renderPlay,lockOf,presetLock,addFromCatalog,setUnlockAll,taskFlag,$,frame};\n})();');
   return w.__T;
 }
 

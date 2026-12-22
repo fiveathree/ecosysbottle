@@ -35,7 +35,7 @@ function randName(){const used=new Set(S.items.map(i=>i.name));const free=PET_NA
 function makeItem(type,params){
   const c=CAT[type];
   const P=Object.assign({},c.params,params||{});if(VARIANTS[type]&&P.v==null)P.v=Math.floor(Math.random()*VARIANTS[type].length);
-  const it={uid:S.uid++,type,n:0,name:'',params:P,health:1,satiety:1,wt:Math.floor(Math.random()*6),nShort:0,alive:true,stress:'',lastProd:0,rx:0,rz:0,deadT:0};
+  const it={uid:S.uid++,type,n:0,name:'',params:P,health:1,satiety:1,wt:Math.floor(Math.random()*6),nShort:0,alive:true,stress:'',lastProd:0,rx:0,rz:0,deadT:0,d0:S.day}; // d0＝第幾日放入嚟，成就同收藏用
   const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.75;it.rx=Math.cos(a)*r;it.rz=Math.sin(a)*r;
   return it;
 }
@@ -256,11 +256,14 @@ function breedStep(st){const cap=breedCap(st);
   const types={};for(const it of aliveIn(st,'animal'))(types[it.type]=types[it.type]||[]).push(it);
   const an=aliveIn(st,'animal'),landNeed=an.filter(i=>!isWater(i)&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
   const flakeNeed=an.filter(i=>flakeFed(i.type)).reduce((s,i)=>s+i.params.food*(i.age!=null&&i.age<4?.5:1),0),flakeSupply=st.mode==='aqua'?st.feed:Math.max(0,st.feed-landNeed*1.1);
+  // 刮藻食殘渣嘅（蝦、螺）：瓶入面嘅存糧夠全部水中動物連新一窩食一日先生
+  const c=st.c,waterNeed=an.filter(isWater).reduce((s,i)=>s+i.params.food,0),stock=c.algae+c.detritus+c.flake;
   let total=Object.values(types).reduce((s,a)=>s+a.length,0);
   for(const [t,list] of Object.entries(types)){
     const p=list[0].params;if(!(p.breedDays>0)||list.length<2||list.length>=cap.each||total>=cap.total)continue;
     if(isWater(list[0])&&wLOf(st)<=0)continue;
     if(flakeFed(t)&&flakeNeed+p.food*(p.litter||1)>flakeSupply)continue;
+    if(isWater(list[0])&&!flakeFed(t)&&waterNeed+p.food*(p.litter||1)>stock)continue;
     const adults=list.filter(i=>(i.age==null||i.age>=4)&&i.health>.8&&i.satiety>.9&&!i.stress);
     if(adults.length<2)continue;
     if(Math.random()<(adults.length/2)/(p.breedDays*24)){
@@ -302,6 +305,8 @@ function scoreRun(cfg){
     for(const it of st.items){if(!it.alive||!it.stress)continue;const k=CAT[it.type].kind;s+=k==='animal'?3:k==='plant'?.3:.1;}
     const c=st.c;if(wL>0){if(c.algae>35)s+=.5;if(c.NH3/wL>.25)s+=1;if(c.O2/wL<3)s+=1;}if(st.mode==='rain'&&c.mould>15)s+=.5;}
   for(const d of st.deaths)s+=CAT[d.type].kind==='animal'?1000:CAT[d.type].kind==='plant'?40:10;
+  // 試算淨係 5 日，未夠時間餓死；飽肚度跌緊就即係長期唔夠食
+  for(const it of st.items)if(it.alive&&CAT[it.type].kind==='animal')s+=Math.max(0,.6-it.satiety)*40;
   const e=cfg.env,b=cfg.base;let cost=cfg.add.length*.5+(cfg.wcNow?.6:0);
   for(const k of ['pump','filter','heater','fan','heat','sealed'])if(e[k]!==b[k])cost+=1;
   cost+=Math.abs(e.feed-b.feed)*.25+Math.abs(e.light-b.light)*.15+Math.abs(e.mist-b.mist)*.25+Math.abs(e.wc-b.wc)*.03;

@@ -181,7 +181,7 @@ function setLevel(v){if(v===S.level)return;
 function emptyJar(){
   S.items.forEach(i=>disposeObj(i.g));S.items=[];S.sel=null;S.report=null;
   S.terra=null;
-  Object.assign(S,{chal:null,filled:false,level:0,feed:0,pump:false,filter:false,heater:false,fan:false,mist:0,heat:false,wc:0,hour:6,day:1});
+  Object.assign(S,{chal:null,filled:false,level:0,feed:0,pump:false,filter:false,heater:false,fan:false,mist:0,heat:false,wc:0,hour:6,day:1,deathN:0});
   buildJar({keepCam:true});resetChem(S);S.log=[];logEv('已清空瓶子','Emptied the jar','muted');
   renderAll();save();toast(S.mode==='aqua'?L('已清空，連水都沒有','Emptied: no water, nothing inside'):L('已清空，連泥都沒有','Emptied: no soil, nothing inside'));
 }
@@ -311,7 +311,7 @@ function rangeRow(l,lo,hi,cur,min,max,u){const X=v=>clamp((v-min)/(max-min),0,1)
   return`<div class="pair"><span>${l}</span><span class="track"><span style="margin-left:${X(lo)}%;width:${Math.max(0,X(hi)-X(lo))}%;background:var(--good);opacity:.5"></span><i style="left:calc(${X(cur)}% - 1px)"></i></span><span class="n">${fx(lo,0)}–${fx(hi,0)}${u}</span></div>`;}
 function bud(cls,title,right,body,text){return{cls,title,right,html:`<div class="bud ${cls}"><div class="bh"><b>${title}</b><span>${right}</span></div>${body}<p>${text}</p></div>`};}
 const rate=(r,good=1.2,ok=.8)=>r>=good?'good':r>=ok?'warn':'bad';
-function budgets(){
+function budgets(fc=forecast(72)){
   const aq=S.mode==='aqua',c=S.c,wL=wLOf(S),L24=Math.min(24,S.light),E=envInfo(S),tr=MATS[S.mat].tr;
   const wl=(WX[S.wxMode==='auto'?typicalWx(S.region):S.wxMode]||WX.cloudy).light,lm=tr*wl*regionOf(S).light,q=clamp(1+.04*(c.T-25),.5,1.6),out=[];
   const lightNote=L(`按 ${L24} 小時光照、${MATS[S.mat].n[0]}透光 ${Math.round(tr*100)}%、${S.wxMode==='auto'?'平均天氣':WX[S.wxMode].n[0]}計`,`Using ${L24} h of light, ${MATS[S.mat].n[1].toLowerCase()} at ${Math.round(tr*100)}%, ${S.wxMode==='auto'?'average weather':WX[S.wxMode].n[1].toLowerCase()}`);
@@ -342,9 +342,11 @@ function budgets(){
     if(wIn>0){const r2=(cap+upt)/wIn,m2=Math.max(wIn,cap+upt,.01);
       out.push(bud(rate(r2),pre+L('排泄物（氨，每日）','Ammonia per day'),fx(r2,2)+'×',pairRow(L('產生','Made'),wIn,m2,'var(--warn)','mg')+pairRow(L('處理','Removed'),cap+upt,m2,'var(--leaf)','mg'),
         (r2>=1.2?L('硝化菌和水草處理得來。','Bacteria and plants keep up.'):r2>=.8?L('剛剛好，餵多了就會累積氨。','Just enough; overfeeding will build ammonia.'):L('氨會累積：加硝化菌、底沙、石頭或者開過濾。','Ammonia will build up: add bacteria, substrate, rock or a filter.'))+`<br><span class="lede">${L('細菌附著面','Bacteria surface')} ×${fx(E.surf,2)}${S.filter?L('，過濾器幫忙',', filter helping'):''}</span>`));}
-    if(need>0){const algaeDay=S.hist.slice(-24).reduce((s,h)=>s+(h.grown||0),0),sup=feedW+algaeDay+c.detritus*.1,r3=sup/need,m3=Math.max(need,sup,.1);
+    if(need>0){// 藻類用預測第 3 日嘅生長（新瓶未有紀錄）；主要食飼料嘅（海馬、水母…）唔可以當藻類係佢哋嘅糧，w 係消化率
+      const algaeDay=fc.st.hist.slice(-24).reduce((s,h)=>s+(h.grown||0),0),picky=A.reduce((s,it)=>{const d=CAT[it.type].diet;return s+(d.flake&&(d.algae||0)<=.3&&!d.detritus?it.params.food/d.flake:0);},0);
+      const all=(feedW+algaeDay)/need,short=picky>0&&feedW/picky<all;if(short)need=picky;const sup=short?feedW:feedW+algaeDay,r3=sup/need,m3=Math.max(need,sup,.1);
       out.push(bud(rate(r3),pre+L('食物（每日）','Food per day'),fx(r3,2)+'×',pairRow(L('需要','Needed'),need,m3,'var(--muted)',L('份',''))+pairRow(L('供應','Supplied'),sup,m3,'var(--accent)',L('份','')),
-        r3>=1.2?L('食物夠。','Enough food.'):r3>=.8?L('食物勉強夠。','Barely enough food.'):L('不夠吃：增加餵食，或者選吃藻的蝦和螺。','Not enough: feed more, or choose algae-eating shrimp and snails.')));}
+        r3>=1.2?L('食物夠。','Enough food.'):r3>=.8?L('食物勉強夠。','Barely enough food.'):short?L('主要吃飼料的動物不夠吃：增加每日餵食。','Not enough for the animals that live on fish food: feed more.'):L('不夠吃：增加餵食，或者選吃藻的蝦和螺。','Not enough: feed more, or choose algae-eating shrimp and snails.')));}
   }
   if(!aq){
     const P=alive.filter(i=>!isWater(i)&&CAT[i.type].kind==='plant'),A=alive.filter(i=>!isWater(i)&&CAT[i.type].kind==='animal'),M=alive.filter(i=>i.type==='soilmic');
@@ -357,8 +359,9 @@ function budgets(){
       out.push(bud(cls,L('陸地 · 氧氣和二氧化碳','Land · O₂ and CO₂'),fx(r,2)+'×',pairRow(L('植物產氧','Plants make'),o2In,mx,'var(--o2)','mg')+pairRow(L('全部耗氧','All use'),o2Out,mx,'var(--muted)','mg'),
         S.sealed?(r>=1.1?L('密封也可以：植物吃走的二氧化碳多於動物呼出的。','Works sealed: plants remove more CO₂ than animals exhale.'):L('密封會令二氧化碳不斷上升，要開網蓋或加植物。','Sealed, CO₂ keeps rising: open the mesh lid or add plants.')):L('開了口，空氣會自然交換。','The lid is open, so air exchanges naturally.')));}
     if(wIn>0){const r2=cap/wIn,m2=Math.max(wIn,cap,.01);
-      out.push(bud(rate(r2),L('陸地 · 排泄物（每日）','Land · droppings per day'),fx(r2,2)+'×',pairRow(L('產生','Made'),wIn,m2,'var(--warn)',L('份',''))+pairRow(L('分解','Broken down'),cap,m2,'var(--leaf)',L('份','')),
-        r2>=1.2?L('分解者處理得切。','Decomposers keep up.'):L('排泄物會堆積、生霉：加土壤菌群、鼠婦或者泥土。','Droppings will pile up and mould: add soil microbes, isopods or soil.')));}
+      const damp=c.hum>80; // 濕度 80% 以下唔會生霉（stepLand），排泄物堆積只係要留意
+      out.push(bud(rate(r2)==='bad'&&!damp?'warn':rate(r2),L('陸地 · 排泄物（每日）','Land · droppings per day'),fx(r2,2)+'×',pairRow(L('產生','Made'),wIn,m2,'var(--warn)',L('份',''))+pairRow(L('分解','Broken down'),cap,m2,'var(--leaf)',L('份','')),
+        r2>=1.2?L('分解者處理得切。','Decomposers keep up.'):!damp?L('排泄物會慢慢堆積；現在夠乾，不會生霉。加鼠婦或者土壤菌群就能清理。','Droppings will slowly pile up; it is dry enough not to mould. Isopods or soil microbes would clear them.'):L('排泄物會堆積、生霉：加土壤菌群、鼠婦或者泥土。','Droppings will pile up and mould: add soil microbes, isopods or soil.')));}
     if(need>0){const fl=S.feed*(()=>{const fw=alive.filter(i=>isWater(i)&&CAT[i.type].kind==='animal'&&CAT[i.type].diet.flake).reduce((s,i)=>s+i.params.food,0);return need/(need+fw||1);})(),r3=fl/need,m3=Math.max(need,fl,.1);
       out.push(bud(rate(r3),L('陸地 · 食物（每日）','Land · food per day'),fx(r3,2)+'×',pairRow(L('需要','Needed'),need,m3,'var(--muted)',L('份',''))+pairRow(L('餵食','Fed'),fl,m3,'var(--accent)',L('份','')),r3>=1.2?L('夠吃。','Enough food.'):r3>=.8?L('勉強夠。','Barely enough.'):L('不夠吃，增加每日餵食。','Not enough: feed more.')));}
     const hr2=rangeOf('hum',A);if(hr2){const ok=c.hum>=hr2[0]&&c.hum<=hr2[1],bad=hr2[0]>hr2[1];
@@ -376,14 +379,14 @@ function renderBalance(){
   if(aq&&!wL){$('#pane-bal').innerHTML=`<div class="verdict"><div><b>${L('未注水','No water yet')}</b>${L('可以先鋪底沙、擺石頭，再在「加入」注水。','Lay substrate and stones, then fill it from the Add tab.')}</div></div>`;return;}
   const anyLife0=S.items.some(i=>i.alive&&['plant','animal'].includes(CAT[i.type].kind));
   if(!anyLife0){$('#pane-bal').innerHTML=`<p class="lede compactnote">${L('還沒有生物，加入植物或者動物之後才有平衡分析。','Nothing living yet. Add plants or animals to see the balance.')}</p>`;return;}
-  const items=budgets(),fc=forecast(72);
+  const fc=forecast(72),items=budgets(fc);
   const bads=items.filter(x=>x.cls==='bad').length+(fc.deaths.length?1:0),warns=items.filter(x=>x.cls==='warn').length;
   const anyLife=S.items.some(i=>i.alive&&['plant','animal'].includes(CAT[i.type].kind));
   let vt,vb;
   if(!anyLife){vt=L('還沒有生物','Nothing living yet');vb=L('到「加入」由造景開始佈置，再放植物和動物。','Start with hardscape in the Add tab, then plants and animals.');}
   else if(!bads&&!warns){vt=S.sealed?L('可以長期密封自給自足','Can run sealed indefinitely'):L('生態平衡','Balanced');vb=L('氧氣、排泄物和食物循環都閉合得到。','The oxygen, waste and food cycles all close.');}
   else if(!bads){vt=L('基本平衡，有些邊緣','Mostly balanced');vb=L('可以運作，但留意黃色項目。','It works, but watch the amber items.');}
-  else{vt=L('未能自給自足','Not self-sustaining');vb=L(`有 ${bads} 項不平衡。跟著紅色項目調整，或者按「一鍵平衡」。`,`${bads} item${bads>1?'s are':' is'} out of balance. Fix the red items or tap Auto-balance.`);}
+  else{vt=fc.deaths.length?L('未能自給自足','Not self-sustaining'):L('長期未能自給自足','Not sustainable long term');vb=(fc.deaths.length?'':L('現在沒有即時危險，但','No immediate danger, but '))+L(`有 ${bads} 項不平衡。跟著紅色項目調整，或者按「一鍵平衡」。`,`${bads} item${bads>1?'s are':' is'} out of balance. Fix the red items or tap Auto-balance.`);}
   const reasons=Object.entries(fc.stress).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([r,n])=>L(`${SS(r)}（${n} 隻·小時）`,`${SS(r)} (${n} animal-hours)`)).join(L('、',', '));
   const parts=[];
   if(wL>0)parts.push(L(`水中溶氧最低 ${fx(fc.mn.wo2)} mg/L，氨最高 ${fx(fc.mx.wnh3,2)} mg/L`,`water O₂ low ${fx(fc.mn.wo2)} mg/L, ammonia high ${fx(fc.mx.wnh3,2)} mg/L`));
@@ -500,23 +503,49 @@ function renderEnv(){
   pe.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{S.shape=b.dataset.shape;buildJar();renderEnv();renderJarList();renderEditor();save();toast(L('已換成','Changed to ')+N(SHAPES[S.shape].n));});
   pe.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{S.mat=b.dataset.mat;buildJar({keepCam:true});renderEnv();save();toast(L('已換成','Changed to ')+N(MATS[S.mat].n));});
   $('#e-presets').onclick=()=>$('#presetBtn').click();
-  $('#e-restart').onclick=()=>{S.items=S.items.filter(i=>{if(!i.alive){disposeObj(i.g);return false;}return true;});resetChem(S);S.hour=6;S.day=1;S.log=[];S.items.forEach(i=>{i.health=1;i.satiety=1;});renderAll();toast(L('時間重新開始','Time restarted'));};
+  $('#e-restart').onclick=()=>{S.items=S.items.filter(i=>{if(!i.alive){disposeObj(i.g);return false;}return true;});resetChem(S);Object.assign(S,{hour:6,day:1,log:[],deathN:0,chal:null});S.items.forEach(i=>{i.health=1;i.satiety=1;i.d0=1;});renderAll();toast(L('時間重新開始','Time restarted'));};
 }
 function renderAll(){if(S.build)renderBuildBar();if(typeof renderOv==='function'){renderOv();renderIssuePop();}if(popIt)renderPop();renderChrome();renderJarSeg();renderModeSeg();renderSpeed();renderCatalog();renderJarList();renderEditor();renderEnv();renderMeters();if(ovOpen.L)renderBalance();}
 
 /* ================= 三個瓶 & 儲存 ================= */
 const SNAP_KEYS=['customRegion','terra','region','real','mode','V','shape','mat','sealed','light','feed','pump','filter','heater','fan','wc','mist','heat','water','filled','level','hillH','breed','wxMode','wx','hour','day','chal','deathN'];
+/* 瓶資料入閘檢查：分享連結同存檔都唔可以信（可以俾人改過，或者寫到一半壞咗）。
+   只抄認得嘅欄位，數字、選項唔啱就用預設，所以後面畫 HTML 同模擬都收唔到古怪嘢。加新嘅瓶狀態要喺呢度加規則。 */
+const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+const numIn=(v,def,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):def;
+const SNAP_NUM={V:[1,2000],light:[0,24],feed:[0,10],wc:[0,50],mist:[0,6],level:[0,14],hillH:[0,14],hour:[0,23],day:[1,1e6],deathN:[0,1e6]};
+const SNAP_OPT={region:REGIONS,mode:PRESETS,shape:SHAPES,mat:MATS,wx:WX,wxMode:Object.assign({auto:1},WX),water:{fresh:1,salt:1}};
+const REGION_NUM={t:[-20,50],sw:[0,30],hum:[0,100],light:[0,2],rain:[0,5],fog:[0,5],snow:[0,5]};
+const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'?x:{};
+const plainRow=r=>Object.fromEntries(Object.entries(obj(r)).filter(([,v])=>typeof v==='boolean'||typeof v==='number'&&isFinite(v)));
+function cleanParams(type,p){const c=CAT[type],defs=Object.fromEntries(GROUPS[c.g]||[]),out={};
+  for(const [k,v] of Object.entries(obj(p))){if(!(k==='v'||own(defs,k)||own(c.params||{},k))||typeof v!=='number'||!isFinite(v))continue;
+    const d=k==='v'?null:PD[defs[k]];out[k]=k==='v'?Math.abs(Math.round(v)):d?clamp(v,d.min,d.max):v;}
+  return out;}
+function cleanTerra(t){const n=TN*TN;if(!t||t.n!==TN||arr(t.h).length!==n||arr(t.m).length!==n)return null;
+  return{n:TN,h:t.h.map(v=>numIn(v,0,0,40)),m:t.m.map(v=>own(TMATS,String(v))?+v:0)};}
+function cleanSnap(d){
+  if(!d||typeof d!=='object')return null;const b=blankSnap(),o={};
+  for(const k of SNAP_KEYS){const v=d[k];o[k]=SNAP_NUM[k]?numIn(v,b[k]||0,...SNAP_NUM[k]):SNAP_OPT[k]?(own(SNAP_OPT[k],v)?v:b[k]):v==null?b[k]||false:!!v;}
+  if(d.filled==null)o.filled=true; // 舊存檔冇呢個欄位，嗰陣啲瓶一定有水
+  o.terra=cleanTerra(d.terra);
+  o.customRegion=d.customRegion?Object.assign({name:String(d.customRegion.name||'').slice(0,14)},Object.fromEntries(Object.entries(REGION_NUM).map(([k,r])=>[k,numIn(d.customRegion[k],CUSTOM_DEF[k],...r)]))):null;
+  const ch=obj(d.chal);o.chal=CHAL.some(x=>x.id===ch.id)?Object.assign(plainRow(ch),{id:ch.id}):null;
+  o.name=String(d.name||'').slice(0,24);o.c=plainRow(d.c);o.hist=arr(d.hist).slice(-120).map(plainRow);
+  o.log=arr(d.log).slice(0,40).filter(l=>l&&Array.isArray(l.t)).map(l=>({t:[String(l.t[0]),String(l.t[1])],c:['good','bad','warn','muted'].includes(l.c)?l.c:'muted',d:numIn(l.d,1,1,1e6),h:numIn(l.h,0,0,23)}));
+  o.items=arr(d.items).filter(i=>i&&own(CAT,i.type)).slice(0,500).map(i=>({type:i.type,params:cleanParams(i.type,i.params),name:String(i.name||'').slice(0,14),n:numIn(i.n,0,0,1e6),
+    health:numIn(i.health,1,0,1),satiety:numIn(i.satiety,1,0,1),rx:numIn(i.rx,undefined,-2,2),rz:numIn(i.rz,undefined,-2,2),age:numIn(i.age,undefined,0,10),up:i.up?1:0,d0:numIn(i.d0,1,1,1e6)}));
+  return o;}
 function snapshot(){if(S.terra)delete S.terra._info;const o={name:S.jarName,c:Object.assign({},S.c),log:S.log.slice(0,40),hist:S.hist.slice(-120),
-  items:S.items.filter(i=>i.alive).map(i=>({type:i.type,params:i.params,name:i.name||'',n:i.n,health:+i.health.toFixed(3),satiety:+i.satiety.toFixed(3),rx:+i.rx.toFixed(3),rz:+i.rz.toFixed(3),age:i.age,up:i.userPlaced?1:0}))};
+  items:S.items.filter(i=>i.alive).map(i=>({type:i.type,params:i.params,name:i.name||'',n:i.n,health:+i.health.toFixed(3),satiety:+i.satiety.toFixed(3),rx:+i.rx.toFixed(3),rz:+i.rz.toFixed(3),age:i.age,up:i.userPlaced?1:0,d0:i.d0}))};
   SNAP_KEYS.forEach(k=>o[k]=S[k]);return o;}
 function restoreSnap(d){
+  d=cleanSnap(d);
   camStop();S.items.forEach(i=>disposeObj(i.g));S.items=[];S.sel=null;S.report=null;
-  SNAP_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=d[k];});S.jarName=d.name||'';if(d.fan===undefined)S.fan=false;if(d.chal===undefined)S.chal=null;if(d.deathN===undefined)S.deathN=0;
-  if(S.terra){S.terra=JSON.parse(JSON.stringify(S.terra));delete S.terra._info;}S.build=false;
-  if(!SHAPES[S.shape])S.shape='jar';if(!MATS[S.mat])S.mat='glass';if(!PRESETS[S.mode])S.mode='aqua';if(S.wxMode!=='auto'&&!WX[S.wxMode])S.wxMode='auto';if(!WX[S.wx])S.wx='sunny';
-  (d.items||[]).forEach(o=>{if(!CAT[o.type])return;const it=makeItem(o.type,o.params);Object.assign(it,{n:o.n||nextN(o.type),name:o.name||'',health:o.health??1,satiety:o.satiety??1});
+  SNAP_KEYS.forEach(k=>{S[k]=d[k];});S.jarName=d.name;S.build=false;
+  d.items.forEach(o=>{const it=makeItem(o.type,o.params);Object.assign(it,{n:o.n||nextN(o.type),name:o.name,health:o.health,satiety:o.satiety,d0:o.d0});
     if(o.rx!=null){it.rx=o.rx;it.rz=o.rz;}if(o.age!=null)it.age=o.age;if(o.up)it.userPlaced=true;S.items.push(it);});
-  buildJar({keepChem:true});resetChem(S);if(d.c)Object.assign(S.c,d.c);S.log=d.log||[];S.hist=d.hist||[];
+  buildJar({keepChem:true});resetChem(S);Object.assign(S.c,d.c);S.log=d.log;S.hist=d.hist;
 }
 const blankSnap=i=>({terra:null,name:'',region:'hk',real:false,mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:false,light:12,feed:0,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,water:'fresh',filled:false,level:0,hillH:6,breed:true,wxMode:'auto',wx:'sunny',hour:6,day:1,items:[]});
 function switchJar(i){if(i===S.cur)return;{const lk=jarLock(i);if(lk){toast(lockText(lk));return;}}S.jars[S.cur]=snapshot();S.cur=i;restoreSnap(S.jars[i]||blankSnap(i));renderAll();save();toast(L('轉了去 ','Switched to ')+jarNames()[i]);}
@@ -524,13 +553,16 @@ const KEY='ecojar.v4';
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const jars=S.jars.slice();jars[S.cur]=snapshot();S.jars=jars;localStorage.setItem(KEY,JSON.stringify({cur:S.cur,jars,ana:S.ana}));}catch(e){}},500);}
 /* 舊版自動改嘅瓶名（「瓶 1」「瓶 1（分出）」「（試）」）清走，顯示返預設「瓶1」；自己改嘅名保留 */
 function cleanJarName(n){if(!n)return'';const t=String(n).replace(/(（分出）|（試）| \(split\)| \(trial\))+$/,'');return /^(瓶 ?\d+|Jar \d+)$/.test(t)?'':t;}
+let saveBroken=false;
 function load(){
   {const l=pref.get('ecojar.lang');if(l==='en'||l==='zh')LANG=l;}
-  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(d&&Array.isArray(d.jars)){S.jars=[0,1,2].map(i=>{const j=d.jars[i]||null;if(j)j.name=cleanJarName(j.name);return j;});S.cur=clamp(d.cur|0,0,2);S.ana=d.ana||null;const j=S.jars[S.cur];if(j){restoreSnap(j);return true;}return false;}
+  const raw=pref.get(KEY);
+  try{const d=JSON.parse(raw||'null');
+    if(raw&&!(d&&Array.isArray(d.jars)))throw new Error('bad save');
+    if(d){S.jars=[0,1,2].map(i=>{const j=cleanSnap(d.jars[i]);if(j)j.name=cleanJarName(j.name);return j;});S.cur=clamp(d.cur|0,0,2);S.ana=d.ana||null;const j=S.jars[S.cur];if(j){restoreSnap(j);return true;}return false;}
     const o=JSON.parse(localStorage.getItem('ecojar.v2')||'null');
     if(o&&o.items&&PRESETS[o.mode]){const snap=Object.assign({},o,{name:'',level:o.mode==='rain'?0:0,items:o.items.filter(([t])=>CAT[t]).map(([type,params,name])=>({type,params,name}))});restoreSnap(snap);return true;}
-  }catch(e){}
+  }catch(e){if(raw){pref.set(KEY+'.bad',raw);saveBroken=true;}} // 讀唔到就留低原文，因為 15 秒後自動儲存會蓋過 KEY
   return false;
 }
 

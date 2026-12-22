@@ -6,7 +6,8 @@
    3. 雜亂嘅缸：一鍵平衡之後，搬走保唔住嘅動物，兩個瓶都要撐到 6 日
    4. 肚餓嘅動物餵咗食會回復
    5. 玩法：時間旅行預覽、挑戰完成同失敗、成就、收藏、真實缸唔快轉
-   6. 分享連結：壓縮再解壓，內容一樣 */
+   6. 分享連結：壓縮再解壓，內容一樣
+   7. 惡意分享連結、壞存檔、清空、挑戰／收藏捷徑、長期食物、撳掣時唔重畫 */
 const {boot,makeSetup,runDays}=require('./harness.js');
 
 const RUNS=+process.env.RUNS||5,RUNS30=+process.env.RUNS30||3;
@@ -86,11 +87,61 @@ setup('rain','palu');S.chal=null;T.startChal('sealed7');ok(!S.chal,'唔啱條件
 S.real=true;const d0=S.day;T.fastForward(2);ok(S.day===d0,'真實嘅瓶唔可以快轉');S.real=false;
 {let err=null;try{T.renderPlay();}catch(e){err=e;}ok(!err,'「玩法」分頁畫得出'+(err?`：${err.message}`:''));}
 
+const zlib=require('zlib'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const link=o=>'#s='+zlib.deflateRawSync(JSON.stringify(o)).toString('base64url');
+const days=(T,n)=>{for(let h=0;h<n*24;h++){T.step(T.S);if(T.S.hour===0)T.playTick();}};
+async function regressions(){
+  console.log('\n7. 惡意分享連結');
+  {const E='<img src=x class=pwn>',o=T.snapshot();
+    const evil=Object.assign({},o,{V:E,light:E,feed:E,level:E,mist:E,wc:E,day:E,hour:E,hillH:E,name:E,shape:E,mat:'constructor',mode:'__proto__',water:E,wx:'toString',region:'custom',wxMode:E,
+      customRegion:{name:E,t:E,sw:E,hum:E,light:E,rain:E,fog:E,snow:E},c:{T:E,O2:E,NH3:null},log:[{t:[E,E],c:E,d:E,h:E}],terra:{n:9e9,h:E,m:E},
+      items:[...o.items.map(i=>Object.assign({},i,{name:E,n:E,health:E,satiety:E,age:E,rx:E,params:Object.fromEntries(Object.keys(i.params).map(k=>[k,E]))})),{type:'constructor',params:{}},{type:'shrimp'},null]});
+    const U=boot(link(evil));await wait(300);const D=U.w.document,go=D.querySelector('#cpyGo');
+    ok(!!go&&!D.querySelector('.pwn'),'匯入視窗冇俾人注入');
+    if(go){go.onclick();U.S.sel=U.S.items.find(i=>i.type==='shrimp');for(const t of ['add','jar','env','ana','play'])D.querySelector('.tabs [data-tab="'+t+'"]').click();U.renderBalance();for(let h=0;h<30;h++)U.step(U.S);U.renderBalance();U.renderOvR();}
+    ok(!D.querySelector('.pwn')&&Number.isFinite(U.S.V)&&Object.values(U.S.c).every(Number.isFinite),'複製之後全部分頁都冇注入，數值正常');
+    ok(U.S.items.length>0&&U.S.items.every(i=>i.type!=='constructor'),'唔存在嘅生物會剔走');}
+  {let bad=[];for(const m in T.PRESETS)for(const k in T.PRESETS[m]){setup(m,k);const a=T.snapshot(),b=T.cleanSnap&&T.cleanSnap(JSON.parse(JSON.stringify(a)));if(JSON.stringify(a.items)!==JSON.stringify(b&&b.items)||['V','light','feed','level','region','water','mat','shape'].some(x=>a[x]!==b[x]))bad.push(m+'.'+k);}
+    ok(!bad.length,'正常嘅瓶過濾之後完全一樣'+(bad.length?'：'+bad.join(', '):''));}
+
+  console.log('\n8. 壞存檔');
+  {setup('aqua','eco');const good=T.snapshot(),broken=Object.assign({},good,{terra:{n:24},items:[{type:'shrimp',params:null},null,...good.items]});
+    let U,err=null;try{U=boot('',{[T.KEY]:JSON.stringify({cur:0,jars:[broken,good,null]})});}catch(e){err=e;}
+    ok(!err&&U.S.items.length>=good.items.length&&U.S.jars[1]&&U.S.jars[1].items.length===good.items.length,'部分壞咗：照樣開到，好嘅資料同其他瓶都保留'+(err?'：'+err.message:''));
+    for(const raw of ['{"cur":0,"jars":[{"mo','{"cur":0}','5']){err=null;try{U=boot('',{[T.KEY]:raw});}catch(e){err=e;}
+      ok(!err&&U.w.localStorage.getItem(T.KEY+'.bad')===raw&&!!U.w.document.querySelector('#dlg').textContent.trim(),'讀唔到嘅存檔：開到新瓶、舊資料有備份、有講明'+(err?'：'+err.message:''));}}
+
+  console.log('\n9. 清空、挑戰、成就、收藏');
+  {const U=boot(),s=U.S;s.deathN=3;U.emptyJar();ok(s.deathN===0,'清空之後死亡紀錄歸零');}
+  {const U=boot(),s=U.S;makeSetup(U)('aqua','eco');U.startChal('sealed7');s.items=s.items.filter(i=>CAT[i.type].kind!=='animal');U.playTick();ok(!s.chal&&!U.PLAY.ach.ch_sealed7,'途中移走動物，挑戰失敗');}
+  {const U=boot(),s=U.S;makeSetup(U)('aqua','shrimp');s.V=8;s.items=s.items.filter(i=>i.type!=='shrimp');for(let i=0;i<4;i++)U.addItem('shrimp',null,true);U.startChal('shrimp15');const on=!!s.chal;for(let i=0;i<9;i++)U.addItem('shrimp',null,true);U.playTick();ok(on&&!U.PLAY.ach.ch_shrimp15&&!s.chal,'「蝦丁興旺」自己加蝦唔算');}
+  {const U=boot(),s=U.S;makeSetup(U)('aqua','eco');s.items=[];days(U,8);U.addItem('snail',null,true);U.addItem('snail',null,true);days(U,1);ok(!U.PLAY.ach.week,'空瓶放 8 日先加動物，冇「平安一星期」');days(U,7);ok(!!U.PLAY.ach.week||s.deathN>0,'動物真係住滿 7 日先有');}
+  {const U=boot(),s=U.S;makeSetup(U)('aqua','eco');days(U,3);for(const k in U.PLAY.col)delete U.PLAY.col[k];U.loadPreset('tank');U.playTick();ok(!Object.keys(U.PLAY.col).length,'載入預設唔會即刻收藏');days(U,1);ok(Object.keys(U.PLAY.col).length>0,'過咗一晚先收藏');}
+  {setup('aqua','eco');days(T,3);const back=JSON.parse(JSON.stringify(T.snapshot())),U=boot(link(back));await wait(300);const g=U.w.document.querySelector('#cpyGo');g&&g.onclick();U.playTick();days(U,1);ok(!U.PLAY.ach.week,'朋友分享嘅舊瓶唔會即刻有「平安一星期」');}
+
+  console.log('\n10. 長期食物：45 日冇動物餓死，左欄同一鍵平衡一致');
+  for(const mode of Object.keys(T.PRESETS))for(const key of Object.keys(T.PRESETS[mode])){if(key==='bad'||key==='zero')continue;setup(mode,key);
+    const red0=T.budgets().filter(b=>b.cls==='bad').length; // 一載入，未有藻類紀錄
+    const st=T.trialState(null);let low=0,n=0;for(let h=0;h<45*24;h++){T.step(st);if(h>=30*24){for(const i of st.items)if(i.alive&&CAT[i.type].kind==='animal'){n++;if(i.satiety<=.05)low++;}}}
+    const dead=animalDeaths(st).length;for(let h=0;h<48;h++)T.step(S);const red=T.budgets().filter(b=>b.cls==='bad').length;
+    ok(!dead&&low/n<.1&&!red&&!red0,mode+'.'+key+' 死 '+dead+'、長期空肚 '+Math.round(low/n*100)+'%、紅色 '+red0+'／'+red);}
+  // 反過來：真係唔夠食嘅設定一定要出警告（唔可以靠放寬警告過關）
+  for(const [key,feed,more] of [['shrimp',0],['sea',2],['moon',1],['betta',.5],['jelly',1],['eco',0,7]]){setup('aqua',key);S.feed=feed;for(let i=0;i<(more||0);i++)T.addItem('shrimp',null,true);
+    ok(T.budgets().some(b=>b.cls==='bad'),'aqua.'+key+' 餵 '+feed+' 份'+(more?'再加 '+more+' 隻蝦':'')+'：有紅色警告');}
+
+  console.log('\n11. 撳緊掣嗰刻唔重畫');
+  {const U=boot(),D=U.w.document;makeSetup(U)('aqua','eco');U.renderOvR();const r=D.querySelector('#ovR [data-u]');
+    ok(!!r,'右欄有清單');if(r){r.focus();const u=r.dataset.u;U.renderOvR();ok(D.activeElement.dataset&&D.activeElement.dataset.u===u,'重畫之後鍵盤焦點仲喺同一行');
+      r.isConnected;const x=D.querySelector('#ovR [data-u]');x.dispatchEvent(new U.w.Event('pointerdown',{bubbles:true}));U.frame&&U.frame(5000);ok(!!U.frame&&x.isConnected,'撳住嗰陣行唔會換走');
+      x.dispatchEvent(new U.w.Event('pointerup',{bubbles:true}));U.frame&&U.frame(10000);ok(!!U.frame&&!x.isConnected,'放手之後照常更新');}}
+}
+
 (async()=>{
   console.log('\n6. 分享連結');
   setup('aqua','shrimp');S.jarName='測試瓶';
   const packed=await T.packJar(),back=await T.unpackJar(packed);
   ok(/^[\w-]+$/.test(packed),`連結只用網址安全字元（長度 ${packed.length}）`);
   ok(back.name==='測試瓶'&&back.items.length===T.snapshot().items.length&&back.real===false,'解返出嚟同原本一樣，而且唔當真實缸');
+  await regressions();
   console.log(fails?`\n✗ ${fails} 項失敗\n`:'\n✓ 全部通過\n');process.exit(fails?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

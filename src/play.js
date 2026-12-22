@@ -9,36 +9,35 @@ paneTag.play='all';
 const aliveK=k=>S.items.filter(i=>i.alive&&CAT[i.type].kind===k);
 const chalHours=()=>S.chal?(S.day*24+S.hour)-(S.chal.d0*24+S.chal.h0):0;
 
+const broughtIn=t=>S.items.filter(i=>i.alive&&i.type===t&&i.age==null).length; // 自己放入去嘅（生出嚟嘅有 age）
+const stayed=n=>S.items.filter(i=>i.alive&&CAT[i.type].kind==='animal'&&S.day-i.d0>=n).length; // 住咗最少 n 日嘅動物
+
 /* ---- 挑戰 ----
-   req：開始前要啱嘅條件（唔啱就話佢知差咩）；keep：途中要一直保持，唔啱就失敗；
-   survive＝撐夠日數冇動物死；reach＝限期內達到 goal */
+   req：開始前要啱嘅條件（唔啱就話佢知差咩）；
+   survive＝撐夠日數冇動物死，途中要一直符合 req；reach＝限期內達到 goal，途中要符合 keep */
 const CHAL=[
   {id:'sealed7',n:['密封一星期','Sealed for a week'],d:['水族缸密封、不餵食，最少 3 隻動物，7 日沒有動物死。','Sealed aquatic jar, no feeding, at least 3 animals, no animal deaths for 7 days.'],days:7,type:'survive',
-    req:()=>S.mode!=='aqua'?L('要用水族模式','Use aquatic mode'):!S.filled?L('要注水','Fill it with water'):!S.sealed?L('要密封瓶口','Seal the jar'):S.feed>0?L('每日餵食要設為 0','Set daily food to 0'):aliveK('animal').length<3?L('最少要 3 隻動物','Needs at least 3 animals'):null,
-    keep:()=>!S.sealed?L('打開了瓶口','The lid was opened'):S.feed>0?L('開始餵食','Feeding started'):null},
+    req:()=>S.mode!=='aqua'?L('要用水族模式','Use aquatic mode'):!S.filled?L('要注水','Fill it with water'):!S.sealed?L('要密封瓶口','Seal the jar'):S.feed>0?L('每日餵食要設為 0','Set daily food to 0'):aliveK('animal').length<3?L('最少要 3 隻動物','Needs at least 3 animals'):null},
   {id:'tiny',n:['小瓶大世界','Tiny world'],d:['瓶容量 3L 或以下，最少 4 隻動物，5 日沒有動物死。','A jar of 3 L or less with at least 4 animals and no deaths for 5 days.'],days:5,type:'survive',
-    req:()=>S.V>3?L('瓶容量要 3L 或以下','Volume must be 3 L or less'):aliveK('animal').length<4?L('最少要 4 隻動物','Needs at least 4 animals'):null,
-    keep:()=>S.V>3?L('瓶容量加大了','The jar was made bigger'):null},
+    req:()=>S.V>3?L('瓶容量要 3L 或以下','Volume must be 3 L or less'):aliveK('animal').length<4?L('最少要 4 隻動物','Needs at least 4 animals'):null},
   {id:'nogear',n:['零設備','No gadgets'],d:['水族缸不開氧氣泵、過濾、加熱棒和風扇，最少 5 隻動物，7 日沒有動物死。','Aquatic jar with no air pump, filter, heater or fan, at least 5 animals, no deaths for 7 days.'],days:7,type:'survive',
-    req:()=>S.mode!=='aqua'?L('要用水族模式','Use aquatic mode'):(S.pump||S.filter||S.heater||S.fan)?L('要關氧氣泵、過濾、加熱棒和風扇','Turn off the pump, filter, heater and fan'):aliveK('animal').length<5?L('最少要 5 隻動物','Needs at least 5 animals'):null,
-    keep:()=>(S.pump||S.filter||S.heater||S.fan)?L('開了設備','A gadget was switched on'):null},
+    req:()=>S.mode!=='aqua'?L('要用水族模式','Use aquatic mode'):(S.pump||S.filter||S.heater||S.fan)?L('要關氧氣泵、過濾、加熱棒和風扇','Turn off the pump, filter, heater and fan'):aliveK('animal').length<5?L('最少要 5 隻動物','Needs at least 5 animals'):null},
   {id:'shrimp15',n:['蝦丁興旺','Shrimp boom'],d:['由最多 6 隻米蝦開始，14 日內生到 12 隻（8L 或以上的瓶才養得了這麼多）。','Start with 6 or fewer cherry shrimp and grow them to 12 within 14 days (needs a jar of 8 L or more).'],days:14,type:'reach',
     req:()=>S.V<8?L('瓶容量要 8L 或以上','Volume must be 8 L or more'):S.items.filter(i=>i.alive&&i.type==='shrimp').length<2?L('最少要 2 隻米蝦先生到','Needs at least 2 cherry shrimp to breed'):S.items.filter(i=>i.alive&&i.type==='shrimp').length>6?L('開始時米蝦最多 6 隻','Start with 6 or fewer cherry shrimp'):!S.breed?L('要開「生物繁殖」','Turn on breeding'):null,
-    keep:()=>!S.breed?L('關了繁殖','Breeding was turned off'):null,goal:()=>S.items.filter(i=>i.alive&&i.type==='shrimp').length>=12,
+    keep:()=>!S.breed?L('關了繁殖','Breeding was turned off'):broughtIn('shrimp')>S.chal.n0?L('自己加了米蝦，要靠牠們生','You added shrimp; they have to breed'):null,goal:()=>S.items.filter(i=>i.alive&&i.type==='shrimp').length>=12,
     prog:()=>L(`米蝦 ${S.items.filter(i=>i.alive&&i.type==='shrimp').length}／12 隻`,`${S.items.filter(i=>i.alive&&i.type==='shrimp').length}/12 shrimp`)},
   {id:'palu2',n:['水陸兩棲','Both worlds'],d:['水陸缸裡面，水中動物和陸地／兩棲動物各最少 2 隻，7 日沒有動物死。','A paludarium with at least 2 water animals and 2 land or amphibious animals, no deaths for 7 days.'],days:7,type:'survive',
     req:()=>{if(S.mode!=='rain'||!(S.level>0))return L('要用水陸模式（雨林加水位）','Use paludarium mode (rainforest with water)');const a=aliveK('animal');
-      return a.filter(isWater).length<2?L('水中動物最少 2 隻','Needs 2 or more water animals'):a.filter(i=>!isWater(i)).length<2?L('陸地或兩棲動物最少 2 隻','Needs 2 or more land or amphibious animals'):null;},
-    keep:()=>!(S.level>0)?L('抽乾了水區','The water area was drained'):null},
+      return a.filter(isWater).length<2?L('水中動物最少 2 隻','Needs 2 or more water animals'):a.filter(i=>!isWater(i)).length<2?L('陸地或兩棲動物最少 2 隻','Needs 2 or more land or amphibious animals'):null;}},
   {id:'month',n:['一個月老手','Old hand'],d:['任何瓶，最少 3 隻動物，30 日沒有動物死。解鎖了快轉之後，可以用時間旅行快轉。','Any jar with at least 3 animals and no deaths for 30 days. Once fast-forward is unlocked, time travel can speed it up.'],days:30,type:'survive',
-    req:()=>aliveK('animal').length<3?L('最少要 3 隻動物','Needs at least 3 animals'):null,keep:()=>null},
+    req:()=>aliveK('animal').length<3?L('最少要 3 隻動物','Needs at least 3 animals'):null},
 ];
 
 /* ---- 成就 ---- */
 const ACH=[
   {id:'baby',n:['第一隻 BB','First baby'],d:['有動物在你的瓶生 BB。','An animal had young in your jar.']},
-  {id:'week',n:['平安一星期','A calm week'],d:['一個瓶到達第 8 日，沒有動物死過，還有 2 隻以上動物。','A jar reached day 8 with 2+ animals and no deaths.']},
-  {id:'month',n:['一個月','A whole month'],d:['一個瓶到達第 31 日，沒有動物死過。','A jar reached day 31 with no deaths.']},
+  {id:'week',n:['平安一星期','A calm week'],d:['最少 2 隻動物在同一個瓶住滿 7 日，而且那個瓶沒有動物死過。','At least 2 animals lived in one jar for 7 days, with no deaths in it.']},
+  {id:'month',n:['一個月','A whole month'],d:['有動物在同一個瓶住滿 30 日，而且那個瓶沒有動物死過。','An animal lived in one jar for 30 days, with no deaths in it.']},
   {id:'saved',n:['救命恩人','Lifesaver'],d:['一鍵平衡保住了原本會死的生物。','Auto-balance saved creatures that were going to die.']},
   {id:'builder',n:['造景師','Landscaper'],d:['用「自訂造景」完成一次地形。','Shaped your own terrain with Build.']},
   {id:'pov',n:['魚眼看世界','Through its eyes'],d:['用生物的第一視角看過瓶子。','Saw the jar from a creature\'s point of view.']},
@@ -178,18 +177,18 @@ function unlock(id){
 
 /* ---- 收藏：一種生物喺瓶入面撐過一個午夜就收錄 ---- */
 const COL_TYPES=()=>Object.keys(CAT).filter(t=>['plant','animal'].includes(CAT[t].kind));
-function collectNow(){if(S.real)return;let n=0;for(const it of S.items){if(!it.alive||!['plant','animal'].includes(CAT[it.type].kind)||PLAY.col[it.type])continue;PLAY.col[it.type]=Date.now();n++;}
+function collectNow(){if(S.real)return;let n=0;for(const it of S.items){if(!it.alive||!['plant','animal'].includes(CAT[it.type].kind)||PLAY.col[it.type]||it.d0>=S.day)continue;PLAY.col[it.type]=Date.now();n++;}
   if(!n)return;savePlay();const c=Object.keys(PLAY.col).length;if(c>=10)unlock('col10');if(c>=30)unlock('col30');checkUnlocks();if(curTab==='play')renderPlay();}
 
 /* ---- 每秒檢查一次（main.js 叫） ---- */
 function playTick(){
   taskCheck();
-  const animals=aliveK('animal').length,dn=S.deathN||0;
+  const dn=S.deathN||0;
   if(PLAY.lastDay!=null&&S.day!==PLAY.lastDay){collectNow();
-    if(!S.real){if(S.day>=8&&!dn&&animals>=2)unlock('week');if(S.day>=31&&!dn&&animals>=1)unlock('month');}}
+    if(!S.real){if(!dn&&stayed(7)>=2)unlock('week');if(!dn&&stayed(30)>=1)unlock('month');}}
   PLAY.lastDay=S.day;
   if(!S.chal)return;const c=CHAL.find(x=>x.id===S.chal.id);if(!c){S.chal=null;return;}
-  const why=(c.type==='survive'&&dn>S.chal.dead0?L('有動物死了','An animal died'):null)||c.keep();
+  const why=(c.type==='survive'&&dn>S.chal.dead0?L('有動物死了','An animal died'):null)||(c.type==='survive'?c.req():c.keep());
   const h=chalHours();
   if(why){S.chal=null;logEv(`挑戰「${c.n[0]}」失敗：${why}`,`Challenge "${c.n[1]}" failed: ${why}`,'bad');toast(L(`挑戰失敗：${why}`,`Challenge failed: ${why}`));save();if(curTab==='play')renderPlay();return;}
   if(c.type==='reach'&&c.goal()||c.type==='survive'&&h>=c.days*24){S.chal=null;logEv(`完成挑戰「${c.n[0]}」`,`Completed the challenge "${c.n[1]}"`,'good');toast(L(`🎉 完成挑戰：${c.n[0]}`,`🎉 Challenge complete: ${c.n[1]}`));unlock('ch_'+c.id);save();if(curTab==='play')renderPlay();return;}
@@ -198,7 +197,7 @@ function playTick(){
 }
 const chalProgText=(c,h)=>(c.prog?c.prog()+' · ':'')+L(`第 ${Math.floor(h/24)}／${c.days} 日`,`Day ${Math.floor(h/24)}/${c.days}`);
 function startChal(id){if(S.real){toast(L('真實的瓶只作分析，不計挑戰；請轉到另一個瓶玩','Real tanks are for analysis only; use another jar for challenges'));return;}const c=CHAL.find(x=>x.id===id),why=c.req();if(why){toast(L('還未符合條件：','Not ready: ')+why);return;}
-  S.chal={id,d0:S.day,h0:S.hour,dead0:S.deathN||0};logEv(`開始挑戰「${c.n[0]}」`,`Started the challenge "${c.n[1]}"`,'muted');save();renderPlay();toast(L(`開始挑戰：${c.n[0]}`,`Challenge started: ${c.n[1]}`));}
+  S.chal={id,d0:S.day,h0:S.hour,dead0:S.deathN||0,n0:broughtIn('shrimp')};logEv(`開始挑戰「${c.n[0]}」`,`Started the challenge "${c.n[1]}"`,'muted');save();renderPlay();toast(L(`開始挑戰：${c.n[0]}`,`Challenge started: ${c.n[1]}`));}
 
 /* ---- 時間旅行：用試算預覽未來 30 日，唔會改個瓶；想真係去到嗰日先撳「快轉」 ---- */
 function travelPreview(days=30){
