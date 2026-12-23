@@ -4,8 +4,9 @@ const THREE=require('three');
 const {read,bundleJs}=require('../build.js');
 
 /* hash＝網址 #…；store＝開機前放入 localStorage 嘅資料 */
-function boot(hash='',store={},phone=false){
+function boot(hash='',store={},phone=false,lite=false){
   const dom=new JSDOM('<!doctype html><html><body>'+read('body.html')+'</body></html>',{runScripts:'outside-only',url:'http://localhost/'+hash});
+  if(!lite)dom.window.localStorage.setItem('ecojar.full','1'); // 收埋咗嘅功能照樣要測
   for(const k in store)dom.window.localStorage.setItem(k,store[k]);
   const w=dom.window;
   class FakeRenderer{constructor(o){this.domElement=(o&&o.canvas)||w.document.createElement('canvas');this.shadowMap={};this.capabilities={};}
@@ -20,7 +21,7 @@ function boot(hash='',store={},phone=false){
   if(w.HTMLDialogElement){w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};}
   w.CompressionStream=globalThis.CompressionStream;w.DecompressionStream=globalThis.DecompressionStream;
   w.Response=globalThis.Response;w.Blob=globalThis.Blob;w.TextEncoder=globalThis.TextEncoder;w.TextDecoder=globalThis.TextDecoder;
-  w.eval('(()=>{\n'+bundleJs()+'\nwindow.__T={w:window,KEY,cleanSnap:typeof cleanSnap==="function"?cleanSnap:null,emptyJar,restoreSnap,setSheet,showTab,openBal,enterBuild,exitBuild,select,budgets,renderBalance,renderOvR,S,CAT,PRESETS,step,trialState,runTrial,autoBalance,addItem,loadPreset,buildJar,resetChem,moveDoomed,packJar,unpackJar,snapshot,switchJar,PLAY,CHAL,startChal,playTick,travelPreview,fastForward,renderPlay,lockOf,presetLock,addFromCatalog,setUnlockAll,taskFlag,$,frame};\n})();');
+  w.eval('(()=>{\n'+bundleJs()+'\nwindow.__T={w:window,KEY,cleanSnap:typeof cleanSnap==="function"?cleanSnap:null,emptyJar,restoreSnap,setSheet,showTab,openBal,enterBuild,exitBuild,select,budgets,renderBalance,renderOvR,S,CAT,PRESETS,step,trialState,runTrial,autoBalance,addItem,loadPreset,buildJar,resetChem,moveDoomed,packJar,unpackJar,snapshot,switchJar,PLAY,CHAL,startChal,playTick,travelPreview,fastForward,renderPlay,lockOf,presetLock,addFromCatalog,setUnlockAll,taskFlag,$,frame,animate,J,WV,fillWater,setLevel,setEnvAdv,fxBusy,getGV:()=>GV,groundY,step};\n})();');
   return w.__T;
 }
 

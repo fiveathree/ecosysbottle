@@ -1,0 +1,43 @@
+/* 簡潔版（預設）同倒水／落沙動畫嘅測試。由 npm test 一齊行；單獨行：node tests/lite.test.js */
+const {boot,makeSetup}=require('./harness.js');
+let fails=0;const ok=(c,m)=>{console.log((c?'  ✓ ':'  ✗ ')+m);if(!c)fails++;};
+const lite=(phone=false)=>boot('',{'ecojar.tour':'1'},phone,true);
+const run=(T,sec,each)=>{for(let t=0;t<sec;t+=.05){T.animate(.05,12);each&&each(t);}};
+
+console.log('\n13. 簡潔版');
+{const T=lite(),S=T.S,D=T.w.document;
+  const locked=Object.keys(T.CAT).filter(t=>T.lockOf('type',t));
+  ok(!locked.length&&!['rain','palu','salt','build','jar2','jar3','ff'].some(f=>T.lockOf('feature',f)),'冇任何生物同功能鎖住');
+  ok(Object.keys(T.PRESETS).every(m=>Object.entries(T.PRESETS[m]).every(([k,p])=>!T.presetLock(m,k,p))),'全部預設組合開放');
+  ok(!/鎖/.test(D.querySelector('#jarSeg').textContent)&&!D.querySelector('#catList').innerHTML.includes('🔒'),'瓶名同卡片冇「鎖」字');
+  ok(D.querySelector('#taskChip').hidden&&D.querySelector('#ovL').hidden&&D.querySelectorAll('#dock button').length===3,'任務同平衡欄收起，底部得 3 個掣');
+  makeSetup(T)('aqua','eco');T.playTick();for(let h=0;h<200;h++)T.step(S);T.playTick();ok(!Object.keys(T.PLAY.ach).length&&!D.querySelector('#celDlg').open,'唔會彈成就同解鎖');
+  T.autoBalance();ok(!!S.report&&D.querySelector('#ovL').hidden,'一鍵平衡照用，唔會彈分析欄');
+  S.real=true;S.feed=0;S.light=2;T.autoBalance();ok(D.querySelector('#dlg').open&&/建議/.test(D.querySelector('#dlg').textContent),'真實嘅瓶用視窗列建議');}
+
+console.log('\n14. 動畫');
+const small=T=>T.J.H*.02;
+{const T=lite(),{S,J}=T;run(T,.2);
+  T.addItem('sand',null,true);const y0=T.groundY(0,0);let last=y0,mono=true,mid=0;ok(y0<J.sTop-.01,'鋪沙：一開始地面仲係舊高度');
+  run(T,4,t=>{const y=T.groundY(0,0);if(y<last-1e-9)mono=false;if(y>y0+.01&&y<J.sTop-.01)mid++;last=y;});
+  ok(mono&&mid>10&&Math.abs(T.groundY(0,0)-J.sTop)<1e-6&&!T.getGV(),'沙慢慢加厚，最後啱啱好');
+  T.addItem('stone',{x:.5,z:.3},true);const st=S.items.find(i=>i.type==='stone');let top=0;run(T,4,()=>{top=Math.max(top,st.g.position.y);});
+  ok(top>J.H*.6&&!st.fx&&Math.abs(st.g.position.y-J.sTop)<small(T)&&st.g.position.x>.1,'石頭由瓶口跌落指定位置');
+  T.fillWater(true);const goal=J.waterGoal;ok(S.c.O2>0&&J.waterTop<goal*.3,'注水：水質即刻計好，但見到嘅水位由底開始');
+  const lv=[];run(T,14,()=>lv.push(J.waterTop));const step=Math.max(...lv.map((v,i)=>i?v-lv[i-1]:0));
+  ok(lv.filter(v=>v>J.sTop+.02&&v<goal-.02).length>40&&step<goal*.05&&J.waterTop===goal&&!T.WV.rig,'水位慢慢升（最大一格升 '+(step/goal*100).toFixed(1)+'%），升到最後水位，水壺收走');
+  T.addItem('hornwort',null,true);T.addItem('guppy',null,true);const fish=S.items.find(i=>i.type==='guppy'),pl=S.items.find(i=>i.type==='hornwort');run(T,.3);
+  ok(fish.m.p.y>goal*.8,'魚由瓶口落水');run(T,5);ok(!fish.fx&&fish.m.p.y<goal&&!pl.fx&&Math.abs(pl.g.position.y-J.sTop)<small(T),'魚自己游走，水草種喺沙面');
+  T.fillWater(false);const d=[];run(T,8,()=>d.push(J.waterTop));ok(d.filter(v=>v!=null&&v<goal-.02&&v>J.sTop+.02).length>20&&J.waterTop===null,'抽水：慢慢降到冇水');ok(!T.fxBusy(),'動畫全部完結');}
+{const T=lite(),{S,J}=T;let err=null;try{ // 亂撳：倒緊水又落沙、抽水、換瓶、清空
+  T.fillWater(true);run(T,2);T.addItem('gravel',null,true);const a=J.waterTop;run(T,.1);T.addItem('sand',null,true);ok(J.waterTop<J.waterGoal&&J.waterTop>=a-.01,'倒緊水時落沙：水位唔會彈返轉頭');
+  run(T,1);T.fillWater(false);run(T,1);T.fillWater(true);for(let i=0;i<6;i++)T.addItem('shrimp',null,true);run(T,1);T.emptyJar();run(T,8);}catch(e){err=e;}
+  ok(!err&&J.waterTop===null&&!S.items.length&&!T.fxBusy(),'亂撳一輪再清空：冇出錯，瓶係空嘅'+(err?'：'+err.stack:''));}
+{const T=lite(),{S,J}=T;let bad=[];for(const m of Object.keys(T.PRESETS))for(const k of Object.keys(T.PRESETS[m])){S.mode=m;T.loadPreset(k);const wL=S.wL;try{run(T,13);}catch(e){bad.push(m+'.'+k+' '+e.message);continue;}
+    if(T.fxBusy()||J.waterTop!==J.waterGoal||S.wL!==wL||S.items.some(i=>i.g&&(!i.g.visible&&!(i.type==='duckweed')||!Number.isFinite(i.g.position.y))))bad.push(m+'.'+k);}
+  ok(!bad.length,'每個預設逐步砌好，13 秒內全部到位'+(bad.length?'：'+bad.join(', '):''));
+  T.loadPreset(Object.keys(T.PRESETS[S.mode])[0]);run(T,1);T.switchJar(1);ok(!T.fxBusy()&&J.waterTop===J.waterGoal,'轉瓶：動畫即刻停，唔會帶去另一個瓶');}
+{const T=lite(),S=T.S,b=()=>T.w.document.querySelector('#waterBtn').onclick();S.mode='aqua';T.loadPreset('eco');b();const kept=S.filled;b();ok(kept&&!S.filled,'有動物時抽水要撳兩下');}
+{const T=lite();T.w.matchMedia=q=>({matches:/reduced-motion/.test(q),addEventListener(){}});T.fillWater(true);T.addItem('stone',null,true);ok(T.J.waterTop===T.J.waterGoal&&!T.fxBusy(),'系統設定咗減少動態：即刻到位');}
+{const T=lite();let calls=0;T.w.Storage.prototype.setItem=()=>{calls++;throw new Error('full');};T.addItem('sand',null,false);
+  setTimeout(()=>{ok(calls>0&&/無法儲存/.test(T.w.document.querySelector('#toast').textContent),'儲存失敗會講聲');console.log(fails?`\n✗ ${fails} 項失敗\n`:'\n✓ 全部通過\n');process.exit(fails?1:0);},700);}

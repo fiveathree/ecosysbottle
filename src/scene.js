@@ -1,7 +1,7 @@
 /* ================= 3D ================= */
 const stage=$('#stage'),canvas=$('#c');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.localClippingEnabled=true; // 倒水動畫靠裁切平面控制水位
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(38,1,.05,200);
 const hemi=new THREE.HemisphereLight(0xdff3ff,0x3b2f22,.6);scene.add(hemi);
@@ -39,7 +39,7 @@ const floorF=()=>floorR()*.72;
 function floorMap(x,z){const f=floorF();return[x*f,z*f];}
 function hillAt(x,z){if(S.terra)return terraH(x,z);if(!J.terrain)return 0;const Rf=floorR(),u=x/Rf,v=z/Rf;
   let b=clamp(-v*.8-u*.3+.25,0,1);b=b*b*(3-2*b);return Math.max(0,J.hillH*b+.008*J.k*(1+Math.sin(x*9)*Math.cos(z*7)));}
-const groundY=(x,z)=>J.sTop+hillAt(x,z);
+const groundY=(x,z)=>GV?groundTop()+groundHill()*hillAt(x,z):J.sTop+hillAt(x,z); // GV＝底材仲倒緊（pour.js）
 const inWater=(x,z,m=.03)=>J.waterTop!=null&&groundY(x,z)<J.waterTop-m;
 function waterPoint(m=.05){if(J.waterTop==null)return null;let best=null,bg=1e9;
   for(let i=0;i<30;i++){const [x,z]=randIn(J.sTop,.8);if(inWater(x,z,m))return[x,z];const g=groundY(x,z);if(g<bg){bg=g;best=[x,z];}}return best;}
@@ -62,7 +62,7 @@ function resetWaterIfNew(oldWL){
 }
 
 function buildJar(opt){
-  opt=opt||{};
+  opt=opt||{};const gv=fxBeforeBuild(opt.keepCam);
   while(jarG.children.length)disposeObj(jarG.children[0]);J.terrMesh=null;
   const sh=SHAPES[S.shape],M=MATS[S.mat],k=Math.cbrt(S.V/4);
   J.k=k;J.box=!!sh.box;J.R=sh.R*k;J.H=sh.H*k;J.pts=shapeSamples(sh);
@@ -74,6 +74,7 @@ function buildJar(opt){
   J.airTop=J.H*.9;
   if(S.mode==='aqua')J.waterTop=S.filled?J.H*sh.w:null;
   else J.waterTop=S.level>0?Math.min(J.sTop+S.level*.025*k,J.H*.7):null;
+  J.waterGoal=J.waterTop; // 動畫緊嗰陣 waterTop＝見到嘅水位，砌完先改
   const {R,H}=J;
   const maxR=J.box?R:Math.max(...J.pts.map(p=>p.x))*R;
   J.open=J.box?1:Math.pow(rAt(H)/maxR,2);
@@ -105,17 +106,18 @@ function buildJar(opt){
   }
   buildTerrain();
   // 水
-  waterMat=surfMat=null;
-  if(J.waterTop!=null){
-    waterMat=new THREE.MeshPhongMaterial({color:0x9fd6e0,transparent:true,opacity:.18,shininess:60,depthWrite:false,side:THREE.DoubleSide});
+  waterMat=surfMat=null;J.waterBody=J.waterSurf=null;
+  const wt=Math.max(J.waterTop??0,WV.on?WV.from:0); // 抽緊水：網格要去到舊水位
+  if(wt>J.sTop+1e-3){
+    J.waterMesh=wt;J.clipTop=new THREE.Plane(new THREE.Vector3(0,-1,0),wt);J.clipBot=new THREE.Plane(new THREE.Vector3(0,1,0),-J.floor);const yb=Math.max(J.floor,0);
+    waterMat=new THREE.MeshPhongMaterial({color:0x9fd6e0,clippingPlanes:[J.clipTop,J.clipBot],transparent:true,opacity:.18,shininess:60,depthWrite:false,side:THREE.DoubleSide});
     surfMat=new THREE.MeshPhongMaterial({color:0xbfe6ee,transparent:true,opacity:.32,shininess:140,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false});
-    const wt=J.waterTop;
     if(J.box){
-      jarG.add(new THREE.Mesh(new THREE.BoxGeometry(2*R*.985,wt-J.sTop,2*R*.985).translate(0,(wt+J.sTop)/2,0),[waterMat,waterMat,hidden,hidden,waterMat,waterMat]));
-      const s=new THREE.Mesh(new THREE.PlaneGeometry(2*R*.985,2*R*.985),surfMat);s.rotation.x=-Math.PI/2;s.position.y=wt;jarG.add(s);
+      jarG.add(J.waterBody=new THREE.Mesh(new THREE.BoxGeometry(2*R*.985,wt-yb,2*R*.985).translate(0,(wt+yb)/2,0),[waterMat,waterMat,hidden,hidden,waterMat,waterMat]));
+      const s=new THREE.Mesh(new THREE.PlaneGeometry(2*R*.985,2*R*.985),surfMat);s.rotation.x=-Math.PI/2;jarG.add(J.waterSurf=s);
     } else {
-      jarG.add(new THREE.Mesh(latheBand(J.sTop,wt,.985),waterMat));
-      const s=new THREE.Mesh(new THREE.CircleGeometry(rAt(wt)*.985,72),surfMat);s.rotation.x=-Math.PI/2;s.position.y=wt;jarG.add(s);
+      jarG.add(J.waterBody=new THREE.Mesh(latheBand(yb,wt,.985),waterMat));
+      const s=new THREE.Mesh(new THREE.CircleGeometry(rAt(wt)*.985,72),surfMat);s.rotation.x=-Math.PI/2;jarG.add(J.waterSurf=s);
     }
   }
   lid=new THREE.Group();
@@ -143,9 +145,11 @@ function buildJar(opt){
   S.items=S.items.filter(i=>!i.gone);
   if(S.sel&&!S.items.includes(S.sel))S.sel=null;
   dirtyList=true;
-  if(!opt.keepCam){cam.target.set(0,H*.45,0);cam.dist=Math.max(H,maxR*2)*2.5;}
-  buildMicrobeLayer();layoutWeather(maxR);
+  if(!opt.keepCam){cam.target.set(0,H*.45,0);fitCam(maxR);}
+  buildMicrobeLayer();layoutWeather(maxR);fxAfterBuild(gv);
 }
+/* 成個瓶（連瓶口上面少少，睇到倒水）啱啱好入鏡；手機直向畫面窄，要企遠啲 */
+function fitCam(maxR){cam.dist=Math.min(J.H*6,Math.max(Math.max(J.H,maxR*2)*2.5,maxR*(J.box?1.45:1.12)/(.344*Math.max(.3,camera.aspect))));}
 function buildTerrain(){
   if(S.terra){buildTerraMesh();return;}
   if(J.terrMesh){disposeObj(J.terrMesh);J.terrMesh=null;}
@@ -155,7 +159,7 @@ function buildTerrain(){
   for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getZ(i);if(!J.box){const r=Math.hypot(x,z);if(r>R){x*=R/r;z*=R/r;}}
     const h=hillAt(x,z),under=J.waterTop!=null&&J.sTop+h<J.waterTop;
     pos.setXYZ(i,x,J.sTop+h+.002,z);
-    tmp.copy(under?c3:c1).lerp(under?c1:c2,clamp((under?.3:.35)+.35*Math.sin(x*13+z*11),0,1));col.set([tmp.r,tmp.g,tmp.b],i*3);}
+    tmp.copy(under?c3:c1).lerp(under?c1:c2,clamp((under?.3:.35)+.35*Math.sin(x*9+2*Math.sin(z*7))*Math.cos(z*11+2*Math.sin(x*5)),0,1));col.set([tmp.r,tmp.g,tmp.b],i*3);}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
   J.terrMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));jarG.add(J.terrMesh);
 }
@@ -334,7 +338,7 @@ function buildMicrobeLayer(){
 /* 只砌 3D 模型（唔放入瓶）；解鎖彈窗嘅預覽都用呢個 */
 function itemModel(it){
   const t=it.type,C=CAT[t],k=C.kind;let g;
-  const wH=(J.waterTop!=null?J.waterTop:J.H*.8)-J.sTop;
+  const wG=J.waterGoal,wH=(wG!=null?wG:J.H*.8)-J.sTop;
   if(k==='sub')g=subModel(it);
   else if(k==='decor')g=decorModel(t);
   else if(t==='hornwort')g=plantStem(C.color,new THREE.ConeGeometry(.006,.12,3).translate(0,.06,0),7,.055,1.05,wH);
@@ -343,7 +347,7 @@ function itemModel(it){
   else if(t==='javafern'){g=fronds(C.color,6,.22,.06,.25);const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.07,0),mat(0x6d6a63));r.scale.y=.6;r.position.y=.03;g.add(r);}
   else if(t==='moss'){g=clump(['#3d6b25','#4f7d2e','#2f5a1d'],26,.16,.055,.12);const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.12,0),mat(0x6d6a63));r.scale.set(1.3,.6,1);r.position.y=.03;g.add(r);}
   else if(t==='marimo'){g=new THREE.Group();const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.07,2),mat(C.color));s.position.y=.07;g.add(s);g.userData.top=.14;}
-  else if(t==='lotus'){g=new THREE.Group();const top=J.waterTop!=null?J.waterTop-J.sTop:J.H*.4,sm=mat(0x5f7d2a),lm=mat(0x4f8f3a,{side:THREE.DoubleSide}),pk=mat(variantOf(it).c,{side:THREE.DoubleSide}),yl=mat(0xf2d35a);
+  else if(t==='lotus'){g=new THREE.Group();const top=wG!=null?wG-J.sTop:J.H*.4,sm=mat(0x5f7d2a),lm=mat(0x4f8f3a,{side:THREE.DoubleSide}),pk=mat(variantOf(it).c,{side:THREE.DoubleSide}),yl=mat(0xf2d35a);
     for(let i=0;i<5;i++){const a=rnd(0,6.28),r=rnd(.05,.22),up=i<2?rnd(.08,.2):0,h=top+up,x=Math.cos(a)*r,z=Math.sin(a)*r;
       g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(x*.4,h*.5,z*.4),new THREE.Vector3(x,h,z)]),10,.007,5,false),sm));
       const pad=new THREE.Mesh(new THREE.CircleGeometry(rnd(.1,.15),20,.15,Math.PI*2-.3),lm);pad.rotation.x=-Math.PI/2;pad.rotation.z=rnd(0,6.28);pad.position.set(x,h+.003,z);if(up){pad.rotation.x=-Math.PI/2+rnd(-.5,.5);pad.scale.setScalar(.9);}g.add(pad);}
@@ -429,7 +433,7 @@ function eelSpot(it){
   return best||randIn(J.sTop,.5);}
 function plantF(it){if(it.type==='duckweed')return J.box?J.R*.6:rAt(J.waterTop||J.sTop)*.55;if(J.box)return J.R*.78;if(['moss','cmoss','marimo'].includes(it.type))return rAt(J.sTop)*.75;return Math.min(J.minR,rAt(J.sTop))*.72;}
 function placeItem(it){
-  const C=CAT[it.type],k=C.kind,g=it.g;if(!g)return;
+  const C=CAT[it.type],k=C.kind,g=it.g;if(!g)return;if(it.fx)it.fx.g=null; // 跌緊：重新記低終點
   if(k==='sub'){g.position.set(0,0,0);return;}
   if(k==='decor'){const [x,z]=floorMap(it.params.x,it.params.z);g.position.set(x,groundY(x,z),z);const d2r=Math.PI/180;g.rotation.order='YXZ';g.rotation.set((it.params.rotX||0)*d2r,(it.params.rot||0)*d2r,(it.params.rotZ||0)*d2r);g.scale.setScalar(it.params.size*J.k);fitInJar(it);return;}
   if(k==='plant'){
@@ -527,7 +531,7 @@ function setRay(e){const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(
 const draggable=i=>{const k=CAT[i.type].kind;return k==='decor'||(k==='plant'&&!CAT[i.type].floating);};
 function hitItem(e,f){setRay(e);const groups=S.items.filter(i=>i.alive&&i.g&&f(i)).map(i=>i.g);const hit=ray.intersectObjects(groups,true)[0];if(!hit)return null;
   let o=hit.object;while(o&&o.userData.uid===undefined)o=o.parent;return o?S.items.find(i=>i.uid===o.userData.uid):null;}
-function setFloorPos(it,x,z){const k=CAT[it.type].kind;
+function setFloorPos(it,x,z){const k=CAT[it.type].kind;if(it.fx)fxEnd(it);
   if(k==='plant'){const f=plantF(it);it.rx=clamp(x/f,-1.3,1.3);it.rz=clamp(z/f,-1.3,1.3);it.userPlaced=true;}
   else{const f=floorF();it.params.x=+clamp(x/f,-1,1).toFixed(2);it.params.z=+clamp(z/f,-1,1).toFixed(2);}
   placeItem(it);}
@@ -602,7 +606,7 @@ function animate(dt,hf){
   if(waterMat){const ag=clamp(c.algae/45,0,1);wCol.copy(S.mode==='aqua'&&S.water==='salt'?wSalt:wClear).lerp(wGreen,ag);waterMat.color.copy(wCol);waterMat.opacity=.16+.3*ag;surfMat.color.copy(wCol).lerp(whiteC,.3);}
   if(glassMat){const cond=S.mode==='rain'&&c.hum>85?(c.hum-85)/15*.35:0;glassMat.opacity=glassMat.userData.base+cond;}
   mistFx=Math.max(0,mistFx-dt*.5);mistCloud.visible=S.mode==='rain';mistCloud.material.opacity=S.mode==='rain'?clamp(mistFx*.4+(c.hum>92?(c.hum-92)/8*.25:0),0,.5):0;
-  lid.visible=S.sealed;
+  lid.visible=S.sealed;fxFrame(dt);
   pumpG.visible=wL>0&&S.pump;filterG.visible=wL>0&&S.filter;
   const vis=Math.min(1.6,1+S.speed/40);
   if(pumpG.visible&&Math.random()<dt*25){const s=pumpG.userData.src;bubbleAt(s.x+rnd(-.02,.02),s.y,s.z+rnd(-.02,.02),rnd(.008,.016));}
@@ -611,7 +615,7 @@ function animate(dt,hf){
   const oc=wL>0?c.O2/wL:0,wt=J.waterTop;
   for(const it of S.items){
     const g=it.g;if(!g)continue;const C=CAT[it.type],k=C.kind,m=it.m;
-    if(!it.alive){
+    if(!it.alive){if(it.fx)fxEnd(it);
       it.deadT+=dt;const u=g.userData;
       if(u.inner)u.inner.rotation.x=Math.min(Math.PI,u.inner.rotation.x+dt*2);
       if(SWIMMERS.includes(C.move)&&wt!=null){m.p.y=Math.min(wt-.04,m.p.y+dt*.12);g.position.copy(m.p);}
@@ -620,10 +624,11 @@ function animate(dt,hf){
       if(it.deadT>9){disposeObj(g);it.g=null;it.gone=true;}
       continue;
     }
+    if(it.fx&&fxItem(it,dt))continue;
     if(k==='plant'){
       if(it.type==='hornwort'||it.type==='elodea')g.rotation.z=Math.sin(tAll*.7+m.ph)*.04;
       if(g.userData.blades)g.userData.blades.forEach(b=>{b.rotation.z=Math.sin(tAll*.8+b.userData.ph)*(isWater(it)?.07:.03);});
-      if(it.type==='duckweed'){g.position.x+=Math.sin(tAll*.2+m.ph)*dt*.01;g.position.z+=Math.cos(tAll*.17+m.ph)*dt*.01;}
+      if(it.type==='duckweed'){g.position.x+=Math.sin(tAll*.2+m.ph)*dt*.01;g.position.z+=Math.cos(tAll*.17+m.ph)*dt*.01;g.visible=wt!=null;if(wt!=null)g.position.y=wt;}
       if(isWater(it)&&!C.floating&&Math.random()<it.lastProd*lv*2.2*vis*dt)bubbleAt(g.position.x+rnd(-.08,.08),g.position.y+rnd(.1,1)*(g.userData.top||.2),g.position.z+rnd(-.08,.08),rnd(.008,.016));
       continue;
     }
@@ -732,7 +737,7 @@ function animate(dt,hf){
     if(mv==='crab')g.rotation.y+=Math.PI/2;
   }
   if(S.items.some(i=>i.gone)){S.items=S.items.filter(i=>!i.gone);dirtyList=true;}
-  for(const it of wasteFx.splice(0)){if(!it.alive||!it.g)continue;if(poops.filter(p=>p.visible).length>60)break;const pp=spawn(poops,poopMat,.007,70);if(pp){pp.position.copy(it.m.p);pp.scale.set(.006,.006,.014);}}
+  for(const it of wasteFx.splice(0)){if(!it.alive||!it.g||it.fx)continue;if(poops.filter(p=>p.visible).length>60)break;const pp=spawn(poops,poopMat,.007,70);if(pp){pp.position.copy(it.m.p);pp.scale.set(.006,.006,.014);}}
   bubbles.forEach(b=>{if(!b.visible)return;b.position.y+=b.userData.vy*dt;b.position.x+=Math.sin(tAll*5+b.id)*dt*.01;if(wt==null||b.position.y>wt)b.visible=false;});
   poops.forEach(p=>{if(!p.visible)return;p.userData.age+=dt;const gy=groundY(p.position.x,p.position.z);if(p.position.y>gy+.01)p.position.y-=dt*.08;if(p.userData.age>25)p.visible=false;});
   const want=wt!=null?Math.ceil(c.flake*8):0;let shown=0;

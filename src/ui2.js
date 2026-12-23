@@ -19,7 +19,7 @@ function setMode(t){
     if(t==='palu'&&!(S.level>0))S.level=wasAqua&&S.filled?8:5;
     if(t==='rain')S.level=0;
   }
-  modeArm=null;buildJar({keepCam:true});renderAll();save();
+  modeArm=null;waterMove();buildJar({keepCam:true});renderAll();save();
   toast(L('已轉為','Switched to ')+N({aqua:['水族','aquatic'],rain:['雨林','rainforest'],palu:['水陸共生','paludarium']}[t])+L('，保留原有的東西',', keeping everything'));
 }
 function renderModeSeg(){$('#modeSeg').innerHTML=[['aqua',['水族','Aquatic']],['rain',['雨林','Rainforest']],['palu',['水陸','Paludarium']]].map(([k,l])=>{const u=modeKey()!==k&&k!=='aqua'&&(lockOf('feature','rain')||k==='palu'&&lockOf('feature','palu'));return`<button aria-pressed="${modeKey()===k}" data-m="${k}" ${u?`class="locked" title="${esc(lockText(u))}"`:''}>${u?'🔒':''}${N(l)}</button>`;}).join('');
@@ -27,7 +27,7 @@ function renderModeSeg(){$('#modeSeg').innerHTML=[['aqua',['水族','Aquatic']],
 
 /* ================= 疊加清單（左：平衡；右：生物） ================= */
 let ovOpen={L:innerWidth>=920,R:innerWidth>=920};
-{const o=pref.json('ecojar.ov');if(o&&innerWidth>700)ovOpen=o;} // 手機開頁時一律收起，先見到個瓶
+{const o=pref.json('ecojar.ov');if(o&&innerWidth>700)ovOpen=o;if(LITE)ovOpen={L:false,R:false};} // 手機開頁時一律收起，先見到個瓶
 function renderOvToggles(){
   const eL=$('#edgeL'),eR=$('#edgeR');eL.textContent=ovOpen.L?'‹':'›';eR.textContent=ovOpen.R?'›':'‹';
   eL.classList.toggle('open',!!ovOpen.L);eR.classList.toggle('open',!!ovOpen.R);
@@ -42,7 +42,7 @@ $('#edgeL').onclick=()=>setOv('L',!ovOpen.L);$('#edgeR').onclick=()=>setOv('R',!
 const isPhone=()=>matchMedia('(max-width:700px)').matches;
 const DOCK_ICON={add:'＋',jar:'🫙',env:'⚙︎',ana:'🔍',play:'🏆'};
 const sheet={open:false,full:false};
-function renderDock(tabs){const d=$('#dock');if(!d)return;const short={add:['加入','Add'],jar:['瓶內','In jar'],env:['環境','Setup'],ana:['分析','Analyse'],play:['玩法','Play']};
+function renderDock(tabs){const d=$('#dock');if(!d)return;const short={add:['加入','Add'],jar:['瓶內','In jar'],env:['環境','Setup'],...(LITE?{}:{ana:['分析','Analyse'],play:['玩法','Play']})};
   d.innerHTML=Object.keys(short).map(k=>`<button role="tab" data-dock="${k}" aria-selected="${sheet.open&&curTab===k}"><i aria-hidden="true">${DOCK_ICON[k]}</i><span>${N(short[k])}${k==='jar'?` ${S.items.filter(i=>i.alive).length}`:''}</span></button>`).join('');
   d.querySelectorAll('[data-dock]').forEach(b=>b.onclick=()=>{const k=b.dataset.dock;if(sheet.open&&curTab===k){setSheet(false);return;}showTab(k);});}
 function setSheet(open,full){const p=$('#panel');if(open&&isPhone()){closePop();if(issueOpen){issueOpen=false;renderIssuePop();}} // 面板拉起時水缸得返上半截，彈窗放唔落
@@ -100,7 +100,11 @@ function renderOvL(){
   const el=$('#ovL');el.hidden=!ovOpen.L;$('#ovLT').textContent=L('平衡分析','Balance');
   $('#ovLX').setAttribute('aria-label',L('收起平衡分析','Close balance'));
 }
-function openBal(){if(isPhone())setSheet(false);setOv('L',true);$('#ovL').scrollTop=0;}
+/* 簡潔版：冇平衡分析欄。一鍵平衡掂咗就淨係彈一句；真實嘅瓶或者仲有保唔住嘅，先開視窗講 */
+function liteReport(){const R=S.report;if(!R||!R.suggest&&!R.afterDead.length)return;
+  const d=openDlg(`<h4>${L('一鍵平衡','Auto-balance')}</h4>${reportHtml()}<div class="acts"><button class="btn" data-close>${L('知道了','OK')}</button></div>`);bindReport();
+  d.querySelectorAll('#tryCopy,#moveDoomed').forEach(b=>b.addEventListener('click',()=>d.close()));}
+function openBal(){if(LITE){liteReport();return;}if(isPhone())setSheet(false);setOv('L',true);$('#ovL').scrollTop=0;}
 $('#ovLX').onclick=()=>setOv('L',false);
 /* 定時重畫之後，鍵盤焦點留返喺同一粒掣 */
 function keepFocus(el,draw){const i=[...el.querySelectorAll('button')].indexOf(document.activeElement);draw();const b=i<0?null:el.querySelectorAll('button')[i];if(b)b.focus({preventScroll:true});}
@@ -113,7 +117,7 @@ function renderOvR(){
 }
 function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,m=inB&&isPhone()?bb:$('#meters');
   document.body.classList.toggle('building',inB); // 手機造景時收起其他掣，個瓶擺喺工具列上面
-  st.style.setProperty('--mh',(m.offsetHeight+20)+'px');
+  st.style.setProperty('--mh',(m.offsetHeight?m.offsetHeight+20:0)+'px'); // 讀數收起時，水缸用晒全高
   for(const s of ['L','R']){const o=$('#ov'+s);if(!o.hidden)st.style.setProperty('--ov'+s+'w',o.offsetWidth+'px');}}
 
 /* ================= 點選位置嘅彈出選單 ================= */
@@ -160,10 +164,7 @@ function updatePop(){const it=popIt;if(!it||$('#pop').hidden)return;if(!S.items.
 function renderPop(){
   const it=popIt,pop=$('#pop');if(!it||pop.hidden)return;
   if(!S.items.includes(it)){closePop();return;}
-  const c=CAT[it.type],k=c.kind,[t,cls]=statusOf(it),deco=['sub','decor'].includes(k);
-  const rows=[];
-  if(k==='animal'&&it.alive){rows.push([L('飽肚','Fullness'),Math.round(it.satiety*100)+'%']);rows.push([L('下次去廁所','Next poop'),L(`${Math.max(0,it.params.wasteEvery-it.wt)} 小時後`,`in ${Math.max(0,it.params.wasteEvery-it.wt)} h`)]);}
-  if(k==='plant'&&it.alive)rows.push([L('現在產氧','O₂ now'),fx(it.lastProd,2)+' mg/h']);
+  const c=CAT[it.type],k=c.kind;
   pop.innerHTML=`<div class="ed-head"><span class="dot" style="background:${c.color}"></span><b style="margin-right:auto">${esc(label(it))}</b><button class="x" id="popX" aria-label="${L('關閉','Close')}">×</button></div>
     <div id="popDyn">${popDyn(it)}</div>
     ${k==='decor'&&it.alive?`<div class="rotpad"><span>${L('左右轉','Turn')}</span><button data-r="rot,-15">⟲</button><button data-r="rot,15">⟳</button>
@@ -340,21 +341,25 @@ async function checkShareLink(){
 /* ================= 新手教學 =================
    第一次嚟會自動開始（pref ecojar.tour）；「⋯」選單可以重看。
    每一步用射燈框住一個掣，旁邊有說明；手機同電腦揀唔同嘅目標。 */
+/* only:'full'＝完整版先有；'lite'＝簡潔版先有 */
 const TOUR=[
   {t:['歡迎來到生態瓶實驗室','Welcome to Eco Jar Lab'],d:['你可以建造一個有水草、魚蝦和細菌的生態瓶，看看它如何自行運作。跟著幾個步驟，一分鐘就學會。','Build a jar with plants, fish, shrimp and bacteria, then watch it run itself. A few quick steps and you are ready.']},
   {sel:['#stage'],t:['這個就是你的瓶','This is your jar'],d:['單指拖動可以轉動瓶子，兩指可以縮放；按一隻生物可以查看資料、換顏色，或者用牠的第一視角觀看。','Drag to turn it and pinch to zoom. Tap a creature to see its details, change its colour or see through its eyes.']},
-  {sel:['#status'],t:['瓶子狀況如何','How is the jar doing?'],d:['綠色＝穩定，黃色＝要留意，紅色＝危險。按它查看有什麼問題，很多問題按一下就能處理。','Green is stable, amber needs watching, red is danger. Tap it to see the problems; many have a one-tap fix.']},
-  {sel:['#meters'],t:['水質和空氣','Water and air'],d:['溶氧、氨、溫度等等會隨時間變。讀數條變紅就要處理。','Oxygen, ammonia, temperature and more change over time. A red bar needs attention.']},
-  {sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['加入生物和造景','Add life and scenery'],d:['由細沙、石頭開始，再加水草、細菌，最後才加魚蝦。卡片上寫著每種生物需要什麼。','Start with sand and stones, then plants and bacteria, and add fish and shrimp last. Each card shows what it needs.']},
-  {sel:['#balBtn'],t:['一鍵平衡','Auto-balance'],d:['不知道怎麼調？按「一鍵平衡」，它會試算未來幾天，加水草、調整光照和餵食，盡量保住每一隻生物。','Not sure what to change? Auto-balance simulates the next few days and adjusts plants, light and food to keep everything alive.']},
+  {only:'full',sel:['#status'],t:['瓶子狀況如何','How is the jar doing?'],d:['綠色＝穩定，黃色＝要留意，紅色＝危險。按它查看有什麼問題，很多問題按一下就能處理。','Green is stable, amber needs watching, red is danger. Tap it to see the problems; many have a one-tap fix.']},
+  {only:'full',sel:['#meters'],t:['水質和空氣','Water and air'],d:['溶氧、氨、溫度等等會隨時間變。讀數條變紅就要處理。','Oxygen, ammonia, temperature and more change over time. A red bar needs attention.']},
+  {only:'lite',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['動手打造','Build it up'],d:['在「加入」按 + 倒入細沙、擺石頭，再按「注水」看著水慢慢升起，最後種水草、放魚蝦。','Under Add, tap + to pour in sand and drop in stones, tap Fill and watch the water rise, then add plants, fish and shrimp.']},
+  {only:'lite',sel:['#presetBtn'],t:['想快一點？','In a hurry?'],d:['選一個預設組合，整個瓶會在你眼前一步步砌好。','Pick a preset and watch a whole jar being put together.']},
+  {only:'full',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['加入生物和造景','Add life and scenery'],d:['由細沙、石頭開始，再加水草、細菌，最後才加魚蝦。卡片上寫著每種生物需要什麼。','Start with sand and stones, then plants and bacteria, and add fish and shrimp last. Each card shows what it needs.']},
+  {sel:['#balBtn'],t:['一鍵平衡','Auto-balance'],d:[`不知道怎麼調？按「一鍵平衡」，它會試算未來幾天，加水草、調整光照和餵食，盡量保住每一隻生物。${LITE?'這個按鈕變紅，就是有生物不舒服。':''}`,(LITE?'When this button turns red, something is unwell. ':'')+'Not sure what to change? Auto-balance simulates the next few days and adjusts plants, light and food to keep everything alive.']},
   {sel:['#playBtn'],t:['時間','Time'],d:['暫停或者加快時間。1 日／秒最快，可以看到生物生 BB。','Pause or speed up time. At 1 day per second you can watch animals have young.']},
-  {sel:['[data-dock="play"]','.tabs [data-tab="play"]'],t:['挑戰和解鎖','Challenges and unlocks'],d:['完成挑戰、成就和收藏，會解鎖雨林、水陸、海水和更多生物。想分析自己真實的缸，可以在「環境」開啟「這是真實的瓶」，所有功能都可以使用。','Challenges, achievements and your collection unlock rainforest, paludarium, salt water and more species. To analyse your real tank, turn on "This is a real tank" in Setup and everything is available.']},
-  {t:['準備好了！','You are ready!'],d:['跟著畫面左上角的「📋 任務」，一步步打造你的第一個瓶：完成任務 1 會解鎖「自訂造景」，之後還有瓶2和瓶3。想再看教學，可以在右上角「⋯」選「新手教學」。','Follow the 📋 Mission chip at the top left to build your first jar step by step. Mission 1 unlocks Build, and the next ones unlock Jar 2 and Jar 3. To see this guide again, choose "Quick guide" from the ⋯ menu.']},
-];
+  {only:'full',sel:['[data-dock="play"]','.tabs [data-tab="play"]'],t:['挑戰和解鎖','Challenges and unlocks'],d:['完成挑戰、成就和收藏，會解鎖雨林、水陸、海水和更多生物。想分析自己真實的缸，可以在「環境」開啟「這是真實的瓶」，所有功能都可以使用。','Challenges, achievements and your collection unlock rainforest, paludarium, salt water and more species. To analyse your real tank, turn on "This is a real tank" in Setup and everything is available.']},
+  {only:'lite',t:['準備好了！','You are ready!'],d:['由鋪一層細沙開始吧。想再看教學，可以在右上角「⋯」選「新手教學」。','Start with a layer of sand. To see this guide again, choose "Quick guide" from the ⋯ menu.']},
+  {only:'full',t:['準備好了！','You are ready!'],d:['跟著畫面左上角的「📋 任務」，一步步打造你的第一個瓶：完成任務 1 會解鎖「自訂造景」，之後還有瓶2和瓶3。想再看教學，可以在右上角「⋯」選「新手教學」。','Follow the 📋 Mission chip at the top left to build your first jar step by step. Mission 1 unlocks Build, and the next ones unlock Jar 2 and Jar 3. To see this guide again, choose "Quick guide" from the ⋯ menu.']},
+].filter(s=>!s.only||s.only===(LITE?'lite':'full'));
 const tour={i:-1};
 function tourTarget(st){for(const s of st.sel||[]){const el=$(s);if(el&&el.offsetParent!==null&&el.getBoundingClientRect().width>0)return el;}return null;}
 function startTour(){setSheet&&isPhone()&&setSheet(false);closePop();tour.i=0;$('#tour').hidden=false;document.body.classList.add('touring');renderTour();}
-function endTour(){tour.i=-1;$('#tour').hidden=true;document.body.classList.remove('touring');pref.set('ecojar.tour','1');}
+function endTour(){tour.i=-1;$('#tour').hidden=true;document.body.classList.remove('touring');pref.set('ecojar.tour','1');if(LITE&&!S.items.length)showTab('add');} // 空瓶：直接帶去「加入」
 function renderTour(){
   const st=TOUR[tour.i];if(!st){endTour();return;}
   const box=$('#tourHl'),card=$('#tourCard'),el=tourTarget(st);

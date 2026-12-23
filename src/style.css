@@ -485,3 +485,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   body.building .toast{bottom:auto;top:56px}
   .bb-tools.mats{flex-wrap:nowrap;max-height:none}.bb-tools.mats button{flex:none}
 }
+
+/* ---- 簡潔版（data.js 嘅 LITE）：鎖、任務、成就、診斷收埋，冇刪 ---- */
+.lite :is(#status,#taskChip,.ov,.edge,.tabs [data-tab="ana"],.tabs [data-tab="play"],#repX){display:none!important}
+.lite:not(.adv-on) .meters{display:none}
+.lite .btn.magic.alert{background:var(--bad);border-color:var(--bad);color:#fff}

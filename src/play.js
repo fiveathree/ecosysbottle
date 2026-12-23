@@ -95,7 +95,7 @@ const TASKS=[
     [['用「1 日/秒」加快時間','Speed time up to 1 day/s'],()=>!!PLAY.task.flags.fast]]},
 ];
 const TASK_FEAT={build:0,jar2:1,jar3:2};
-function taskFlag(k){if(PLAY.task.flags[k])return;PLAY.task.flags[k]=1;saveTask();}
+function taskFlag(k){if(LITE||PLAY.task.flags[k])return;PLAY.task.flags[k]=1;saveTask();}
 function taskCheck(){const T=PLAY.task,t=TASKS[T.i];if(!t)return;
   // 任務 2：加夠動物之後先開始計「平安一日」
   if(T.i===1&&T.d0==null&&t.steps[0][1]()){T.d0=S.day*24+S.hour;T.dead0=S.deathN||0;saveTask();}
@@ -107,7 +107,7 @@ const taskLock=k=>{const i=TASK_FEAT[k];if(i==null||PLAY.task.i>i)return null;re
 /* 隱藏開關：連撳標題 7 下 → 全部解鎖（方便測試） */
 PLAY.all=pref.get('ecojar.all')==='1';
 /* 回傳鎖住佢嘅解鎖項目（冇鎖就 null）；kind = type／region／feature／preset */
-function lockOf(kind,key){if(PLAY.all)return null;
+function lockOf(kind,key){if(LITE||PLAY.all)return null;
   if(kind==='feature'&&TASK_FEAT[key]!=null)return(S.real&&key==='build')?null:taskLock(key);
   if(S.real&&kind!=='preset'&&key!=='ff')return null; // 真實嘅瓶：為咗分析，乜都用得（但唔計進度）
   const f=kind+'s';
@@ -119,12 +119,12 @@ function presetLock(mode,key,p){const u0=lockOf('preset',mode+'.'+key);if(u0)ret
   for(const [t] of p.items){const u=lockOf('type',t);if(u)return u;}return lockOf('region',p.region||'hk')||(p.water==='salt'?lockOf('feature','salt'):null);}
 const PRESET_N=k=>{const [m,p]=k.split('.');return N(PRESETS[m][p].n);};
 function rewardNames(u){return[...(u.features||[]).map(k=>N(FEAT[k].n)),...(u.types||[]).map(t=>N(CAT[t].name)),...(u.regions||[]).map(k=>N(REGIONS[k].n)),...(u.presets||[]).map(k=>L('預設：','Preset: ')+PRESET_N(k))];}
-function checkUnlocks(quiet){if(PLAY.all)return;let got=[];for(const u of UNLOCKS)if(!PLAY.unl[u.id]&&u.cond()){PLAY.unl[u.id]=Date.now();got.push(u);}
+function checkUnlocks(quiet){if(LITE||PLAY.all)return;let got=[];for(const u of UNLOCKS)if(!PLAY.unl[u.id]&&u.cond()){PLAY.unl[u.id]=Date.now();got.push(u);}
   if(!got.length)return;savePlay();if(!quiet){celebrate(got);if(typeof renderCatalog==='function'){renderCatalog();renderModeSeg();}}}
 checkUnlocks(true);
 function setUnlockAll(on){PLAY.all=on;pref.set('ecojar.all',on?'1':'0');renderAll();if(curTab==='play')renderPlay();
   toast(on?L('🔓 全部解鎖：開（再連按標題 7 下就關）','🔓 Unlock all: on (tap the title 7 times again to turn off)'):L('全部解鎖：關，回到正常進度','Unlock all: off, back to normal progress'));}
-{let taps=[];$('#brandT').addEventListener('click',()=>{const now=Date.now();taps=taps.filter(t=>now-t<3000);taps.push(now);if(taps.length>=7){taps=[];setUnlockAll(!PLAY.all);}});}
+if(!LITE){let taps=[];$('#brandT').addEventListener('click',()=>{const now=Date.now();taps=taps.filter(t=>now-t<3000);taps.push(now);if(taps.length>=7){taps=[];setUnlockAll(!PLAY.all);}});}
 
 /* ---- 解鎖慶祝彈窗：置中、會郁嘅預覽、下面有介紹 ---- */
 const CEL={q:[],i:0,r:null,scene:null,cam:null,obj:null,raf:0,t0:0};
@@ -168,7 +168,7 @@ function renderCel(){
   d.onclose=()=>{CEL.q=[];CEL.i=0;if(CEL.obj){disposeObj(CEL.obj);CEL.obj=null;}if(CEL.r){CEL.r.dispose();CEL.r=null;}};
 }
 function unlock(id){
-  if(PLAY.ach[id])return;PLAY.ach[id]=Date.now();savePlay();
+  if(LITE||PLAY.ach[id])return;PLAY.ach[id]=Date.now();savePlay();
   const a=ACH.find(x=>x.id===id),c=CHAL.find(x=>'ch_'+x.id===id);
   if(a)toast(L('🏆 解鎖成就：','🏆 Achievement: ')+N(a.n));
   const done=CHAL.filter(x=>PLAY.ach['ch_'+x.id]).length;if(c){if(done>=1)unlock('ch1');if(done>=CHAL.length)unlock('chAll');}
@@ -181,7 +181,7 @@ function collectNow(){if(S.real)return;let n=0;for(const it of S.items){if(!it.a
   if(!n)return;savePlay();const c=Object.keys(PLAY.col).length;if(c>=10)unlock('col10');if(c>=30)unlock('col30');checkUnlocks();if(curTab==='play')renderPlay();}
 
 /* ---- 每秒檢查一次（main.js 叫） ---- */
-function playTick(){
+function playTick(){if(LITE)return;
   taskCheck();
   const dn=S.deathN||0;
   if(PLAY.lastDay!=null&&S.day!==PLAY.lastDay){collectNow();
@@ -266,7 +266,7 @@ function taskHtml(){const T=PLAY.task,t=TASKS[T.i];
       ${cur?`<ul class="steps">${x.steps.map(s=>{const ok=s[1]();return`<li class="${ok?'ok':''}">${ok?'☑':'☐'} ${N(s[0])}</li>`;}).join('')}</ul>`:''}</div>`;}).join('')}
     ${t?'':`<p class="lede">${L('全部完成！現在可以自訂造景，三個瓶都可以使用。','All done! Build and all three jars are yours.')}</p>`}</section>`;}
 /* 畫面上嘅任務提示（撳去「玩法 › 新手任務」） */
-function renderTaskChip(){const c=$('#taskChip');if(!c)return;const T=PLAY.task,t=TASKS[T.i];if(!t||PLAY.all){c.hidden=true;return;}
+function renderTaskChip(){const c=$('#taskChip');if(!c)return;const T=PLAY.task,t=TASKS[T.i];if(LITE||!t||PLAY.all){c.hidden=true;return;}
   const next=t.steps.find(s=>!s[1]()),done=t.steps.filter(s=>s[1]()).length;c.hidden=false;
   c.innerHTML=`📋 <b>${L(`任務 ${T.i+1}`,`Mission ${T.i+1}`)}</b> ${next?esc(N(next[0])):''} <span class="mono">${done}/${t.steps.length}</span>`;
   c.onclick=()=>{paneTag.play='task';showTab('play');};}

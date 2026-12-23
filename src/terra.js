@@ -11,6 +11,7 @@ function terraH(x,z){const t=S.terra;if(!t)return 0;const n=t.n,[u,v]=terraIdx(x
   const h=(i,j)=>t.h[j*n+i];return((h(i0,j0)*(1-fu)+h(i1,j0)*fu)*(1-fv)+(h(i0,j1)*(1-fu)+h(i1,j1)*fu)*fv)*.025*J.k;}
 function terraM(x,z){const t=S.terra;if(!t)return 0;const [u,v]=terraIdx(x,z);return t.m[Math.round(v)*t.n+Math.round(u)];}
 function initTerra(){
+  groundDone();
   const n=TN,h=new Array(n*n).fill(0),m=new Array(n*n).fill(0),Rf=floorR()*.985;
   const top=S.items.filter(i=>i.alive&&CAT[i.type].kind==='sub').pop();
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i/(n-1)*2-1)*Rf,z=(j/(n-1)*2-1)*Rf,g=groundY(x,z)-.008*J.k;
@@ -21,7 +22,7 @@ function initTerra(){
 function terraEnsure(t){
   if(!S.terra)initTerra();const T=S.terra,id=TMAT_ID[t]||1;
   for(let i=0;i<T.h.length;i++)if(!T.m[i]){T.m[i]=id;T.h[i]=Math.max(T.h[i],1.5);}
-  delete T._info;buildJar({keepCam:true});
+  delete T._info;buildJar({keepCam:true});if(fxOn())for(let i=0;i<140;i++){const [x,z]=randIn(J.sTop,.9);pourGrain(x,z,TCOL[id],rnd(.008,.015)*J.k,J.H+rnd(.1,1.6)*J.k);}
 }
 const BRUSH_TOOLS=[['raise',['堆高','Raise']],['lower',['挖低','Dig']],['smooth',['抹平','Smooth']],['water',['水區','Water']],['erase',['清走','Clear']],['view',['只看','View only']]];
 let buildTool='paint',paintMat=1,brushSize=.18,terraDirty=false;
@@ -40,6 +41,7 @@ function applyBrush(x,z){
   }
   if(buildTool==='water'&&S.mode==='rain'&&!(S.level>0))S.level=5;
   delete T._info;terraDirty=true;
+  if(buildTool==='paint'&&fxOn())for(let i=0;i<4;i++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*brushSize*Rf,gx=x+Math.cos(a)*r,gz=z+Math.sin(a)*r;if(edgeFrac({x:gx,y:J.sTop,z:gz})<.95){const y=groundY(gx,gz)+rnd(.3,.7)*J.k;grain({path:1,sx:gx,sz:gz,tx:gx,tz:gz,y0:y,y,c:TCOL[paintMat],s:rnd(.008,.014)*J.k,sink:.8*J.k});}} // 沙由筆刷上面灑落嚟
 }
 function buildTerraMesh(){
   if(J.terrMesh){disposeObj(J.terrMesh);J.terrMesh=null;}
@@ -47,7 +49,7 @@ function buildTerraMesh(){
   const Rf=floorR()*.985,pos=[],col=[],idx=[],ring=[],fl=J.floor,c=new THREE.Color(),moss=new THREE.Color(0x4f6b2e),wet=new THREE.Color(0x3e2b1f);
   const vtx=(x,z,y)=>{pos.push(x,y,z);return pos.length/3-1;};
   const colorAt=(x,z,y,top)=>{const m=top?terraM(x,z):3;c.setHex(TCOL[m]);if(!top)c.multiplyScalar(.75);
-    if(top&&TMATS[m]&&TMATS[m].cls==='soil'&&!TMATS[m].moss&&S.mode==='rain'){const under=J.waterTop!=null&&y<J.waterTop;c.lerp(under?wet:moss,under?.4:clamp(.35+.3*Math.sin(x*13+z*11),0,.7));}
+    if(top&&TMATS[m]&&TMATS[m].cls==='soil'&&!TMATS[m].moss&&S.mode==='rain'){const under=J.waterTop!=null&&y<J.waterTop;c.lerp(under?wet:moss,under?.4:clamp(.35+.3*Math.sin(x*9+2*Math.sin(z*7))*Math.cos(z*11+2*Math.sin(x*5)),0,.7));}
     const tm=TMATS[m];if(top&&tm&&tm.cls!=='soil')c.multiplyScalar(.92+.08*Math.sin(x*29+z*17));if(top&&tm&&tm.rough)c.multiplyScalar(1-.18*tm.rough*Math.abs(Math.sin(x*61)*Math.cos(z*53)));if(top&&tm&&tm.moss)c.lerp(moss,.3+.2*Math.sin(x*17+z*9));col.push(c.r,c.g,c.b);};
   if(J.box){const G=40,grid=[];
     for(let j=0;j<=G;j++)for(let i=0;i<=G;i++){const x=(i/G*2-1)*Rf,z=(j/G*2-1)*Rf,y=fl+terraH(x,z)+.002;grid.push(vtx(x,z,y));colorAt(x,z,y,true);}

@@ -50,6 +50,7 @@ function die(it,why,st,by){
   const zh=`${label(it)}${it.name?'（'+CAT[it.type].name[0]+'）':''} ${k==='microbe'?'失效':'死亡'}（${why==='eaten'&&by?'被'+by+'吃了':why==='attacked'&&by?'被'+by+'咬死':STR[why]?STR[why][0]:why}）`;
   const en=`${it.name||CAT[it.type].name[1]+' #'+it.n}${it.name?' ('+CAT[it.type].name[1]+')':''} ${k==='microbe'?'stopped working':'died'} (${why==='eaten'&&by?'eaten by '+by:why==='attacked'&&by?'killed by '+by:STR[why]?STR[why][1]:why})`;
   logEv(zh,en,'bad');if(k==='animal')S.deathN=(S.deathN||0)+1;
+  if(LITE&&k==='animal')toast(L(zh,en)); // 簡潔版冇事件紀錄，死咗都要講聲點解
   if(S.sel===it)renderEditor();
   dirtyList=true;
 }
@@ -323,7 +324,7 @@ function autoBalance(){
   const alive0=S.items.filter(i=>i.alive),E0=envInfo(S);
   const waterLife=alive0.some(i=>isWater(i)&&CAT[i.type].kind!=='microbe'||CAT[i.type].hab==='amph');
   if(aq&&!S.filled&&waterLife){if(real)pre.push(L('注水','Fill with water'));else{fillWaterQuiet();pre.push(L('注水','Filled with water'));}}
-  if(!aq&&waterLife&&!(S.level>0)){if(real)pre.push(L('加水區（約 5 cm）','Add a water area (about 5 cm)'));else{S.level=5;buildJar({keepCam:true});pre.push(L('加水區 5 cm','Added a 5 cm water area'));}}
+  if(!aq&&waterLife&&!(S.level>0)){if(real)pre.push(L('加水區（約 5 cm）','Add a water area (about 5 cm)'));else{S.level=5;waterMove();buildJar({keepCam:true});pre.push(L('加水區 5 cm','Added a 5 cm water area'));}}
   if(!aq&&!E0.subTypes.soil&&alive0.some(i=>CAT[i.type].kind==='plant'&&!isWater(i))){if(real)pre.push(L('鋪泥土','Lay soil'));else{addSubstrate('soil');pre.push(L('鋪泥土','Laid soil'));}}
   const wL=wLOf(S),E=envInfo(S),alive=S.items.filter(i=>i.alive),salt=aq&&S.water==='salt';
   if(wL>0&&!E.sub&&alive.some(i=>CAT[i.type].kind==='plant'&&CAT[i.type].root==='sand'||CAT[i.type].burrow)){if(real)pre.push(L('鋪細沙','Lay sand'));else{addSubstrate('sand');pre.push(L('鋪細沙','Laid sand'));}}
@@ -373,7 +374,7 @@ function autoBalance(){
   toast(beforeDead.length?L(`原本 ${before.deaths.filter(d=>CAT[d.type].kind==='animal').length} 隻會死，現在 ${best.deaths.filter(d=>CAT[d.type].kind==='animal').length} 隻`,`${before.deaths.filter(d=>CAT[d.type].kind==='animal').length} were going to die; now ${best.deaths.filter(d=>CAT[d.type].kind==='animal').length}`)
     :all.length?L(`一鍵平衡：${real?'建議':'改了'} ${all.length} 樣東西`,`Auto-balance: ${all.length} ${real?'suggestions':'changes'}`):L('現在已經是最平衡','Already as balanced as it gets'));
 }
-function fillWaterQuiet(){S.filled=true;const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);buildJar({keepChem:true,keepCam:true});freshWater(c,wLOf(S),true);S._lastWL=wLOf(S);}
+function fillWaterQuiet(){S.filled=true;waterMove();const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);buildJar({keepChem:true,keepCam:true});freshWater(c,wLOf(S),true);S._lastWL=wLOf(S);}
 function addSubstrate(t){if(S.terra){terraEnsure(t);return;}addItem(t,null,true);}
 
 /* ================= 分析現有水缸（引擎） ================= */
