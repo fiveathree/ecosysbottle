@@ -172,7 +172,8 @@ function renderCatalog(){
 }
 function speciesInfo(id){const c=CAT[id],chips=[...paramChips(id)];if(LIMIT[id]!=null)chips.push(L(`最多 ${LIMIT[id]}`,`max ${LIMIT[id]}`));
   if(c.burrow)chips.push(L('要有細沙','needs fine sand'));if(c.root==='mud')chips.push(L('要有泥土','needs mud'));if(c.attacks)chips.push(L('會攻擊其他生物','attacks others'));if(c.preys)chips.push(L('會吃小生物','eats small animals'));if(c.shade)chips.push(L('遮光減藻','shades out algae'));
-  return`<p>${N(c.desc)}</p><div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;}
+  const life=LIFE[id]?`<span class="chip">${L(`壽命約 ${LIFE[id]} 日`,`lives ~${LIFE[id]} days`)}</span>${tip(L('時間壓縮了：BB 約 4 日成年，壽命也按比例縮短。年老後會慢慢衰弱，最後自然離世。環境差時容易生病，治療或改善環境就會康復。真實的瓶只記錄歲數。','Time is compressed: young grow up in about 4 days and lifespans shrink to match. Old animals weaken and pass away. Poor conditions cause illness; treat them or fix the jar. Real tanks only record age.'))}`:'';
+  return`<p>${N(c.desc)}</p><div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}${life}</div>`;}
 function renderCatList(){
   const m=S.mode,aq=m==='aqua';
   const okMode=c=>(c.m===m||c.m==='both')&&(aq?(c.hab!=='land'&&c.hab!=='amph'&&(!c.w||c.w==='both'||c.w===S.water)):c.w!=='salt');
@@ -236,7 +237,10 @@ function statusOf(it){
   if(k==='sub')return[L(`${it.params.depth} cm 厚`,`${it.params.depth} cm thick`),''];
   if(k==='decor')return[L('造景','Hardscape'),''];
   if(it.stress)return[SS(it.stress),it.health<.4?'bad':'warn'];
+  if(it.ill)return[L('生病','Ill'),'warn'];
+  if(it.preg)return[pregText(it),''];
   if(k==='animal'&&it.age!=null&&it.age<4)return[L('BB 成長中','Growing up'),''];
+  if(k==='animal'&&isOld(it))return[L('年老','Elderly'),''];
   if(k==='plant')return[it.lastProd>0?L(`產氧中 ${fx(it.lastProd,2)} mg/h`,`making ${fx(it.lastProd,2)} mg/h O₂`):L('夜間休息','Resting'),''];
   if(k==='animal')return[it.satiety<.4?L('有點餓','A bit hungry'):L('精神','Healthy'),''];
   return[L('運作中','Working'),''];
@@ -281,7 +285,7 @@ function updateJarLive(){
     const hb=$('#hb-'+it.uid);if(hb){hb.className='hbar'+(it.health<.35?' bad':it.health<.7?' warn':'');hb.firstChild.style.width=(it.health*100)+'%';}}
   const it=S.sel;if(!it)return;
   const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v;};
-  set('v-health',Math.round(it.health*100)+'%');set('v-state',statusOf(it)[0]);
+  set('v-age',ageText(it));set('v-health',Math.round(it.health*100)+'%');set('v-state',statusOf(it)[0]);
   const k=CAT[it.type].kind;
   if(k==='animal'){set('v-sat',Math.round(it.satiety*100)+'%');set('v-wc',L(`${Math.max(0,it.params.wasteEvery-it.wt)} 小時後`,`in ${Math.max(0,it.params.wasteEvery-it.wt)} h`));}
   if(k==='plant'){set('v-prod',fx(it.lastProd,2)+' mg/h');set('v-day',fx(it.params.o2Prod*it.health*Math.min(24,S.light)*MATS[S.mat].tr-it.params.resp*24,1)+L(' mg/日',' mg/day'));}
@@ -291,7 +295,7 @@ function renderEditor(){
   if(!it){ed.innerHTML='';return;}
   const c=CAT[it.type],k=c.kind,deco=['sub','decor'].includes(k),defs=LITE&&!envAdv&&!deco?[]:GROUPS[c.g]||[]; // 簡易：生物嘅數值參數收埋
   const vit=deco?[]:[[L('健康','Health'),'v-health'],[L('狀態','Status'),'v-state']];
-  if(k==='animal')vit.push([L('飽肚程度','Fullness'),'v-sat'],[L('下次去廁所','Next poop'),'v-wc']);
+  if(k==='animal')vit.push([L('歲數','Age'),'v-age'],[L('飽肚程度','Fullness'),'v-sat'],[L('下次去廁所','Next poop'),'v-wc']);
   if(k==='plant')vit.push([L('現在產氧','O₂ now'),'v-prod'],[L('每日淨產氧','Net O₂ per day'),'v-day']);
   const notes=[];
   if(c.root==='sand')notes.push(L('要種在底沙。','Needs substrate to root.'));if(c.root==='rock')notes.push(L('要依附石頭或沉木。','Needs rock or wood to attach to.'));if(c.root==='mud')notes.push(L('要種在泥土（在「加入 › 造景」鋪泥土）。','Needs soil to root in (add it under Hardscape).'));
@@ -567,7 +571,7 @@ function renderEnv(){
   pe.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{S.shape=b.dataset.shape;buildJar();renderEnv();renderJarList();renderEditor();save();toast(L('已換成','Changed to ')+N(SHAPES[S.shape].n));});
   pe.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{S.mat=b.dataset.mat;buildJar({keepCam:true});renderEnv();save();toast(L('已換成','Changed to ')+N(MATS[S.mat].n));});
   $('#e-presets').onclick=()=>$('#presetBtn').click();
-  $('#e-restart').onclick=()=>{S.items=S.items.filter(i=>{if(!i.alive){disposeObj(i.g);return false;}return true;});resetChem(S);Object.assign(S,{hour:6,day:1,log:[],deathN:0,chal:null});S.items.forEach(i=>{i.health=1;i.satiety=1;i.d0=1;});renderAll();toast(L('時間重新開始','Time restarted'));};
+  $('#e-restart').onclick=()=>{S.items=S.items.filter(i=>{if(!i.alive){disposeObj(i.g);return false;}return true;});resetChem(S);Object.assign(S,{hour:6,day:1,log:[],deathN:0,chal:null});S.items.forEach(i=>{i.health=1;i.satiety=1;i.d0=1;i.ill=i.preg=0;});renderAll();toast(L('時間重新開始','Time restarted'));};
 }
 function renderAll(){if(S.build)renderBuildBar();if(typeof renderOv==='function'){renderOv();renderIssuePop();}if(popIt)renderPop();renderChrome();renderJarSeg();renderModeSeg();renderSpeed();renderCatalog();renderJarList();renderEditor();renderEnv();renderMeters();if(ovOpen.L)renderBalance();}
 
@@ -598,17 +602,17 @@ function cleanSnap(d){
   o.name=String(d.name||'').slice(0,24);o.c=plainRow(d.c);o.hist=arr(d.hist).slice(-120).map(plainRow);
   o.log=arr(d.log).slice(0,40).filter(l=>l&&Array.isArray(l.t)).map(l=>({t:[String(l.t[0]),String(l.t[1])],c:['good','bad','warn','muted'].includes(l.c)?l.c:'muted',d:numIn(l.d,1,1,1e6),h:numIn(l.h,0,0,23)}));
   o.items=arr(d.items).filter(i=>i&&own(CAT,i.type)).slice(0,500).map(i=>({type:i.type,params:cleanParams(i.type,i.params),name:String(i.name||'').slice(0,14),n:numIn(i.n,0,0,1e6),
-    health:numIn(i.health,1,0,1),satiety:numIn(i.satiety,1,0,1),rx:numIn(i.rx,undefined,-2,2),rz:numIn(i.rz,undefined,-2,2),age:numIn(i.age,undefined,0,10),up:i.up?1:0,d0:numIn(i.d0,1,1,1e6)}));
+    health:numIn(i.health,1,0,1),satiety:numIn(i.satiety,1,0,1),rx:numIn(i.rx,undefined,-2,2),rz:numIn(i.rz,undefined,-2,2),age:numIn(i.age,undefined,0,10),life:numIn(i.life,undefined,0,1e4),ill:numIn(i.ill,undefined,0,1e4),imm:numIn(i.imm,undefined,0,20),preg:numIn(i.preg,undefined,0,24),dadV:numIn(i.dadV,undefined,0,20),up:i.up?1:0,d0:numIn(i.d0,1,1,1e6)}));
   return o;}
 function snapshot(){if(S.terra)delete S.terra._info;const o={name:S.jarName,c:Object.assign({},S.c),log:S.log.slice(0,40),hist:S.hist.slice(-120),
-  items:S.items.filter(i=>i.alive).map(i=>({type:i.type,params:i.params,name:i.name||'',n:i.n,health:+i.health.toFixed(3),satiety:+i.satiety.toFixed(3),rx:+i.rx.toFixed(3),rz:+i.rz.toFixed(3),age:i.age,up:i.userPlaced?1:0,d0:i.d0}))};
+  items:S.items.filter(i=>i.alive).map(i=>({type:i.type,params:i.params,name:i.name||'',n:i.n,health:+i.health.toFixed(3),satiety:+i.satiety.toFixed(3),rx:+i.rx.toFixed(3),rz:+i.rz.toFixed(3),age:i.age,life:i.life==null?undefined:+i.life.toFixed(2),ill:i.ill||undefined,imm:i.imm>0?+i.imm.toFixed(2):undefined,preg:i.preg||undefined,dadV:i.dadV,up:i.userPlaced?1:0,d0:i.d0}))};
   SNAP_KEYS.forEach(k=>o[k]=S[k]);return o;}
 function restoreSnap(d){
   d=cleanSnap(d);
   camStop();S.items.forEach(i=>disposeObj(i.g));S.items=[];S.sel=null;S.report=null;
   SNAP_KEYS.forEach(k=>{S[k]=d[k];});S.jarName=d.name;S.build=false;
   d.items.forEach(o=>{const it=makeItem(o.type,o.params);Object.assign(it,{n:o.n||nextN(o.type),name:o.name,health:o.health,satiety:o.satiety,d0:o.d0});
-    if(o.rx!=null){it.rx=o.rx;it.rz=o.rz;}if(o.age!=null)it.age=o.age;if(o.up)it.userPlaced=true;S.items.push(it);});
+    if(o.rx!=null){it.rx=o.rx;it.rz=o.rz;}if(o.age!=null)it.age=it.life=o.age;if(o.life!=null)it.life=o.life;Object.assign(it,{ill:o.ill,imm:o.imm,preg:o.preg,dadV:o.dadV});if(o.up)it.userPlaced=true;S.items.push(it);});
   buildJar({keepChem:true});resetChem(S);Object.assign(S.c,d.c);S.log=d.log;S.hist=d.hist;
 }
 const blankSnap=i=>({terra:null,name:'',region:'hk',real:false,mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:false,light:12,feed:0,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,water:'fresh',filled:false,fill:1,level:0,hillH:6,breed:true,wxMode:'auto',wx:'sunny',hour:6,day:1,items:[]});

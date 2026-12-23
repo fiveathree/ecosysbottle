@@ -162,14 +162,14 @@ function closePop(){$('#pop').hidden=true;popIt=null;}
 function popDyn(it){
   const c=CAT[it.type],k=c.kind,[t,cls]=statusOf(it),deco=['sub','decor'].includes(k),rows=[];
   if(!deco)rows.push([L('健康','Health'),Math.round(it.health*100)+'%']);
-  if(k==='animal'&&it.alive){rows.push([L('飽肚','Fullness'),Math.round(it.satiety*100)+'%']);rows.push([L('下次去廁所','Next poop'),L(`${Math.max(0,it.params.wasteEvery-it.wt)} 小時後`,`in ${Math.max(0,it.params.wasteEvery-it.wt)} h`)]);}
+  if(k==='animal'&&it.alive){rows.push([L('歲數','Age'),ageText(it)]);rows.push([L('飽肚','Fullness'),Math.round(it.satiety*100)+'%']);rows.push([L('下次去廁所','Next poop'),L(`${Math.max(0,it.params.wasteEvery-it.wt)} 小時後`,`in ${Math.max(0,it.params.wasteEvery-it.wt)} h`)]);}
   if(k==='plant'&&it.alive)rows.push([L('現在產氧','O₂ now'),fx(it.lastProd,2)+' mg/h']);
   const d=doingOf(it);
-  return`${d?`<div class="doing">${esc(d)}</div>`:''}<div class="lede" style="margin-bottom:6px">${esc(N(c.name))} · <span style="color:var(--${cls||'good'})">${esc(t)}</span></div>
+  return`${d?`<div class="doing">${esc(d)}</div>`:''}<div class="lede" style="margin-bottom:6px">${esc(N(c.name))}${LIFE[it.type]?' '+sexOf(it):''} · <span style="color:var(--${cls||'good'})">${esc(t)}</span></div>
     ${rows.length?`<div class="kv2">${rows.map(([a,b])=>`<span>${a}</span><b class="mono">${b}</b>`).join('')}</div>`:''}
     ${!deco?`<div class="hbar ${it.health<.35?'bad':it.health<.7?'warn':''}" style="margin-top:6px"><span style="width:${it.health*100}%"></span></div>`:''}`;
 }
-function updatePop(){const it=popIt;if(!it||$('#pop').hidden)return;if(!S.items.includes(it)){closePop();return;}const d=$('#popDyn');if(d)d.innerHTML=popDyn(it);}
+function updatePop(){const it=popIt;if(!it||$('#pop').hidden)return;if(!S.items.includes(it)){closePop();return;}if(!!$('#popCure')!==!!(it.alive&&it.ill)){renderPop();return;}const d=$('#popDyn');if(d)d.innerHTML=popDyn(it);}
 function renderPop(){
   const it=popIt,pop=$('#pop');if(!it||pop.hidden)return;
   if(!S.items.includes(it)){closePop();return;}
@@ -181,11 +181,13 @@ function renderPop(){
       <span>${L('左右傾','Tilt L/R')}</span><button data-r="rotZ,15">◀</button><button data-r="rotZ,-15">▶</button>
       <span>${L('大細','Size')} <b class="mono" id="popSz">${(+it.params.size).toFixed(2)}×</b></span><button data-sz="-.1" aria-label="${L('縮細','Smaller')}">－</button><button data-sz=".1" aria-label="${L('放大','Larger')}">＋</button>
       <button class="rotreset" data-r="reset">${L('擺正','Level it')}</button></div>`:''}
+    ${it.alive&&it.ill?`<div class="ed-actions"><button class="btn primary" id="popCure">${L('治療','Treat')}</button></div>`:''}
     ${k==='animal'&&it.alive?`<div class="ed-actions"><button class="btn" id="popFollow">${L('鏡頭跟著牠','Follow it')}</button><button class="btn" id="popPov">${L('牠的第一視角','See as it sees')}</button></div>`:''}
     ${VARIANTS[it.type]&&it.alive?`<div class="swatches" role="group" aria-label="${L('顏色','Colour')}"><span>${L('顏色','Colour')}</span>${VARIANTS[it.type].map((v,i)=>`<button data-var="${i}" aria-pressed="${variantOf(it)===v}" title="${esc(N(v.n))}" aria-label="${esc(N(v.n))}" style="--sw:${morphBg(v)}"></button>`).join('')}</div>`:''}
     <div class="ed-actions"><button class="btn primary" id="popMore">${L('詳細設定','Settings')}</button><button class="btn danger" id="popDel">${it.alive?L('移走','Remove'):L('清走','Clear')}</button></div>`;
   $('#popX').onclick=closePop;
   pop.querySelectorAll('[data-var]').forEach(b=>b.onclick=()=>{it.params.v=+b.dataset.var;const sel=S.sel;disposeObj(it.g);buildItem(it);S.sel=sel;dirtyList=true;save();renderPop();renderCamBar();toast(L('已換成','Now ')+N(VARIANTS[it.type][it.params.v].n));});
+  {const b=$('#popCure');if(b)b.onclick=()=>treat(it);}
   const pf=$('#popFollow'),pv=$('#popPov');if(pf)pf.onclick=()=>{closePop();camFollow(it,'follow');};if(pv)pv.onclick=()=>{closePop();camFollow(it,'pov');};
   pop.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const p=it.params;p.size=+clamp((+p.size)+(+b.dataset.sz),.4,2).toFixed(2);placeItem(it);const z=$('#popSz');if(z)z.textContent=p.size.toFixed(2)+'×';save();if(S.sel===it&&$('#editor'))renderEditor();});
   makeDraggable(pop,pop.querySelector('.ed-head'));

@@ -69,7 +69,7 @@ const GROUPS={
 const STR={noO2:['缺氧','Low oxygen'],nh3:['氨中毒','Ammonia poisoning'],cold:['太冷','Too cold'],hot:['太熱','Too hot'],hungry:['飢餓','Hungry'],dry:['太乾','Too dry'],wet:['太濕','Too humid'],
   co2:['二氧化碳過高','CO₂ too high'],mould:['霉菌','Mould'],noWater:['沒有水','No water'],needFresh:['要淡水','Needs fresh water'],needSalt:['要海水','Needs salt water'],flow:['水流太強','Current too strong'],
   noSand:['沒有底沙生根','No substrate to root'],noRock:['沒有石或沉木依附','Nothing to attach to'],noSoil:['沒有泥土','No soil'],noMud:['沒有泥生根','No mud to root in'],lowN:['缺養分','Low nutrients'],lowLight:['光照不足','Not enough light'],
-  hiN:['氨太高','Ammonia too high'],attacked:['被其他生物攻擊','Attacked'],weak:['衰弱','Weakness'],eaten:['被其他生物吃了','Eaten'],soilDry:['泥土太乾','Soil too dry']};
+  hiN:['氨太高','Ammonia too high'],attacked:['被其他生物攻擊','Attacked'],weak:['衰弱','Weakness'],eaten:['被其他生物吃了','Eaten'],soilDry:['泥土太乾','Soil too dry'],old:['年老，自然離世','Old age'],sick:['生病','Illness']};
 const SS=code=>code?N(STR[code]||[code,code]):'';
 
 /* ================= 物種同造景 =================
@@ -168,6 +168,16 @@ const VARIANTS={
   bubble:[{n:['綠','Green'],c:0x3f9a5a},{n:['藍綠','Teal'],c:0x3fa8a0}],
   redalgae:[{n:['紅','Red'],cs:['#c0392b','#a93226','#d35400']},{n:['紫紅','Magenta'],cs:['#b03a6a','#8a2a50','#d0508a']}],
 };
+/* 壽命（日）：生命壓縮咗，BB 4 日就成年，所以壽命亦按比例縮短；一群群嘅（水蚤、鼠婦、跳蟲）會自己更替，唔計歲數。
+   最短 70 日：預設要 30 日冇死，而新放入去嘅係後生成年 */
+const LIFE={guppy:75,shrimp:70,nerite:75,jelly:70,moonjelly:70,medaka:80,betta:85,minnow:90,amano:90,snail:90,seahorse:100,crab:110,gardeneel:160,hermit:160,clown:180,frog:180,pleco:200,newt:220,gecko:240,leopard:240,slider:400,turtle:400};
+const isOld=it=>LIFE[it.type]&&it.life>LIFE[it.type]*.75;
+const sexOf=it=>it.n%2?'♀':'♂'; // 跟編號一雌一雄梅花間竹，放兩隻一定有得配對
+const carrierSex=t=>t==='seahorse'?'♂':'♀'; // 海馬由雄性懷 BB
+const PREG={guppy:['懷孕中','Pregnant'],snail:['懷孕中','Pregnant'],shrimp:['抱卵中','Carrying eggs'],seahorse:['育兒袋裡有 BB','Pouch full of young']};
+const pregText=it=>N(PREG[it.type]||['快要產卵','Ready to lay eggs']);
+const stageOf=it=>it.age!=null&&it.age<4?L('幼年','Young'):isOld(it)?L('老年','Elderly'):it.life<LIFE[it.type]*.25?L('青年','Young adult'):L('成年','Adult');
+const ageText=it=>LIFE[it.type]?L(`${Math.floor(it.life)} 日 · ${stageOf(it)}`,`${Math.floor(it.life)} days · ${stageOf(it)}`):L('一群，會自然更替','A colony that renews itself');
 const variantOf=it=>{const V=VARIANTS[it.type];if(!V)return null;const v=it.params&&it.params.v;return V[(v!=null?v:it.n||0)%V.length];};
 /* 名字前面同揀色掣嘅色點：主色＋第二色，跟返真身 */
 const hexOf=c=>typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):c;

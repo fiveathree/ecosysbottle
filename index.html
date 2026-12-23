@@ -736,7 +736,7 @@ const GROUPS={
 const STR={noO2:['缺氧','Low oxygen'],nh3:['氨中毒','Ammonia poisoning'],cold:['太冷','Too cold'],hot:['太熱','Too hot'],hungry:['飢餓','Hungry'],dry:['太乾','Too dry'],wet:['太濕','Too humid'],
   co2:['二氧化碳過高','CO₂ too high'],mould:['霉菌','Mould'],noWater:['沒有水','No water'],needFresh:['要淡水','Needs fresh water'],needSalt:['要海水','Needs salt water'],flow:['水流太強','Current too strong'],
   noSand:['沒有底沙生根','No substrate to root'],noRock:['沒有石或沉木依附','Nothing to attach to'],noSoil:['沒有泥土','No soil'],noMud:['沒有泥生根','No mud to root in'],lowN:['缺養分','Low nutrients'],lowLight:['光照不足','Not enough light'],
-  hiN:['氨太高','Ammonia too high'],attacked:['被其他生物攻擊','Attacked'],weak:['衰弱','Weakness'],eaten:['被其他生物吃了','Eaten'],soilDry:['泥土太乾','Soil too dry']};
+  hiN:['氨太高','Ammonia too high'],attacked:['被其他生物攻擊','Attacked'],weak:['衰弱','Weakness'],eaten:['被其他生物吃了','Eaten'],soilDry:['泥土太乾','Soil too dry'],old:['年老，自然離世','Old age'],sick:['生病','Illness']};
 const SS=code=>code?N(STR[code]||[code,code]):'';
 
 /* ================= 物種同造景 =================
@@ -835,6 +835,16 @@ const VARIANTS={
   bubble:[{n:['綠','Green'],c:0x3f9a5a},{n:['藍綠','Teal'],c:0x3fa8a0}],
   redalgae:[{n:['紅','Red'],cs:['#c0392b','#a93226','#d35400']},{n:['紫紅','Magenta'],cs:['#b03a6a','#8a2a50','#d0508a']}],
 };
+/* 壽命（日）：生命壓縮咗，BB 4 日就成年，所以壽命亦按比例縮短；一群群嘅（水蚤、鼠婦、跳蟲）會自己更替，唔計歲數。
+   最短 70 日：預設要 30 日冇死，而新放入去嘅係後生成年 */
+const LIFE={guppy:75,shrimp:70,nerite:75,jelly:70,moonjelly:70,medaka:80,betta:85,minnow:90,amano:90,snail:90,seahorse:100,crab:110,gardeneel:160,hermit:160,clown:180,frog:180,pleco:200,newt:220,gecko:240,leopard:240,slider:400,turtle:400};
+const isOld=it=>LIFE[it.type]&&it.life>LIFE[it.type]*.75;
+const sexOf=it=>it.n%2?'♀':'♂'; // 跟編號一雌一雄梅花間竹，放兩隻一定有得配對
+const carrierSex=t=>t==='seahorse'?'♂':'♀'; // 海馬由雄性懷 BB
+const PREG={guppy:['懷孕中','Pregnant'],snail:['懷孕中','Pregnant'],shrimp:['抱卵中','Carrying eggs'],seahorse:['育兒袋裡有 BB','Pouch full of young']};
+const pregText=it=>N(PREG[it.type]||['快要產卵','Ready to lay eggs']);
+const stageOf=it=>it.age!=null&&it.age<4?L('幼年','Young'):isOld(it)?L('老年','Elderly'):it.life<LIFE[it.type]*.25?L('青年','Young adult'):L('成年','Adult');
+const ageText=it=>LIFE[it.type]?L(`${Math.floor(it.life)} 日 · ${stageOf(it)}`,`${Math.floor(it.life)} days · ${stageOf(it)}`):L('一群，會自然更替','A colony that renews itself');
 const variantOf=it=>{const V=VARIANTS[it.type];if(!V)return null;const v=it.params&&it.params.v;return V[(v!=null?v:it.n||0)%V.length];};
 /* 名字前面同揀色掣嘅色點：主色＋第二色，跟返真身 */
 const hexOf=c=>typeof c==='number'?'#'+c.toString(16).padStart(6,'0'):c;
@@ -1015,6 +1025,7 @@ function makeItem(type,params){
   const c=CAT[type];
   const P=Object.assign({},c.params,params||{});if(VARIANTS[type]&&P.v==null)P.v=Math.floor(Math.random()*VARIANTS[type].length);
   const it={uid:S.uid++,type,n:0,name:'',params:P,health:1,satiety:1,wt:Math.floor(Math.random()*6),nShort:0,alive:true,stress:'',lastProd:0,rx:0,rz:0,deadT:0,d0:S.day}; // d0＝第幾日放入嚟，成就同收藏用
+  if(c.kind==='animal')it.life=4+Math.random()*5;
   const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.75;it.rx=Math.cos(a)*r;it.rz=Math.sin(a)*r;
   return it;
 }
@@ -1028,7 +1039,7 @@ function die(it,why,st,by){
   if(st.trial){st.deaths.push({type:it.type,why,uid:it.uid});return;}
   const zh=`${label(it)}${it.name?'（'+CAT[it.type].name[0]+'）':''} ${k==='microbe'?'失效':'死亡'}（${why==='eaten'&&by?'被'+by+'吃了':why==='attacked'&&by?'被'+by+'咬死':STR[why]?STR[why][0]:why}）`;
   const en=`${it.name||CAT[it.type].name[1]+' #'+it.n}${it.name?' ('+CAT[it.type].name[1]+')':''} ${k==='microbe'?'stopped working':'died'} (${why==='eaten'&&by?'eaten by '+by:why==='attacked'&&by?'killed by '+by:STR[why]?STR[why][1]:why})`;
-  logEv(zh,en,'bad');if(k==='animal')S.deathN=(S.deathN||0)+1;
+  logEv(zh,en,'bad');if(k==='animal'&&why!=='old')S.deathN=(S.deathN||0)+1;
   if(LITE&&k==='animal')toast(L(zh,en)); // 簡潔版冇事件紀錄，死咗都要講聲點解
   if(S.sel===it)renderEditor();
   dirtyList=true;
@@ -1054,6 +1065,7 @@ function step(st){
   let A={ao2:0,co2:0};if(st.mode==='rain')A=stepLand(st,c,wL,light,lm,q,E,w);
   predation(st);
   if(st.breed)breedStep(st);
+  lifeStep(st);
   for(const i of st.items)if(i.alive&&i.age!=null&&i.age<5)i.age+=1/24;
   st.hist.push({light,T:c.T,wo2:wL?c.O2/wL:0,wnh3:wL?c.NH3/wL:0,algae:c.algae,grown:W.grown,o2p:W.o2p,o2u:W.o2u,ao2:A.ao2,co2:A.co2,hum:c.hum,waste:c.waste,mould:c.mould,hasW:wL>0});
   if(st.hist.length>240)st.hist.shift();
@@ -1235,28 +1247,50 @@ const flakeFed=t=>{const d=CAT[t].diet;return CAT[t].hab==='water'&&d.flake>0&&d
 function landFeed(st){if(st.mode==='aqua')return 0;
   let nW=0,nL=0;for(const it of aliveIn(st,'animal')){const d=CAT[it.type].diet;if(isWater(it)&&d.flake)nW+=it.params.food;if(!isWater(it)&&d.feed)nL+=it.params.food;}
   return nW>0?Math.min(st.feed,nL*1.1):st.feed;}
-function breedStep(st){const cap=breedCap(st);
+/* 歲數、衰老、生病。真實嘅瓶只計歲數；一鍵平衡同預測（calm）唔計，因為老同病唔係環境問題 */
+function lifeStep(st){
+  const an=aliveIn(st,'animal'),ill={};for(const i of an)if(i.ill)ill[i.type]=(ill[i.type]||0)+1;
+  for(const it of an){it.life=(it.life||0)+1/24;const Y=LIFE[it.type];if(!Y||st.calm||S.real)continue;
+    const x=it.life/Y;if(x>.75)it.health=Math.min(it.health,1-(x-.75)*1.6);
+    if(x>.85&&Math.random()<89*(x-.85)/Y/24){die(it,'old',st);continue;} // 大約 0.9 至 1.15 倍壽命之間離世
+    if(it.ill){it.ill++;const bad=it.stress||it.satiety<.2;
+      if(bad||it.health>.5)it.health-=.008;if(it.health<=0){die(it,'sick',st);continue;}
+      if(!bad&&it.ill>72)cure(it);} // 環境好，約 3 日自己好返
+    else if(it.imm>0)it.imm-=1/24;
+    else if(Math.random()<(it.stress||it.health<.6?8:1)*(x>.75?3:1)/2160+.002*(ill[it.type]||0)){it.ill=1;
+      if(!st.trial){logEv(`${label(it)} 生病了`,`${label(it)} fell ill`,'warn');if(st.speed<=4)toast(L(`${label(it)} 生病了`,`${label(it)} is ill`),[L('治療','Treat'),()=>treat(it)]);}}
+  }}
+function cure(it){it.ill=0;it.imm=20;}
+function treat(it){if(!it.alive||!it.ill)return;cure(it);toast(L(`${label(it)} 康復了`,`${label(it)} is well again`));save();if(popIt===it)renderPop();}
+function birth(st,mom){
+  const t=mom.type,list=st.items.filter(i=>i.alive&&i.type===t&&!isOld(i)),n=Math.min(mom.params.litter||1,breedCap(st).each-list.length);if(n<1)return;
+  for(let k=0;k<n;k++){
+    const p=Object.assign({},mom.params);if(mom.dadV!=null&&Math.random()<.5)p.v=mom.dadV; // 毛色跟爸爸或者媽媽
+    let b;if(st.trial){b=makeItem(t,p);S.uid--;b.n=nextN(t,st.items);st.items.push(b);}
+    else{b=addItem(t,p,true);if(b.fx)fxEnd(b);if(st.speed<=4&&mom.g)bornAt(mom,b,k);}
+    b.age=0;b.life=0;b.satiety=.8;}
+  if(!st.trial){if(!S.real)unlock('baby');logEv(`${CAT[t].name[0]}生了 ${n} 隻BB`,`${CAT[t].name[1]} had ${n} young`,'good');if(LITE&&st.speed<=4)toast(L(`${label(mom)} 生了 ${n} 隻 BB`,`${label(mom)} had ${n} young`));dirtyList=true;}
+}
+function breedStep(st){
+  for(const m of aliveIn(st,'animal'))if(m.preg>0&&--m.preg<=0){m.preg=0;birth(st,m);}
+  const cap=breedCap(st);
   const types={};for(const it of aliveIn(st,'animal'))(types[it.type]=types[it.type]||[]).push(it);
-  const an=aliveIn(st,'animal'),landNeed=an.filter(i=>!isWater(i)&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
+  const an=aliveIn(st,'animal').filter(i=>!isOld(i)),landNeed=an.filter(i=>!isWater(i)&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
   const flakeNeed=an.filter(i=>flakeFed(i.type)).reduce((s,i)=>s+i.params.food*(i.age!=null&&i.age<4?.5:1),0),flakeSupply=st.mode==='aqua'?st.feed:Math.max(0,st.feed-landNeed*1.1);
   // 刮藻食殘渣嘅（蝦、螺）：瓶入面嘅存糧夠全部水中動物連新一窩食一日先生
   const c=st.c,waterNeed=an.filter(isWater).reduce((s,i)=>s+i.params.food,0),stock=c.algae+c.detritus+c.flake;
-  let total=Object.values(types).reduce((s,a)=>s+a.length,0);
+  let total=an.length; // 老年嘅唔佔名額同糧食，等下一代接得上，唔會成批老死之後絕種
   for(const [t,list] of Object.entries(types)){
-    const p=list[0].params;if(!(p.breedDays>0)||list.length<2||list.length>=cap.each||total>=cap.total)continue;
+    const young=list.filter(i=>!isOld(i)).length,p=list[0].params,lit=p.litter||1,wait=list.filter(i=>i.preg).length*lit;heir=young+wait<list.length-young; // 老嘅多過後生：趁仲有得生，先留後代，唔使等到食飽有餘
+    if(!(p.breedDays>0)||list.length<2||!heir&&(young+wait>=cap.each||total+wait>=cap.total))continue;
     if(isWater(list[0])&&wLOf(st)<=0)continue;
-    if(flakeFed(t)&&flakeNeed+p.food*(p.litter||1)>flakeSupply)continue;
-    if(isWater(list[0])&&!flakeFed(t)&&waterNeed+p.food*(p.litter||1)>stock)continue;
-    const adults=list.filter(i=>(i.age==null||i.age>=4)&&i.health>.8&&i.satiety>.9&&!i.stress);
-    if(adults.length<2)continue;
-    if(Math.random()<(adults.length/2)/(p.breedDays*24)){
-      const n=Math.min(p.litter||1,cap.each-list.length);total+=n;
-      for(let k=0;k<n;k++){
-        if(st.trial){const b=makeItem(t,p);S.uid--;b.age=0;b.satiety=.8;st.items.push(b);}
-        else{const b=addItem(t,Object.assign({},p),true);b.age=0;b.satiety=.8;}
-      }
-      if(!st.trial){if(!S.real)unlock('baby');logEv(`${CAT[t].name[0]}生了 ${n} 隻BB`,`${CAT[t].name[1]} had ${n} young`,'good');dirtyList=true;}
-    }
+    if(!heir&&flakeFed(t)&&flakeNeed+p.food*(lit+wait)>flakeSupply)continue;
+    if(!heir&&isWater(list[0])&&!flakeFed(t)&&waterNeed+p.food*(lit+wait)>stock)continue;
+    const adults=list.filter(i=>(i.age==null||i.age>=4)&&i.health>(heir?.6:.8)&&i.satiety>(heir?.4:.9)&&!i.stress&&!i.ill&&!i.preg);
+    const cs=carrierSex(t),A=adults.filter(i=>sexOf(i)===cs),B=adults.filter(i=>sexOf(i)!==cs);if(!A.length||!B.length)continue;
+    if(Math.random()<Math.min(A.length,B.length)/(p.breedDays*24)){ // 求偶成功：懷 24 小時先生
+      const a=A[Math.random()*A.length|0],b=B[Math.random()*B.length|0];a.preg=24;a.dadV=b.params.v;total+=lit;
+      if(!st.trial&&st.speed<=4)court(a,b);}
   }
 }
 
@@ -1264,13 +1298,13 @@ function breedStep(st){const cap=breedCap(st);
 const ST_KEYS=['customRegion','terra','region','mode','V','shape','mat','sealed','light','feed','feedHour','pump','filter','heater','fan','wc','mist','heat','water','filled','fill','level','hillH','breed','wL','wFrac'];
 function trialState(cfg){
   const st={wx:S.wxMode==='auto'?typicalWx(S.region):S.wxMode,wxMode:'fixed',hour:S.hour,day:S.day,trial:true,t:0,deaths:[],c:Object.assign({},S.c),hist:[],
-    items:S.items.filter(i=>i.alive).map(i=>({type:i.type,uid:i.uid,n:i.n,params:Object.assign({},i.params),alive:true,health:i.health,satiety:i.satiety,wt:i.wt,nShort:i.nShort,stress:'',lastProd:0,age:i.age}))};
+    items:S.items.filter(i=>i.alive).map(i=>({type:i.type,uid:i.uid,n:i.n,params:Object.assign({},i.params),alive:true,health:i.health,satiety:i.satiety,wt:i.wt,nShort:i.nShort,stress:'',lastProd:0,age:i.age,life:i.life,ill:i.ill,imm:i.imm,preg:i.preg,dadV:i.dadV}))};
   ST_KEYS.forEach(k=>st[k]=S[k]);
   if(cfg){Object.assign(st,cfg.env);cfg.add.forEach(t=>{const it=makeItem(t);S.uid--;st.items.push(it);});
     const wL=wLOf(st);if(cfg.wcNow&&wL>0){const c=st.c;c.NH3*=.7;c.NO3*=.7;c.detritus*=.85;c.algae*=.9;freshWater(c,wL*.3,false);c.O2=Math.min(c.O2,sat(c.T)*wL);}}
   return st;
 }
-function runTrial(st,h){
+function runTrial(st,h){st.calm=true;
   const mn={},mx={},stress={},ks=['wo2','wnh3','algae','T','ao2','co2','hum','mould'];
   ks.forEach(k=>{mn[k]=Infinity;mx[k]=-Infinity;});
   for(let i=0;i<h;i++){step(st);const r=st.hist[st.hist.length-1];ks.forEach(k=>{mn[k]=Math.min(mn[k],r[k]);mx[k]=Math.max(mx[k],r[k]);});
@@ -1283,7 +1317,7 @@ function seeded(seed,f){const R=Math.random;let a=seed>>>0;Math.random=()=>{a=a+
 const BAL_SEED=20261019;
 function balanceScore(cfg){return seeded(BAL_SEED,()=>scoreRun(cfg));}
 function scoreRun(cfg){
-  const st=trialState(cfg),wL=wLOf(st);let s=0;
+  const st=trialState(cfg),wL=wLOf(st);let s=0;st.calm=true;
   for(let i=0;i<120;i++){step(st);
     for(const it of st.items){if(!it.alive||!it.stress)continue;const k=CAT[it.type].kind;s+=k==='animal'?3:k==='plant'?.3:.1;}
     const c=st.c;if(wL>0){if(c.algae>35)s+=.5;if(c.NH3/wL>.25)s+=1;if(c.O2/wL<3)s+=1;}if(st.mode==='rain'&&c.mould>15)s+=.5;}
@@ -2165,7 +2199,7 @@ const SWIMMERS=['swim','swarm','jelly','seahorse','aqturtle'],BOTTOM=['crawl','p
 function fishMind(it,m,dt){
   let best=null,bd=.9*J.k;for(const f of flakes)if(f.visible){const d=f.position.distanceTo(m.p);if(d<bd){bd=d;best=f;}}
   if(best){m.tgt.copy(best.position);m.tt=.6;m.go=.5;m.idle=0;if(bd<.05){best.visible=false;m.eat=1;m.eatT=2.5;}return 1.9;}m.eat=0;
-  if(['minnow','medaka','guppy'].includes(it.type)&&!(m.idle>0)&&!m.zz&&Math.random()<dt*(m.lv<.3?.05:.2)){const mates=S.items.filter(o=>o!==it&&o.alive&&o.type===it.type&&o.m&&!o.fx);if(mates.length){const q=mates[mates.length*Math.random()|0].m;m.tgt.copy(q.tgt).add(new THREE.Vector3(rnd(-.14,.14),rnd(-.08,.08),rnd(-.14,.14)));clampIn(m.tgt,.85);if(J.waterTop!=null)m.tgt.y=clamp(m.tgt.y,groundY(m.tgt.x,m.tgt.z)+.05,J.waterTop-.06);m.tt=rnd(2,4);m.mate=m.tt;}}
+  if(['minnow','medaka','guppy'].includes(it.type)&&!(m.idle>0)&&!m.zz&&!m.cw&&Math.random()<dt*(m.lv<.3?.05:.2)){const mates=S.items.filter(o=>o!==it&&o.alive&&o.type===it.type&&o.m&&!o.fx);if(mates.length){const q=mates[mates.length*Math.random()|0].m;m.tgt.copy(q.tgt).add(new THREE.Vector3(rnd(-.14,.14),rnd(-.08,.08),rnd(-.14,.14)));clampIn(m.tgt,.85);if(J.waterTop!=null)m.tgt.y=clamp(m.tgt.y,groundY(m.tgt.x,m.tgt.z)+.05,J.waterTop-.06);m.tt=rnd(2,4);m.mate=m.tt;}}
   return 1;}
 /* 進食：文字同動畫睇同一個判斷 */
 function eatingNow(it){const m=it.m,mv=CAT[it.type].move;if(m.eatT>0)return true;if(!m.ate||m.zz)return false;
@@ -2203,22 +2237,84 @@ function eatPose(it,u,dt){
   F.position.set(mx+d,my-(mv==='jelly'?.09*(1-f):0),0);F.scale.set(z,z*.7,z);if(z<.05)F.visible=false;
   if(u.tongue){u.tongue.visible=s>.02;u.tongue.scale.x=Math.max(.001,(far+.006)*s*n);}
 }
-function restPose(u){if(u.zs)u.zs.visible=false;if(!u.bite)return;u.nap.rotation.set(0,0,0);u.nap.position.set(0,0,0);u.nap.scale.set(1,1,1);if(u.eyes)for(const e of u.eyes)e.scale.y=1;u.bite.rotation.set(0,0,0);u.bite.position.set(0,0,0);u.bite.scale.set(1,1,1);if(u.food)u.food.visible=false;if(u.tongue)u.tongue.visible=false;
+function restPose(u){for(const k of ['zs','hs'])if(u[k])u[k].visible=false;if(!u.bite)return;u.nap.rotation.set(0,0,0);u.nap.position.set(0,0,0);u.nap.scale.set(1,1,1);if(u.eyes)for(const e of u.eyes)e.scale.y=1;u.bite.rotation.set(0,0,0);u.bite.position.set(0,0,0);u.bite.scale.set(1,1,1);if(u.food)u.food.visible=false;if(u.tongue)u.tongue.visible=false;
   if(u.head){u.head.position.x=0;u.head.rotation.z=0;}if(u.claws)for(const c of u.claws)c.rotation.set(0,0,0);}
 /* 睡覺：天黑就瞓；夜行動物日頭瞓一陣醒一陣。有嘢食、追趕、逃跑、缺氧會醒 */
 const NOCT=['gecko','leopard','pleco','crab','hermit','isopod'],RESTERS=['jelly','swarm','spring'];
 const NAPY={swim:.05,aqturtle:.03,seahorse:.08,jelly:.16,swarm:.12};
 function sleepTick(it,dt,lv,gasp){
   const m=it.m,mv=CAT[it.type].move,noct=NOCT.includes(it.type);
-  if((noct?lv<.7:lv>.3)||m.eatT>0||m.go>0||it.chaseT>0||it.fleeT>0||gasp||m.onLand){m.zz=false;m.zw=rnd(.5,noct?6:2.5);return;} // 逐隻瞓着，唔好一齊熄機
+  if((noct?lv<.7:lv>.3)||m.eatT>0||m.go>0||it.chaseT>0||it.fleeT>0||gasp||m.onLand||m.cw||m.labor>0||m.born!=null){m.zz=false;m.zw=rnd(.5,noct?6:2.5);return;} // 逐隻瞓着，唔好一齊熄機
   m.zw=(m.zw??rnd(.5,noct?6:2.5))-dt;if(m.zw>0)return;
   if(m.zz){if(noct){m.zz=false;m.zw=rnd(8,12);}return;}
   if(mv==='frog'&&m.hop>0)return; // 跳緊：等落定先
   m.zz=true;m.zw=noct?rnd(12,20):0;m.idle=0;m.mate=0;
   if(NAPY[mv]&&!(it.type==='clown'&&clownHome(m)))m.tgt.set(m.p.x,Math.min(groundY(m.p.x,m.p.z)+NAPY[mv],J.waterTop-.05),m.p.z);
 }
+/* 頭上飄起嘅細圖案：瞓覺嘅 Z、求偶嘅心 */
+function puff(it,u,key,geo,hex,on){
+  if(!on||camF.mode==='pov'&&camF.it===it){if(u[key])u[key].visible=false;return;}
+  if(!u[key]){const G=u[key]=new THREE.Group(),mt=new THREE.MeshBasicMaterial({transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false});for(let i=0;i<3;i++)G.add(new THREE.Mesh(geo,mt));it.g.add(G);}
+  const G=u[key],m=it.m;G.visible=true;G.children[0].material.color.setHex(hex);
+  if(u.mouth)G.position.set(u.mouth[0]*.6,u.mouth[1]*(CAT[it.type].move==='eel'?m.spd:1)+.035,0);else if(it.agents)G.position.copy(m.p).setY(m.p.y+.03);
+  G.quaternion.copy(it.g.quaternion).invert().multiply(camera.quaternion);
+  G.children.forEach((c,i)=>{const f=(tAll*.25+i/3+(m.ph||0))%1;c.position.set(.012+f*.035,f*.085,0);c.rotation.z=.25*Math.sin(tAll+i*2);c.scale.setScalar((.012+.014*f)*Math.min(1,f*6,(1-f)*4));});
+}
+const HEART=(s=>{s.moveTo(0,-.5);s.bezierCurveTo(-.95,.1,-.45,.8,0,.3);s.bezierCurveTo(.45,.8,.95,.1,0,-.5);return new THREE.ShapeGeometry(s);})(new THREE.Shape());
+/* 求偶：a 等，b 去搵 a（m.cs）；行到埋身跳 6 秒舞。結果（懷孕）喺 sim.js 已經定咗，呢度淨係動畫 */
+function court(a,b){for(const [x,y,s] of [[a,b,false],[b,a,true]])if(x.m&&x.g&&!x.fx){x.m.cw=y;x.m.cs=s;x.m.ct=x.m.cd=0;x.m.zz=false;x.m.idle=0;}}
+function courtEnd(m){m.cw=null;m.tt=0;}
+function courtTick(it,dt){
+  const m=it.m,q=m.cw;if(!q)return;m.ct+=dt;const mv=CAT[it.type].move;
+  if(!q.alive||!q.g||!q.m||q.m.cw!==it||it.chaseT>0||it.fleeT>0||m.go>0||m.ct>40){courtEnd(m);return;}
+  const o=q.m.p,d=Math.hypot(o.x-m.p.x,o.z-m.p.z);if(d<.17||['climb','eel','walk'].includes(mv))m.cd+=dt;if(m.cd>6||q.m.cd>6){courtEnd(m);courtEnd(q.m);return;}
+  m.tt=Math.max(m.tt,.5);
+  if(!m.cs)m.tgt.set(m.p.x+m.v.x,m.p.y,m.p.z+m.v.z);
+  else if(d>.2)m.tgt.copy(o);
+  else{const w=m.ct*2.2;m.tgt.set(o.x+Math.cos(w)*.11,o.y+.03*Math.sin(w*2),o.z+Math.sin(w)*.11);} // 圍住對方轉
+  if(['crawl','pleco','crab','walk'].includes(mv)){m.hd=Math.atan2(o.z-m.p.z,o.x-m.p.x);m.spd=m.cs&&d>.12?.07:0;}
+  if(mv==='hop')m.spd=m.cs?.2:.02;
+}
+/* 出世：由媽媽身邊逐隻出嚟；生蛋嘅先見到一粒蛋，再孵出嚟 */
+const EGG=['medaka','minnow','frog'];
+function bornAt(mom,b,k){
+  const m=b.m,p=mom.m.p,w=mom.m.cw;if(w){if(w.m)courtEnd(w.m);courtEnd(mom.m);} // 時間行得快：未跳完舞就生，收返求偶
+  m.p.set(p.x+rnd(-.05,.05),p.y,p.z+rnd(-.05,.05));clampIn(m.p,.85);if(CAT[b.type].move!=='swim'&&CAT[b.type].move!=='seahorse')m.p.y=groundY(m.p.x,m.p.z)+.01;
+  m.prev.copy(m.p);m.tgt.copy(m.p);b.g.position.copy(m.p);m.tt=2;m.born=-.6*k;mom.m.labor=Math.max(mom.m.labor||0,1.5+.6*k);b.g.scale.setScalar(.001);
+  if(EGG.includes(b.type)){const e=b.g.userData.egg=new THREE.Mesh(new THREE.SphereGeometry(.05,12,9),new THREE.MeshPhongMaterial({color:0xfff2d8,transparent:true,opacity:.6,shininess:90,depthWrite:false}));b.g.add(e);}
+}
+/* 回傳 true＝仲未出世，唔好郁 */
+function bornTick(it,u,dt){
+  const m=it.m;if(m.born==null)return false;m.born+=dt;const t=m.born,T=u.egg?2.5:0,k=clamp((t-T)/1.2,0,1);
+  if(u.egg){const e=u.egg;e.visible=t<T+.3;e.scale.setScalar(clamp(t*3,.01,1)*(1+.06*Math.sin(t*14)*clamp(t-1,0,1))*(t>T?1+(t-T)*2:1));e.material.opacity=.6*(1-clamp((t-T)/.3,0,1));if(u.nap)u.nap.visible=t>T*.4;}
+  it.g.scale.setScalar(t<0?.001:.45*(u.egg?Math.min(1,.5+.5*k):Math.max(.05,k)));
+  if(u.egg&&u.nap)u.nap.scale.multiplyScalar(t<T?.55:.55+.45*k);
+  if(k<1)return t<T;m.born=null;if(u.egg){disposeObj(u.egg);u.egg=null;}return false;
+}
+/* 病：褪色；老：灰。改材質顏色，好返就還原 */
+const SICKC=new THREE.Color(0xa8b08c),OLDC=new THREE.Color(0x9a9a9a);
+function wear(it,u){
+  const m=it.m,s=it.ill?1:isOld(it)?2:0;if((m.wear||0)===s||!u.inner)return;m.wear=s;
+  u.inner.traverse(o=>{for(const mt of o.material?[].concat(o.material):[])if(mt.color){const c=mt.userData.c0=mt.userData.c0||mt.color.clone();mt.color.copy(c);if(s)mt.color.lerp(s===1?SICKC:OLDC,.5);}});}
+/* 病、懷孕、求偶、生產：加喺瞓姿上面，同用 nap 嗰層 */
+function moodPose(it,u,dt){
+  const m=it.m,mv=CAT[it.type].move,z=u.nap,to=(k,on)=>m[k]=(m[k]||0)+((on?1:0)-(m[k]||0))*Math.min(1,dt*3);
+  if(m.labor>0)m.labor-=dt;const il=to('il',it.ill),pg=to('pg',it.preg),cn=to('cn',m.cw),near=m.cd>0?cn:0;wear(it,u);
+  puff(it,u,'hs',HEART,0xff4d6d,m.cw&&m.cd>0||m.labor>0);
+  if(!z)return;
+  if(il>.01){z.rotation.x+=il*(['swim','hop','seahorse'].includes(mv)?.45+.12*Math.sin(tAll*1.3+m.ph):.12*Math.sin(tAll*2+m.ph));z.rotation.z-=il*.14;}
+  if(pg>.01){z.scale.y*=1+.1*pg;z.scale.z*=1+.28*pg;} // 個肚脹咗
+  if(it.type==='shrimp'){if(!u.eggs&&pg>.01){u.eggs=new THREE.Mesh(baked(Array.from({length:12},(_,i)=>({g:new THREE.SphereGeometry(.0065,7,5),p:[-.008-.011*(i%6),-.016,(i<6?1:-1)*.005],c:0xd9a441})),{shine:80}).geometry,mat(0xffffff,{vertexColors:true}));z.add(u.eggs);}if(u.eggs)u.eggs.visible=pg>.3;}
+  if(near>.01){const w=m.ct*9;
+    if(mv==='swim'||mv==='hop')z.rotation.x+=near*(m.cs?.35:.12)*Math.sin(w);
+    else if(mv==='seahorse'){z.rotation.y+=near*.6*Math.sin(m.ct*2);z.rotation.z+=near*.12*Math.sin(m.ct*4);}
+    else if(mv==='crawl')z.rotation.y+=near*.25*Math.sin(m.ct*3+(m.cs?0:Math.PI));
+    else if(mv==='frog'){z.scale.y*=1+near*.14*Math.max(0,Math.sin(m.ct*7));z.scale.z*=1+near*.1*Math.max(0,Math.sin(m.ct*7));} // 鼓起身叫
+    else z.rotation.z+=near*.1*Math.sin(w*.6);}
+  if(m.labor>0)z.rotation.x+=.16*Math.sin(tAll*22);
+}
 function sleepPose(it,u,dt){
-  const m=it.m,mv=CAT[it.type].move;m.sl=(m.sl||0)+((m.zz?1:0)-(m.sl||0))*Math.min(1,dt*2);
+  const m=it.m,mv=CAT[it.type].move;if(u.nap){u.nap.rotation.set(0,0,0);u.nap.position.set(0,0,0);u.nap.scale.set(1,1,1);}m.sl=(m.sl||0)+((m.zz?1:0)-(m.sl||0))*Math.min(1,dt*2);
   if(m.sl<.01){if(!m.sl)return;m.sl=0;}
   const n=m.sl,z=u.nap,br=Math.sin(tAll*1.7+(m.ph||0));
   if(z){const R=z.rotation,P=z.position;z.scale.y=1+n*.035*br;
@@ -2232,12 +2328,7 @@ function sleepPose(it,u,dt){
     else if(mv==='walk'||mv==='climb'||!u.head&&mv==='amph'){z.scale.y=1-n*(.18-.04*br);if(mv!=='climb')R.z=-n*.05;}
     else if(u.head&&!eatingNow(it)){u.head.position.x=-.034*n;u.head.rotation.z=-.15*n;}} // 龜：縮頭
   if(RESTERS.includes(mv))return;
-  if(!u.zs){u.zs=new THREE.Group();const mt=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});for(let i=0;i<3;i++)u.zs.add(new THREE.Mesh(Z_GEO,mt));it.g.add(u.zs);}
-  u.zs.visible=n>.6&&!(camF.mode==='pov'&&camF.it===it);if(!u.zs.visible)return;
-  u.zs.children[0].material.color.setHex(m.lv>.5?0x2c4a6e:0xffffff); // 日頭用深色，淺色沙上面先睇到
-  if(u.mouth)u.zs.position.set(u.mouth[0]*.6,u.mouth[1]*(mv==='eel'?m.spd:1)+.035,0);else u.zs.position.copy(m.p).setY(m.p.y+.03);
-  u.zs.quaternion.copy(it.g.quaternion).invert().multiply(camera.quaternion);
-  u.zs.children.forEach((c,i)=>{const f=(tAll*.25+i/3+(m.ph||0))%1;c.position.set(.012+f*.035,f*.085,0);c.rotation.z=.25*Math.sin(tAll+i*2);c.scale.setScalar((.012+.014*f)*Math.min(1,f*6,(1-f)*4));});
+  puff(it,u,'zs',Z_GEO,m.lv>.5?0x2c4a6e:0xffffff,n>.6); // 日頭用深色，淺色沙上面先睇到
 }
 const Z_GEO=new THREE.ShapeGeometry(new THREE.Shape([[-.5,.5],[.5,.5],[.5,.3],[-.15,-.3],[.5,-.3],[.5,-.5],[-.5,-.5],[-.5,-.3],[.15,.3],[-.5,.3]].map(p=>new THREE.Vector2(p[0],p[1]))));
 /* 動物而家做緊乜：由真實動作狀態判斷，唔係隨機寫字 */
@@ -2246,8 +2337,12 @@ function doingNow(it){
   if(it.fx)return L('剛放進瓶裡','Just arriving');
   if(C.hab==='water'&&wt==null)return L('沒有水，躺著等水','Stranded, waiting for water');
   if(it.chaseT>0)return L('追趕中','Chasing');if(it.fleeT>0)return L('逃跑中','Fleeing');
+  if(m.born!=null)return EGG.includes(it.type)?L('孵化中','Hatching'):L('剛出生','Just born');
+  if(m.labor>0)return EGG.includes(it.type)?L('產卵中','Laying eggs'):L('生 BB 中','Giving birth');
+  if(m.cw)return m.cd>0?L('求偶中','Courting'):m.cs?L('游向心儀對象','Approaching a mate').replace('游',['swim','hop','seahorse','jelly','aqturtle'].includes(mv)?'游':'走'):L('等待伴侶靠近','Waiting for a mate');
   if(eatingNow(it))return mv==='hop'&&!(m.eatT>0)?L('撿東西吃','Picking at food'):mv==='spring'||mv==='swarm'?L('聚在一起吃東西','Gathering to eat'):L('進食中','Eating');if(m.go>0)return L('游向飼料','Heading for food');
   if(m.zz)return RESTERS.includes(mv)?L('休息中','Resting'):NOCT.includes(it.type)?L('睡覺中（夜行動物）','Sleeping (nocturnal)'):L('睡覺中','Sleeping');
+  if(it.ill)return L('生病，沒有精神','Ill and listless');
   const still=m.v.length()<.012,near=m.p.distanceTo(m.tgt)<.07,rest=L('發呆中','Daydreaming'),swim=L('游水中','Swimming');
   switch(mv){
     case'eel':return m.hop?L('躲進沙裡','Hiding in the sand'):L('探出身子，隨水擺動','Swaying out of its burrow');
@@ -2319,10 +2414,10 @@ function animate(dt,hf){
       continue;
     }
     if(k!=='animal')continue;
-    const mv=C.move,p=it.params,u=g.userData,hb=.5+.5*it.health,hab=C.hab,BR=Math.min(.25,(u.br||.05)*(g.scale.x||1))+.006;
+    const mv=C.move,p=it.params,u=g.userData,hb=(.5+.5*it.health)*(it.ill?.5:isOld(it)?.7:1),hab=C.hab,BR=Math.min(.25,(u.br||.05)*(g.scale.x||1))+.006;
     if(it.age!=null)g.scale.setScalar(.45+.55*clamp(it.age/4,0,1));
     m.prev.copy(m.p);const v0=m.v.length();m.lv=lv;for(const k of ['eatT','go','mate','idle'])if(m[k]>0)m[k]-=dt;
-    sleepTick(it,dt,lv,hab==='water'&&(wt==null||oc<p.o2Min+.6));eatPose(it,u,dt);sleepPose(it,u,dt);
+    sleepTick(it,dt,lv,hab==='water'&&(wt==null||oc<p.o2Min+.6));courtTick(it,dt);eatPose(it,u,dt);sleepPose(it,u,dt);moodPose(it,u,dt);if(bornTick(it,u,dt))continue;
     if(u.swim)u.swim.w-=dt*((m.zz?.7:2.2)+v0*(mv==='swim'?52:90))*(mv==='hop'?1.5:1);
     if(u.pec)for(const f of u.pec)f.rotation.y=f.userData.s*(.55+.4*(m.zz?.35*Math.sin(tAll*2+m.ph):Math.sin(tAll*7+m.ph)));
     if(u.legs)for(const l of u.legs)l.rotation.y=l.userData.ry+Math.sin(tAll*(mv==='crab'?16:9)+l.userData.ph)*clamp(v0*14,0,.6);
@@ -2338,10 +2433,10 @@ function animate(dt,hf){
       m.p.y=groundY(m.p.x,m.p.z);g.position.copy(m.p);continue;
     }
     if(mv==='swim'){
-      m.tt-=dt;if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){m.home=it.type==='clown'&&clownHome(m);if(!m.home)swimTarget(m);m.tt=rnd(2.5,6);if(Math.random()<(lv<.3?.6:.2))m.tt+=m.idle=rnd(2.5,5);} // 游一陣停一停，夜晚停得耐啲
+      m.tt-=dt;if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){m.home=it.type==='clown'&&clownHome(m);if(!m.home)swimTarget(m);m.tt=rnd(2.5,6);if(Math.random()<(lv<.3?.6:.2))m.tt+=m.idle=rnd(2.5,5);} // 游一陣停一停，夜晚停得耐啲
       if(oc<p.o2Min+.6){m.tgt.y=wt-.07;m.idle=0;}const nap=m.zz&&m.p.distanceTo(m.tgt)<.03;if(boost>1)m.idle=0;
       const fk=fishMind(it,m,dt),bg=.72+.5*Math.max(0,Math.sin(tAll*1.1+m.ph*3)); // 一下快一下慢，似真魚咁滑行
-      steer(m,(it.stress?.14:.24)*hb*bg*fk*(nap?.01:m.zz?.6:m.idle>0?.08:1),dt,fk>1?3.2:1.5);
+      steer(m,(it.stress?.14:.24)*hb*bg*fk*(nap?.01:m.zz?.6:m.cw?(m.cs?1:.12):m.idle>0?.08:1),dt,fk>1?3.2:1.5);
     } else if(mv==='aqturtle'&&(m.onLand||(lv>.5&&Math.random()<dt*.08&&hasLand()))){
       // 有陸地時：日頭會爬上岸曬背，夜晚落返水
       if(!m.onLand){const q=landPoint();m.tgt.set(q[0],groundY(q[0],q[1])+.006,q[1]);m.onLand=true;m.tt=rnd(8,16);}
@@ -2350,11 +2445,11 @@ function animate(dt,hf){
       m.p.addScaledVector(m.v,dt*vis);clampInR(m.p,BR);m.p.y=sw?Math.min(m.p.y,wt-.015):groundY(m.p.x,m.p.z)+.006;
       g.position.copy(m.p);face(g,m.v,0);continue;
     } else if(mv==='aqturtle'){
-      m.tt-=dt;if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){swimTarget(m);if(Math.random()<.4)m.tgt.y=wt-.05;m.tt=rnd(4,8);}
+      m.tt-=dt;if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){swimTarget(m);if(Math.random()<.4)m.tgt.y=wt-.05;m.tt=rnd(4,8);}
       steer(m,(m.zz?Math.min(.1,m.p.distanceTo(m.tgt)*.6):m.eatT>0?.02:.1)*hb,dt,1);
     } else if(mv==='jelly'||mv==='seahorse'){
-      m.tt-=dt;if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){swimTarget(m,.15,.08);m.tt=rnd(5,10);}
-      steer(m,m.zz?Math.min(.06,m.p.distanceTo(m.tgt)*.6):(mv==='jelly'?.03:.04)*hb,dt,.8);
+      m.tt-=dt;if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){swimTarget(m,.15,.08);m.tt=rnd(5,10);}
+      steer(m,m.zz?Math.min(.06,m.p.distanceTo(m.tgt)*.6):(m.cw?m.cs?.12:.01:mv==='jelly'?.03:.04)*hb,dt,.8);
       if(u.bell){m.bp=(m.bp??m.ph)+dt*(m.zz?1:2.6);const q=Math.sin(m.bp),s=1+(m.zz?.09:.17)*q;u.bell.scale.set(s,.7/s,s);if(!m.zz)m.v.y+=Math.max(0,-q)*dt*.05;u.inner.rotation.z=Math.sin(tAll*.5+m.ph)*.18;}
       if(mv==='seahorse'&&!m.zz)m.v.y+=Math.sin(tAll*1.5+m.ph)*.004;
     } else if(mv==='swarm'){
@@ -2388,7 +2483,7 @@ function animate(dt,hf){
       m.p.copy(it.agents[0].p);continue;
     } else if(mv==='amph'){
       m.tt-=dt;
-      if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){
+      if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){
         // 自己決定：開燈想上岸休息；夜晚、太熱、太乾或者肚餓就落水
         const c=S.c,hot=c.T>p.tMax-1,dry=c.hum<p.humMin+5,hungry=it.satiety<.5;
         const wantWater=wt!=null&&(lv<.4||hot||dry||hungry||Math.random()<.25);
@@ -2407,7 +2502,11 @@ function animate(dt,hf){
     } else if(mv==='frog'){
       if(m.hop>0){m.hop=Math.max(0,m.hop-dt*2.2);const f=1-m.hop;m.p.lerpVectors(m.h0,m.tgt,f);m.p.y=groundY(m.p.x,m.p.z)+.004+Math.sin(Math.PI*f)*.09;
         g.position.copy(m.p);const d=m.tgt.clone().sub(m.h0);g.rotation.y=Math.atan2(-d.z,d.x);continue;}
-      if(m.eatT>0||m.zz)continue;m.tt-=dt;if(m.tt<=0){m.h0.copy(m.p);const a=rnd(0,6.28),r=rnd(.08,.25);m.tgt.set(m.p.x+Math.cos(a)*r,0,m.p.z+Math.sin(a)*r);clampIn(m.tgt,.8);
+      if(m.eatT>0||m.zz)continue;
+      if(m.cw){m.tt=1;m.cq=(m.cq??.3)-dt;const o=m.cw.m.p,dx=o.x-m.p.x,dz=o.z-m.p.z,d=Math.hypot(dx,dz);
+        if(m.cs&&m.cq<=0&&d>.14){m.cq=.5;const r=Math.min(.2,d-.1)/d;m.h0.copy(m.p);m.tgt.set(m.p.x+dx*r,0,m.p.z+dz*r);if(inWater(m.tgt.x,m.tgt.z,0))m.ct=99;else m.hop=1;}
+        else if(d<=.14)g.rotation.y=Math.atan2(-dz,dx);continue;} // 跳過去，面向對方
+      m.tt-=dt;if(m.tt<=0){m.h0.copy(m.p);const a=rnd(0,6.28),r=rnd(.08,.25);m.tgt.set(m.p.x+Math.cos(a)*r,0,m.p.z+Math.sin(a)*r);clampIn(m.tgt,.8);
         if(!inWater(m.tgt.x,m.tgt.z,0))m.hop=1;m.tt=rnd(1.5,5);}
       continue;
     }
@@ -2922,7 +3021,8 @@ function renderCatalog(){
 }
 function speciesInfo(id){const c=CAT[id],chips=[...paramChips(id)];if(LIMIT[id]!=null)chips.push(L(`最多 ${LIMIT[id]}`,`max ${LIMIT[id]}`));
   if(c.burrow)chips.push(L('要有細沙','needs fine sand'));if(c.root==='mud')chips.push(L('要有泥土','needs mud'));if(c.attacks)chips.push(L('會攻擊其他生物','attacks others'));if(c.preys)chips.push(L('會吃小生物','eats small animals'));if(c.shade)chips.push(L('遮光減藻','shades out algae'));
-  return`<p>${N(c.desc)}</p><div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;}
+  const life=LIFE[id]?`<span class="chip">${L(`壽命約 ${LIFE[id]} 日`,`lives ~${LIFE[id]} days`)}</span>${tip(L('時間壓縮了：BB 約 4 日成年，壽命也按比例縮短。年老後會慢慢衰弱，最後自然離世。環境差時容易生病，治療或改善環境就會康復。真實的瓶只記錄歲數。','Time is compressed: young grow up in about 4 days and lifespans shrink to match. Old animals weaken and pass away. Poor conditions cause illness; treat them or fix the jar. Real tanks only record age.'))}`:'';
+  return`<p>${N(c.desc)}</p><div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}${life}</div>`;}
 function renderCatList(){
   const m=S.mode,aq=m==='aqua';
   const okMode=c=>(c.m===m||c.m==='both')&&(aq?(c.hab!=='land'&&c.hab!=='amph'&&(!c.w||c.w==='both'||c.w===S.water)):c.w!=='salt');
@@ -2986,7 +3086,10 @@ function statusOf(it){
   if(k==='sub')return[L(`${it.params.depth} cm 厚`,`${it.params.depth} cm thick`),''];
   if(k==='decor')return[L('造景','Hardscape'),''];
   if(it.stress)return[SS(it.stress),it.health<.4?'bad':'warn'];
+  if(it.ill)return[L('生病','Ill'),'warn'];
+  if(it.preg)return[pregText(it),''];
   if(k==='animal'&&it.age!=null&&it.age<4)return[L('BB 成長中','Growing up'),''];
+  if(k==='animal'&&isOld(it))return[L('年老','Elderly'),''];
   if(k==='plant')return[it.lastProd>0?L(`產氧中 ${fx(it.lastProd,2)} mg/h`,`making ${fx(it.lastProd,2)} mg/h O₂`):L('夜間休息','Resting'),''];
   if(k==='animal')return[it.satiety<.4?L('有點餓','A bit hungry'):L('精神','Healthy'),''];
   return[L('運作中','Working'),''];
@@ -3031,7 +3134,7 @@ function updateJarLive(){
     const hb=$('#hb-'+it.uid);if(hb){hb.className='hbar'+(it.health<.35?' bad':it.health<.7?' warn':'');hb.firstChild.style.width=(it.health*100)+'%';}}
   const it=S.sel;if(!it)return;
   const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v;};
-  set('v-health',Math.round(it.health*100)+'%');set('v-state',statusOf(it)[0]);
+  set('v-age',ageText(it));set('v-health',Math.round(it.health*100)+'%');set('v-state',statusOf(it)[0]);
   const k=CAT[it.type].kind;
   if(k==='animal'){set('v-sat',Math.round(it.satiety*100)+'%');set('v-wc',L(`${Math.max(0,it.params.wasteEvery-it.wt)} 小時後`,`in ${Math.max(0,it.params.wasteEvery-it.wt)} h`));}
   if(k==='plant'){set('v-prod',fx(it.lastProd,2)+' mg/h');set('v-day',fx(it.params.o2Prod*it.health*Math.min(24,S.light)*MATS[S.mat].tr-it.params.resp*24,1)+L(' mg/日',' mg/day'));}
@@ -3041,7 +3144,7 @@ function renderEditor(){
   if(!it){ed.innerHTML='';return;}
   const c=CAT[it.type],k=c.kind,deco=['sub','decor'].includes(k),defs=LITE&&!envAdv&&!deco?[]:GROUPS[c.g]||[]; // 簡易：生物嘅數值參數收埋
   const vit=deco?[]:[[L('健康','Health'),'v-health'],[L('狀態','Status'),'v-state']];
-  if(k==='animal')vit.push([L('飽肚程度','Fullness'),'v-sat'],[L('下次去廁所','Next poop'),'v-wc']);
+  if(k==='animal')vit.push([L('歲數','Age'),'v-age'],[L('飽肚程度','Fullness'),'v-sat'],[L('下次去廁所','Next poop'),'v-wc']);
   if(k==='plant')vit.push([L('現在產氧','O₂ now'),'v-prod'],[L('每日淨產氧','Net O₂ per day'),'v-day']);
   const notes=[];
   if(c.root==='sand')notes.push(L('要種在底沙。','Needs substrate to root.'));if(c.root==='rock')notes.push(L('要依附石頭或沉木。','Needs rock or wood to attach to.'));if(c.root==='mud')notes.push(L('要種在泥土（在「加入 › 造景」鋪泥土）。','Needs soil to root in (add it under Hardscape).'));
@@ -3317,7 +3420,7 @@ function renderEnv(){
   pe.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{S.shape=b.dataset.shape;buildJar();renderEnv();renderJarList();renderEditor();save();toast(L('已換成','Changed to ')+N(SHAPES[S.shape].n));});
   pe.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{S.mat=b.dataset.mat;buildJar({keepCam:true});renderEnv();save();toast(L('已換成','Changed to ')+N(MATS[S.mat].n));});
   $('#e-presets').onclick=()=>$('#presetBtn').click();
-  $('#e-restart').onclick=()=>{S.items=S.items.filter(i=>{if(!i.alive){disposeObj(i.g);return false;}return true;});resetChem(S);Object.assign(S,{hour:6,day:1,log:[],deathN:0,chal:null});S.items.forEach(i=>{i.health=1;i.satiety=1;i.d0=1;});renderAll();toast(L('時間重新開始','Time restarted'));};
+  $('#e-restart').onclick=()=>{S.items=S.items.filter(i=>{if(!i.alive){disposeObj(i.g);return false;}return true;});resetChem(S);Object.assign(S,{hour:6,day:1,log:[],deathN:0,chal:null});S.items.forEach(i=>{i.health=1;i.satiety=1;i.d0=1;i.ill=i.preg=0;});renderAll();toast(L('時間重新開始','Time restarted'));};
 }
 function renderAll(){if(S.build)renderBuildBar();if(typeof renderOv==='function'){renderOv();renderIssuePop();}if(popIt)renderPop();renderChrome();renderJarSeg();renderModeSeg();renderSpeed();renderCatalog();renderJarList();renderEditor();renderEnv();renderMeters();if(ovOpen.L)renderBalance();}
 
@@ -3348,17 +3451,17 @@ function cleanSnap(d){
   o.name=String(d.name||'').slice(0,24);o.c=plainRow(d.c);o.hist=arr(d.hist).slice(-120).map(plainRow);
   o.log=arr(d.log).slice(0,40).filter(l=>l&&Array.isArray(l.t)).map(l=>({t:[String(l.t[0]),String(l.t[1])],c:['good','bad','warn','muted'].includes(l.c)?l.c:'muted',d:numIn(l.d,1,1,1e6),h:numIn(l.h,0,0,23)}));
   o.items=arr(d.items).filter(i=>i&&own(CAT,i.type)).slice(0,500).map(i=>({type:i.type,params:cleanParams(i.type,i.params),name:String(i.name||'').slice(0,14),n:numIn(i.n,0,0,1e6),
-    health:numIn(i.health,1,0,1),satiety:numIn(i.satiety,1,0,1),rx:numIn(i.rx,undefined,-2,2),rz:numIn(i.rz,undefined,-2,2),age:numIn(i.age,undefined,0,10),up:i.up?1:0,d0:numIn(i.d0,1,1,1e6)}));
+    health:numIn(i.health,1,0,1),satiety:numIn(i.satiety,1,0,1),rx:numIn(i.rx,undefined,-2,2),rz:numIn(i.rz,undefined,-2,2),age:numIn(i.age,undefined,0,10),life:numIn(i.life,undefined,0,1e4),ill:numIn(i.ill,undefined,0,1e4),imm:numIn(i.imm,undefined,0,20),preg:numIn(i.preg,undefined,0,24),dadV:numIn(i.dadV,undefined,0,20),up:i.up?1:0,d0:numIn(i.d0,1,1,1e6)}));
   return o;}
 function snapshot(){if(S.terra)delete S.terra._info;const o={name:S.jarName,c:Object.assign({},S.c),log:S.log.slice(0,40),hist:S.hist.slice(-120),
-  items:S.items.filter(i=>i.alive).map(i=>({type:i.type,params:i.params,name:i.name||'',n:i.n,health:+i.health.toFixed(3),satiety:+i.satiety.toFixed(3),rx:+i.rx.toFixed(3),rz:+i.rz.toFixed(3),age:i.age,up:i.userPlaced?1:0,d0:i.d0}))};
+  items:S.items.filter(i=>i.alive).map(i=>({type:i.type,params:i.params,name:i.name||'',n:i.n,health:+i.health.toFixed(3),satiety:+i.satiety.toFixed(3),rx:+i.rx.toFixed(3),rz:+i.rz.toFixed(3),age:i.age,life:i.life==null?undefined:+i.life.toFixed(2),ill:i.ill||undefined,imm:i.imm>0?+i.imm.toFixed(2):undefined,preg:i.preg||undefined,dadV:i.dadV,up:i.userPlaced?1:0,d0:i.d0}))};
   SNAP_KEYS.forEach(k=>o[k]=S[k]);return o;}
 function restoreSnap(d){
   d=cleanSnap(d);
   camStop();S.items.forEach(i=>disposeObj(i.g));S.items=[];S.sel=null;S.report=null;
   SNAP_KEYS.forEach(k=>{S[k]=d[k];});S.jarName=d.name;S.build=false;
   d.items.forEach(o=>{const it=makeItem(o.type,o.params);Object.assign(it,{n:o.n||nextN(o.type),name:o.name,health:o.health,satiety:o.satiety,d0:o.d0});
-    if(o.rx!=null){it.rx=o.rx;it.rz=o.rz;}if(o.age!=null)it.age=o.age;if(o.up)it.userPlaced=true;S.items.push(it);});
+    if(o.rx!=null){it.rx=o.rx;it.rz=o.rz;}if(o.age!=null)it.age=it.life=o.age;if(o.life!=null)it.life=o.life;Object.assign(it,{ill:o.ill,imm:o.imm,preg:o.preg,dadV:o.dadV});if(o.up)it.userPlaced=true;S.items.push(it);});
   buildJar({keepChem:true});resetChem(S);Object.assign(S.c,d.c);S.log=d.log;S.hist=d.hist;
 }
 const blankSnap=i=>({terra:null,name:'',region:'hk',real:false,mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:false,light:12,feed:0,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,water:'fresh',filled:false,fill:1,level:0,hillH:6,breed:true,wxMode:'auto',wx:'sunny',hour:6,day:1,items:[]});
@@ -3653,14 +3756,14 @@ function closePop(){$('#pop').hidden=true;popIt=null;}
 function popDyn(it){
   const c=CAT[it.type],k=c.kind,[t,cls]=statusOf(it),deco=['sub','decor'].includes(k),rows=[];
   if(!deco)rows.push([L('健康','Health'),Math.round(it.health*100)+'%']);
-  if(k==='animal'&&it.alive){rows.push([L('飽肚','Fullness'),Math.round(it.satiety*100)+'%']);rows.push([L('下次去廁所','Next poop'),L(`${Math.max(0,it.params.wasteEvery-it.wt)} 小時後`,`in ${Math.max(0,it.params.wasteEvery-it.wt)} h`)]);}
+  if(k==='animal'&&it.alive){rows.push([L('歲數','Age'),ageText(it)]);rows.push([L('飽肚','Fullness'),Math.round(it.satiety*100)+'%']);rows.push([L('下次去廁所','Next poop'),L(`${Math.max(0,it.params.wasteEvery-it.wt)} 小時後`,`in ${Math.max(0,it.params.wasteEvery-it.wt)} h`)]);}
   if(k==='plant'&&it.alive)rows.push([L('現在產氧','O₂ now'),fx(it.lastProd,2)+' mg/h']);
   const d=doingOf(it);
-  return`${d?`<div class="doing">${esc(d)}</div>`:''}<div class="lede" style="margin-bottom:6px">${esc(N(c.name))} · <span style="color:var(--${cls||'good'})">${esc(t)}</span></div>
+  return`${d?`<div class="doing">${esc(d)}</div>`:''}<div class="lede" style="margin-bottom:6px">${esc(N(c.name))}${LIFE[it.type]?' '+sexOf(it):''} · <span style="color:var(--${cls||'good'})">${esc(t)}</span></div>
     ${rows.length?`<div class="kv2">${rows.map(([a,b])=>`<span>${a}</span><b class="mono">${b}</b>`).join('')}</div>`:''}
     ${!deco?`<div class="hbar ${it.health<.35?'bad':it.health<.7?'warn':''}" style="margin-top:6px"><span style="width:${it.health*100}%"></span></div>`:''}`;
 }
-function updatePop(){const it=popIt;if(!it||$('#pop').hidden)return;if(!S.items.includes(it)){closePop();return;}const d=$('#popDyn');if(d)d.innerHTML=popDyn(it);}
+function updatePop(){const it=popIt;if(!it||$('#pop').hidden)return;if(!S.items.includes(it)){closePop();return;}if(!!$('#popCure')!==!!(it.alive&&it.ill)){renderPop();return;}const d=$('#popDyn');if(d)d.innerHTML=popDyn(it);}
 function renderPop(){
   const it=popIt,pop=$('#pop');if(!it||pop.hidden)return;
   if(!S.items.includes(it)){closePop();return;}
@@ -3672,11 +3775,13 @@ function renderPop(){
       <span>${L('左右傾','Tilt L/R')}</span><button data-r="rotZ,15">◀</button><button data-r="rotZ,-15">▶</button>
       <span>${L('大細','Size')} <b class="mono" id="popSz">${(+it.params.size).toFixed(2)}×</b></span><button data-sz="-.1" aria-label="${L('縮細','Smaller')}">－</button><button data-sz=".1" aria-label="${L('放大','Larger')}">＋</button>
       <button class="rotreset" data-r="reset">${L('擺正','Level it')}</button></div>`:''}
+    ${it.alive&&it.ill?`<div class="ed-actions"><button class="btn primary" id="popCure">${L('治療','Treat')}</button></div>`:''}
     ${k==='animal'&&it.alive?`<div class="ed-actions"><button class="btn" id="popFollow">${L('鏡頭跟著牠','Follow it')}</button><button class="btn" id="popPov">${L('牠的第一視角','See as it sees')}</button></div>`:''}
     ${VARIANTS[it.type]&&it.alive?`<div class="swatches" role="group" aria-label="${L('顏色','Colour')}"><span>${L('顏色','Colour')}</span>${VARIANTS[it.type].map((v,i)=>`<button data-var="${i}" aria-pressed="${variantOf(it)===v}" title="${esc(N(v.n))}" aria-label="${esc(N(v.n))}" style="--sw:${morphBg(v)}"></button>`).join('')}</div>`:''}
     <div class="ed-actions"><button class="btn primary" id="popMore">${L('詳細設定','Settings')}</button><button class="btn danger" id="popDel">${it.alive?L('移走','Remove'):L('清走','Clear')}</button></div>`;
   $('#popX').onclick=closePop;
   pop.querySelectorAll('[data-var]').forEach(b=>b.onclick=()=>{it.params.v=+b.dataset.var;const sel=S.sel;disposeObj(it.g);buildItem(it);S.sel=sel;dirtyList=true;save();renderPop();renderCamBar();toast(L('已換成','Now ')+N(VARIANTS[it.type][it.params.v].n));});
+  {const b=$('#popCure');if(b)b.onclick=()=>treat(it);}
   const pf=$('#popFollow'),pv=$('#popPov');if(pf)pf.onclick=()=>{closePop();camFollow(it,'follow');};if(pv)pv.onclick=()=>{closePop();camFollow(it,'pov');};
   pop.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const p=it.params;p.size=+clamp((+p.size)+(+b.dataset.sz),.4,2).toFixed(2);placeItem(it);const z=$('#popSz');if(z)z.textContent=p.size.toFixed(2)+'×';save();if(S.sel===it&&$('#editor'))renderEditor();});
   makeDraggable(pop,pop.querySelector('.ed-head'));

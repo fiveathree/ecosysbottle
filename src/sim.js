@@ -36,6 +36,7 @@ function makeItem(type,params){
   const c=CAT[type];
   const P=Object.assign({},c.params,params||{});if(VARIANTS[type]&&P.v==null)P.v=Math.floor(Math.random()*VARIANTS[type].length);
   const it={uid:S.uid++,type,n:0,name:'',params:P,health:1,satiety:1,wt:Math.floor(Math.random()*6),nShort:0,alive:true,stress:'',lastProd:0,rx:0,rz:0,deadT:0,d0:S.day}; // d0＝第幾日放入嚟，成就同收藏用
+  if(c.kind==='animal')it.life=4+Math.random()*5;
   const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.75;it.rx=Math.cos(a)*r;it.rz=Math.sin(a)*r;
   return it;
 }
@@ -49,7 +50,7 @@ function die(it,why,st,by){
   if(st.trial){st.deaths.push({type:it.type,why,uid:it.uid});return;}
   const zh=`${label(it)}${it.name?'（'+CAT[it.type].name[0]+'）':''} ${k==='microbe'?'失效':'死亡'}（${why==='eaten'&&by?'被'+by+'吃了':why==='attacked'&&by?'被'+by+'咬死':STR[why]?STR[why][0]:why}）`;
   const en=`${it.name||CAT[it.type].name[1]+' #'+it.n}${it.name?' ('+CAT[it.type].name[1]+')':''} ${k==='microbe'?'stopped working':'died'} (${why==='eaten'&&by?'eaten by '+by:why==='attacked'&&by?'killed by '+by:STR[why]?STR[why][1]:why})`;
-  logEv(zh,en,'bad');if(k==='animal')S.deathN=(S.deathN||0)+1;
+  logEv(zh,en,'bad');if(k==='animal'&&why!=='old')S.deathN=(S.deathN||0)+1;
   if(LITE&&k==='animal')toast(L(zh,en)); // 簡潔版冇事件紀錄，死咗都要講聲點解
   if(S.sel===it)renderEditor();
   dirtyList=true;
@@ -75,6 +76,7 @@ function step(st){
   let A={ao2:0,co2:0};if(st.mode==='rain')A=stepLand(st,c,wL,light,lm,q,E,w);
   predation(st);
   if(st.breed)breedStep(st);
+  lifeStep(st);
   for(const i of st.items)if(i.alive&&i.age!=null&&i.age<5)i.age+=1/24;
   st.hist.push({light,T:c.T,wo2:wL?c.O2/wL:0,wnh3:wL?c.NH3/wL:0,algae:c.algae,grown:W.grown,o2p:W.o2p,o2u:W.o2u,ao2:A.ao2,co2:A.co2,hum:c.hum,waste:c.waste,mould:c.mould,hasW:wL>0});
   if(st.hist.length>240)st.hist.shift();
@@ -256,28 +258,50 @@ const flakeFed=t=>{const d=CAT[t].diet;return CAT[t].hab==='water'&&d.flake>0&&d
 function landFeed(st){if(st.mode==='aqua')return 0;
   let nW=0,nL=0;for(const it of aliveIn(st,'animal')){const d=CAT[it.type].diet;if(isWater(it)&&d.flake)nW+=it.params.food;if(!isWater(it)&&d.feed)nL+=it.params.food;}
   return nW>0?Math.min(st.feed,nL*1.1):st.feed;}
-function breedStep(st){const cap=breedCap(st);
+/* 歲數、衰老、生病。真實嘅瓶只計歲數；一鍵平衡同預測（calm）唔計，因為老同病唔係環境問題 */
+function lifeStep(st){
+  const an=aliveIn(st,'animal'),ill={};for(const i of an)if(i.ill)ill[i.type]=(ill[i.type]||0)+1;
+  for(const it of an){it.life=(it.life||0)+1/24;const Y=LIFE[it.type];if(!Y||st.calm||S.real)continue;
+    const x=it.life/Y;if(x>.75)it.health=Math.min(it.health,1-(x-.75)*1.6);
+    if(x>.85&&Math.random()<89*(x-.85)/Y/24){die(it,'old',st);continue;} // 大約 0.9 至 1.15 倍壽命之間離世
+    if(it.ill){it.ill++;const bad=it.stress||it.satiety<.2;
+      if(bad||it.health>.5)it.health-=.008;if(it.health<=0){die(it,'sick',st);continue;}
+      if(!bad&&it.ill>72)cure(it);} // 環境好，約 3 日自己好返
+    else if(it.imm>0)it.imm-=1/24;
+    else if(Math.random()<(it.stress||it.health<.6?8:1)*(x>.75?3:1)/2160+.002*(ill[it.type]||0)){it.ill=1;
+      if(!st.trial){logEv(`${label(it)} 生病了`,`${label(it)} fell ill`,'warn');if(st.speed<=4)toast(L(`${label(it)} 生病了`,`${label(it)} is ill`),[L('治療','Treat'),()=>treat(it)]);}}
+  }}
+function cure(it){it.ill=0;it.imm=20;}
+function treat(it){if(!it.alive||!it.ill)return;cure(it);toast(L(`${label(it)} 康復了`,`${label(it)} is well again`));save();if(popIt===it)renderPop();}
+function birth(st,mom){
+  const t=mom.type,list=st.items.filter(i=>i.alive&&i.type===t&&!isOld(i)),n=Math.min(mom.params.litter||1,breedCap(st).each-list.length);if(n<1)return;
+  for(let k=0;k<n;k++){
+    const p=Object.assign({},mom.params);if(mom.dadV!=null&&Math.random()<.5)p.v=mom.dadV; // 毛色跟爸爸或者媽媽
+    let b;if(st.trial){b=makeItem(t,p);S.uid--;b.n=nextN(t,st.items);st.items.push(b);}
+    else{b=addItem(t,p,true);if(b.fx)fxEnd(b);if(st.speed<=4&&mom.g)bornAt(mom,b,k);}
+    b.age=0;b.life=0;b.satiety=.8;}
+  if(!st.trial){if(!S.real)unlock('baby');logEv(`${CAT[t].name[0]}生了 ${n} 隻BB`,`${CAT[t].name[1]} had ${n} young`,'good');if(LITE&&st.speed<=4)toast(L(`${label(mom)} 生了 ${n} 隻 BB`,`${label(mom)} had ${n} young`));dirtyList=true;}
+}
+function breedStep(st){
+  for(const m of aliveIn(st,'animal'))if(m.preg>0&&--m.preg<=0){m.preg=0;birth(st,m);}
+  const cap=breedCap(st);
   const types={};for(const it of aliveIn(st,'animal'))(types[it.type]=types[it.type]||[]).push(it);
-  const an=aliveIn(st,'animal'),landNeed=an.filter(i=>!isWater(i)&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
+  const an=aliveIn(st,'animal').filter(i=>!isOld(i)),landNeed=an.filter(i=>!isWater(i)&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
   const flakeNeed=an.filter(i=>flakeFed(i.type)).reduce((s,i)=>s+i.params.food*(i.age!=null&&i.age<4?.5:1),0),flakeSupply=st.mode==='aqua'?st.feed:Math.max(0,st.feed-landNeed*1.1);
   // 刮藻食殘渣嘅（蝦、螺）：瓶入面嘅存糧夠全部水中動物連新一窩食一日先生
   const c=st.c,waterNeed=an.filter(isWater).reduce((s,i)=>s+i.params.food,0),stock=c.algae+c.detritus+c.flake;
-  let total=Object.values(types).reduce((s,a)=>s+a.length,0);
+  let total=an.length; // 老年嘅唔佔名額同糧食，等下一代接得上，唔會成批老死之後絕種
   for(const [t,list] of Object.entries(types)){
-    const p=list[0].params;if(!(p.breedDays>0)||list.length<2||list.length>=cap.each||total>=cap.total)continue;
+    const young=list.filter(i=>!isOld(i)).length,p=list[0].params,lit=p.litter||1,wait=list.filter(i=>i.preg).length*lit;heir=young+wait<list.length-young; // 老嘅多過後生：趁仲有得生，先留後代，唔使等到食飽有餘
+    if(!(p.breedDays>0)||list.length<2||!heir&&(young+wait>=cap.each||total+wait>=cap.total))continue;
     if(isWater(list[0])&&wLOf(st)<=0)continue;
-    if(flakeFed(t)&&flakeNeed+p.food*(p.litter||1)>flakeSupply)continue;
-    if(isWater(list[0])&&!flakeFed(t)&&waterNeed+p.food*(p.litter||1)>stock)continue;
-    const adults=list.filter(i=>(i.age==null||i.age>=4)&&i.health>.8&&i.satiety>.9&&!i.stress);
-    if(adults.length<2)continue;
-    if(Math.random()<(adults.length/2)/(p.breedDays*24)){
-      const n=Math.min(p.litter||1,cap.each-list.length);total+=n;
-      for(let k=0;k<n;k++){
-        if(st.trial){const b=makeItem(t,p);S.uid--;b.age=0;b.satiety=.8;st.items.push(b);}
-        else{const b=addItem(t,Object.assign({},p),true);b.age=0;b.satiety=.8;}
-      }
-      if(!st.trial){if(!S.real)unlock('baby');logEv(`${CAT[t].name[0]}生了 ${n} 隻BB`,`${CAT[t].name[1]} had ${n} young`,'good');dirtyList=true;}
-    }
+    if(!heir&&flakeFed(t)&&flakeNeed+p.food*(lit+wait)>flakeSupply)continue;
+    if(!heir&&isWater(list[0])&&!flakeFed(t)&&waterNeed+p.food*(lit+wait)>stock)continue;
+    const adults=list.filter(i=>(i.age==null||i.age>=4)&&i.health>(heir?.6:.8)&&i.satiety>(heir?.4:.9)&&!i.stress&&!i.ill&&!i.preg);
+    const cs=carrierSex(t),A=adults.filter(i=>sexOf(i)===cs),B=adults.filter(i=>sexOf(i)!==cs);if(!A.length||!B.length)continue;
+    if(Math.random()<Math.min(A.length,B.length)/(p.breedDays*24)){ // 求偶成功：懷 24 小時先生
+      const a=A[Math.random()*A.length|0],b=B[Math.random()*B.length|0];a.preg=24;a.dadV=b.params.v;total+=lit;
+      if(!st.trial&&st.speed<=4)court(a,b);}
   }
 }
 
@@ -285,13 +309,13 @@ function breedStep(st){const cap=breedCap(st);
 const ST_KEYS=['customRegion','terra','region','mode','V','shape','mat','sealed','light','feed','feedHour','pump','filter','heater','fan','wc','mist','heat','water','filled','fill','level','hillH','breed','wL','wFrac'];
 function trialState(cfg){
   const st={wx:S.wxMode==='auto'?typicalWx(S.region):S.wxMode,wxMode:'fixed',hour:S.hour,day:S.day,trial:true,t:0,deaths:[],c:Object.assign({},S.c),hist:[],
-    items:S.items.filter(i=>i.alive).map(i=>({type:i.type,uid:i.uid,n:i.n,params:Object.assign({},i.params),alive:true,health:i.health,satiety:i.satiety,wt:i.wt,nShort:i.nShort,stress:'',lastProd:0,age:i.age}))};
+    items:S.items.filter(i=>i.alive).map(i=>({type:i.type,uid:i.uid,n:i.n,params:Object.assign({},i.params),alive:true,health:i.health,satiety:i.satiety,wt:i.wt,nShort:i.nShort,stress:'',lastProd:0,age:i.age,life:i.life,ill:i.ill,imm:i.imm,preg:i.preg,dadV:i.dadV}))};
   ST_KEYS.forEach(k=>st[k]=S[k]);
   if(cfg){Object.assign(st,cfg.env);cfg.add.forEach(t=>{const it=makeItem(t);S.uid--;st.items.push(it);});
     const wL=wLOf(st);if(cfg.wcNow&&wL>0){const c=st.c;c.NH3*=.7;c.NO3*=.7;c.detritus*=.85;c.algae*=.9;freshWater(c,wL*.3,false);c.O2=Math.min(c.O2,sat(c.T)*wL);}}
   return st;
 }
-function runTrial(st,h){
+function runTrial(st,h){st.calm=true;
   const mn={},mx={},stress={},ks=['wo2','wnh3','algae','T','ao2','co2','hum','mould'];
   ks.forEach(k=>{mn[k]=Infinity;mx[k]=-Infinity;});
   for(let i=0;i<h;i++){step(st);const r=st.hist[st.hist.length-1];ks.forEach(k=>{mn[k]=Math.min(mn[k],r[k]);mx[k]=Math.max(mx[k],r[k]);});
@@ -304,7 +328,7 @@ function seeded(seed,f){const R=Math.random;let a=seed>>>0;Math.random=()=>{a=a+
 const BAL_SEED=20261019;
 function balanceScore(cfg){return seeded(BAL_SEED,()=>scoreRun(cfg));}
 function scoreRun(cfg){
-  const st=trialState(cfg),wL=wLOf(st);let s=0;
+  const st=trialState(cfg),wL=wLOf(st);let s=0;st.calm=true;
   for(let i=0;i<120;i++){step(st);
     for(const it of st.items){if(!it.alive||!it.stress)continue;const k=CAT[it.type].kind;s+=k==='animal'?3:k==='plant'?.3:.1;}
     const c=st.c;if(wL>0){if(c.algae>35)s+=.5;if(c.NH3/wL>.25)s+=1;if(c.O2/wL<3)s+=1;}if(st.mode==='rain'&&c.mould>15)s+=.5;}

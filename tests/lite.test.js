@@ -92,6 +92,25 @@ const small=T=>T.J.H*.02;
     if(m.zz||u.zs&&u.zs.visible||u.nap&&Math.abs(u.nap.rotation.x)+Math.abs(u.nap.rotation.z)+Math.abs(u.nap.position.y)>1e-6||u.eyes&&u.eyes[0].scale.y<.99)bad.push(id+'：醒咗冇返原位');}
   const M=lite(),s=M.S;s.mode='rain';M.addItem('gecko',null,true);const it=s.items.find(i=>i.type==='gecko');let air=0,top=0;for(let t=0;t<240;t+=.05){M.animate(.05,1);if(it.fx)continue;const p=it.m.p,y=p.y-M.groundY(p.x,p.z);top=Math.max(top,y);if(y>.05&&M.edgeFrac(p)<.8)air++;}if(air||top<.1)bad.push('睫角守宮浮空 '+air+'、最高 '+top.toFixed(2));
   ok(!bad.length,'每種動物都有睡覺動作，餵食或轉日夜會醒，姿勢返回原位'+(bad.length?' '+bad.join(', '):''));}
+{const bad=[]; // 求偶、懷孕、生 BB
+  for(const id of ['guppy','medaka','minnow','shrimp','snail','seahorse','frog']){const M=lite(),s=M.S,go=(sec,each)=>{for(let t=0;t<sec;t+=.05){M.animate(.05,12);each&&each();}};
+    s.mode=id==='frog'?'rain':'aqua';s.water=id==='seahorse'?'salt':'fresh';s.V=20;if(s.mode==='aqua'){s.filled=true;s.V=20;}M.buildJar();M.resetChem(s);
+    M.addItem(id,null,true);M.addItem(id,null,true);go(9);const [x,y]=s.items.filter(i=>i.type===id),cs=id==='seahorse'?'♂':'♀',mom=M.sexOf(x)===cs?x:y,dad=mom===x?y:x;if(M.sexOf(x)===M.sexOf(y))bad.push(id+'：同一性別');
+    M.court(mom,dad);const said=new Set();let heart=0,dance=0;go(41,()=>{said.add(M.doingOf(mom));if(mom.g.userData.hs&&mom.g.userData.hs.visible)heart++;if(mom.m.cd>0||dad.m.cd>0)dance++;});
+    if(!said.has('求偶中')||!heart||!dance)bad.push(id+'：冇求偶 '+[...said].join('、'));if(mom.m.cw||dad.m.cw)bad.push(id+'：求偶唔會完');
+    mom.preg=24;go(2);if(!(mom.g.userData.nap.scale.z>1.2))bad.push(id+'：個肚冇脹');mom.preg=0;const n0=s.items.length;M.birth(s,mom);const kids=s.items.slice(n0);
+    if(!kids.length||kids.some(k=>k.life!==0||k.fx||Math.hypot(k.m.p.x-mom.m.p.x,k.m.p.z-mom.m.p.z)>.2))bad.push(id+'：BB 唔喺媽媽身邊');
+    go(.4);if(!/生 BB 中|產卵中/.test(M.doingOf(mom))||!/剛出生|孵化中/.test(M.doingOf(kids[0])))bad.push(id+'：'+M.doingOf(mom)+'／'+M.doingOf(kids[0]));
+    go(8);if(kids.some(k=>k.m.born!=null||k.g.userData.egg||Math.abs(k.g.scale.x-.45)>.05||!k.g.userData.nap.visible))bad.push(id+'：BB 未正常出世');}
+  ok(!bad.length,'求偶、懷孕、生 BB：由求偶到 BB 出世都有動畫'+(bad.length?' '+bad.join(', '):''));}
+{const T=lite(),{S}=T,D=T.w.document;S.mode='aqua';T.loadPreset('eco');S.V=20;T.buildJar();T.addItem('guppy',null,true);run(T,14);const it=S.items.find(i=>i.type==='guppy'),Y=T.LIFE.guppy; // 生老病死
+  const col=()=>{let c;it.g.userData.inner.traverse(o=>{if(!c&&o.material&&o.material.color)c=o.material.color.getHex();});return c;},c0=col();
+  T.select(it,{clientX:0,clientY:0});ok(/歲數/.test(D.querySelector('#pop').textContent)&&/日 · 青年/.test(D.querySelector('#pop').textContent),'彈窗寫住歲數同階段');
+  it.ill=1;T.updatePop();run(T,2);const sick=col(),b=D.querySelector('#popCure');ok(b&&sick!==c0&&T.doingOf(it)!=='','生病：褪色，彈窗有「治療」');b.onclick();run(T,1);ok(!it.ill&&!D.querySelector('#popCure')&&col()===c0,'治療之後還原');
+  it.life=Y*.8;run(T,1);ok(/老年/.test(T.ageText(it))&&col()!==c0,'老年會變灰');
+  let ds=[];for(let k=0;k<60;k++){const st=T.trialState(null);st.items=st.items.filter(i=>i.type==='guppy');const g=st.items[0];g.life=Y*.7;g.health=1;let h=0;while(g.alive&&h++<24*Y){g.satiety=1;g.stress='';T.lifeStep(st);if(g.alive)g.health=Math.min(1,g.health+.004);}ds.push(g.life/Y);if(g.why!=='old')ds.push(-1);}
+  ok(Math.min(...ds)>=.85&&Math.max(...ds)<1.4,'年老自然離世：壽命 '+Math.min(...ds).toFixed(2)+'–'+Math.max(...ds).toFixed(2)+' 倍');
+  S.real=true;const st=T.trialState(null);st.items.forEach(i=>i.life=9999);for(let h=0;h<500;h++)T.lifeStep(st);ok(!st.deaths.length,'真實嘅瓶唔會老死');}
 {const T=lite(),{S}=T,D=T.w.document;S.filled=true;T.buildJar();T.resetChem(S);T.addItem('guppy',null,true);run(T,8);const it=S.items.find(i=>i.type==='guppy');T.select(it,{clientX:0,clientY:0});
   const dot=()=>D.querySelector('#pop .ed-head .dot').style.background,seen=new Set();let same=true;for(let i=0;i<T.VARIANTS.guppy.length;i++){D.querySelectorAll('#pop [data-var]')[i].onclick();seen.add(dot());same=same&&T.dotBg(it).includes(T.VARIANTS.guppy[i].f.toString(16).padStart(6,'0'));}
   const flat=Object.entries(T.VARIANTS).filter(([k,V])=>new Set(V.map((v,i)=>T.dotBg({type:k,params:{v:i}}))).size<V.length).map(x=>x[0]);

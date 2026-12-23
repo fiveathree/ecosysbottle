@@ -504,7 +504,7 @@ const SWIMMERS=['swim','swarm','jelly','seahorse','aqturtle'],BOTTOM=['crawl','p
 function fishMind(it,m,dt){
   let best=null,bd=.9*J.k;for(const f of flakes)if(f.visible){const d=f.position.distanceTo(m.p);if(d<bd){bd=d;best=f;}}
   if(best){m.tgt.copy(best.position);m.tt=.6;m.go=.5;m.idle=0;if(bd<.05){best.visible=false;m.eat=1;m.eatT=2.5;}return 1.9;}m.eat=0;
-  if(['minnow','medaka','guppy'].includes(it.type)&&!(m.idle>0)&&!m.zz&&Math.random()<dt*(m.lv<.3?.05:.2)){const mates=S.items.filter(o=>o!==it&&o.alive&&o.type===it.type&&o.m&&!o.fx);if(mates.length){const q=mates[mates.length*Math.random()|0].m;m.tgt.copy(q.tgt).add(new THREE.Vector3(rnd(-.14,.14),rnd(-.08,.08),rnd(-.14,.14)));clampIn(m.tgt,.85);if(J.waterTop!=null)m.tgt.y=clamp(m.tgt.y,groundY(m.tgt.x,m.tgt.z)+.05,J.waterTop-.06);m.tt=rnd(2,4);m.mate=m.tt;}}
+  if(['minnow','medaka','guppy'].includes(it.type)&&!(m.idle>0)&&!m.zz&&!m.cw&&Math.random()<dt*(m.lv<.3?.05:.2)){const mates=S.items.filter(o=>o!==it&&o.alive&&o.type===it.type&&o.m&&!o.fx);if(mates.length){const q=mates[mates.length*Math.random()|0].m;m.tgt.copy(q.tgt).add(new THREE.Vector3(rnd(-.14,.14),rnd(-.08,.08),rnd(-.14,.14)));clampIn(m.tgt,.85);if(J.waterTop!=null)m.tgt.y=clamp(m.tgt.y,groundY(m.tgt.x,m.tgt.z)+.05,J.waterTop-.06);m.tt=rnd(2,4);m.mate=m.tt;}}
   return 1;}
 /* 進食：文字同動畫睇同一個判斷 */
 function eatingNow(it){const m=it.m,mv=CAT[it.type].move;if(m.eatT>0)return true;if(!m.ate||m.zz)return false;
@@ -542,22 +542,84 @@ function eatPose(it,u,dt){
   F.position.set(mx+d,my-(mv==='jelly'?.09*(1-f):0),0);F.scale.set(z,z*.7,z);if(z<.05)F.visible=false;
   if(u.tongue){u.tongue.visible=s>.02;u.tongue.scale.x=Math.max(.001,(far+.006)*s*n);}
 }
-function restPose(u){if(u.zs)u.zs.visible=false;if(!u.bite)return;u.nap.rotation.set(0,0,0);u.nap.position.set(0,0,0);u.nap.scale.set(1,1,1);if(u.eyes)for(const e of u.eyes)e.scale.y=1;u.bite.rotation.set(0,0,0);u.bite.position.set(0,0,0);u.bite.scale.set(1,1,1);if(u.food)u.food.visible=false;if(u.tongue)u.tongue.visible=false;
+function restPose(u){for(const k of ['zs','hs'])if(u[k])u[k].visible=false;if(!u.bite)return;u.nap.rotation.set(0,0,0);u.nap.position.set(0,0,0);u.nap.scale.set(1,1,1);if(u.eyes)for(const e of u.eyes)e.scale.y=1;u.bite.rotation.set(0,0,0);u.bite.position.set(0,0,0);u.bite.scale.set(1,1,1);if(u.food)u.food.visible=false;if(u.tongue)u.tongue.visible=false;
   if(u.head){u.head.position.x=0;u.head.rotation.z=0;}if(u.claws)for(const c of u.claws)c.rotation.set(0,0,0);}
 /* 睡覺：天黑就瞓；夜行動物日頭瞓一陣醒一陣。有嘢食、追趕、逃跑、缺氧會醒 */
 const NOCT=['gecko','leopard','pleco','crab','hermit','isopod'],RESTERS=['jelly','swarm','spring'];
 const NAPY={swim:.05,aqturtle:.03,seahorse:.08,jelly:.16,swarm:.12};
 function sleepTick(it,dt,lv,gasp){
   const m=it.m,mv=CAT[it.type].move,noct=NOCT.includes(it.type);
-  if((noct?lv<.7:lv>.3)||m.eatT>0||m.go>0||it.chaseT>0||it.fleeT>0||gasp||m.onLand){m.zz=false;m.zw=rnd(.5,noct?6:2.5);return;} // 逐隻瞓着，唔好一齊熄機
+  if((noct?lv<.7:lv>.3)||m.eatT>0||m.go>0||it.chaseT>0||it.fleeT>0||gasp||m.onLand||m.cw||m.labor>0||m.born!=null){m.zz=false;m.zw=rnd(.5,noct?6:2.5);return;} // 逐隻瞓着，唔好一齊熄機
   m.zw=(m.zw??rnd(.5,noct?6:2.5))-dt;if(m.zw>0)return;
   if(m.zz){if(noct){m.zz=false;m.zw=rnd(8,12);}return;}
   if(mv==='frog'&&m.hop>0)return; // 跳緊：等落定先
   m.zz=true;m.zw=noct?rnd(12,20):0;m.idle=0;m.mate=0;
   if(NAPY[mv]&&!(it.type==='clown'&&clownHome(m)))m.tgt.set(m.p.x,Math.min(groundY(m.p.x,m.p.z)+NAPY[mv],J.waterTop-.05),m.p.z);
 }
+/* 頭上飄起嘅細圖案：瞓覺嘅 Z、求偶嘅心 */
+function puff(it,u,key,geo,hex,on){
+  if(!on||camF.mode==='pov'&&camF.it===it){if(u[key])u[key].visible=false;return;}
+  if(!u[key]){const G=u[key]=new THREE.Group(),mt=new THREE.MeshBasicMaterial({transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false});for(let i=0;i<3;i++)G.add(new THREE.Mesh(geo,mt));it.g.add(G);}
+  const G=u[key],m=it.m;G.visible=true;G.children[0].material.color.setHex(hex);
+  if(u.mouth)G.position.set(u.mouth[0]*.6,u.mouth[1]*(CAT[it.type].move==='eel'?m.spd:1)+.035,0);else if(it.agents)G.position.copy(m.p).setY(m.p.y+.03);
+  G.quaternion.copy(it.g.quaternion).invert().multiply(camera.quaternion);
+  G.children.forEach((c,i)=>{const f=(tAll*.25+i/3+(m.ph||0))%1;c.position.set(.012+f*.035,f*.085,0);c.rotation.z=.25*Math.sin(tAll+i*2);c.scale.setScalar((.012+.014*f)*Math.min(1,f*6,(1-f)*4));});
+}
+const HEART=(s=>{s.moveTo(0,-.5);s.bezierCurveTo(-.95,.1,-.45,.8,0,.3);s.bezierCurveTo(.45,.8,.95,.1,0,-.5);return new THREE.ShapeGeometry(s);})(new THREE.Shape());
+/* 求偶：a 等，b 去搵 a（m.cs）；行到埋身跳 6 秒舞。結果（懷孕）喺 sim.js 已經定咗，呢度淨係動畫 */
+function court(a,b){for(const [x,y,s] of [[a,b,false],[b,a,true]])if(x.m&&x.g&&!x.fx){x.m.cw=y;x.m.cs=s;x.m.ct=x.m.cd=0;x.m.zz=false;x.m.idle=0;}}
+function courtEnd(m){m.cw=null;m.tt=0;}
+function courtTick(it,dt){
+  const m=it.m,q=m.cw;if(!q)return;m.ct+=dt;const mv=CAT[it.type].move;
+  if(!q.alive||!q.g||!q.m||q.m.cw!==it||it.chaseT>0||it.fleeT>0||m.go>0||m.ct>40){courtEnd(m);return;}
+  const o=q.m.p,d=Math.hypot(o.x-m.p.x,o.z-m.p.z);if(d<.17||['climb','eel','walk'].includes(mv))m.cd+=dt;if(m.cd>6||q.m.cd>6){courtEnd(m);courtEnd(q.m);return;}
+  m.tt=Math.max(m.tt,.5);
+  if(!m.cs)m.tgt.set(m.p.x+m.v.x,m.p.y,m.p.z+m.v.z);
+  else if(d>.2)m.tgt.copy(o);
+  else{const w=m.ct*2.2;m.tgt.set(o.x+Math.cos(w)*.11,o.y+.03*Math.sin(w*2),o.z+Math.sin(w)*.11);} // 圍住對方轉
+  if(['crawl','pleco','crab','walk'].includes(mv)){m.hd=Math.atan2(o.z-m.p.z,o.x-m.p.x);m.spd=m.cs&&d>.12?.07:0;}
+  if(mv==='hop')m.spd=m.cs?.2:.02;
+}
+/* 出世：由媽媽身邊逐隻出嚟；生蛋嘅先見到一粒蛋，再孵出嚟 */
+const EGG=['medaka','minnow','frog'];
+function bornAt(mom,b,k){
+  const m=b.m,p=mom.m.p,w=mom.m.cw;if(w){if(w.m)courtEnd(w.m);courtEnd(mom.m);} // 時間行得快：未跳完舞就生，收返求偶
+  m.p.set(p.x+rnd(-.05,.05),p.y,p.z+rnd(-.05,.05));clampIn(m.p,.85);if(CAT[b.type].move!=='swim'&&CAT[b.type].move!=='seahorse')m.p.y=groundY(m.p.x,m.p.z)+.01;
+  m.prev.copy(m.p);m.tgt.copy(m.p);b.g.position.copy(m.p);m.tt=2;m.born=-.6*k;mom.m.labor=Math.max(mom.m.labor||0,1.5+.6*k);b.g.scale.setScalar(.001);
+  if(EGG.includes(b.type)){const e=b.g.userData.egg=new THREE.Mesh(new THREE.SphereGeometry(.05,12,9),new THREE.MeshPhongMaterial({color:0xfff2d8,transparent:true,opacity:.6,shininess:90,depthWrite:false}));b.g.add(e);}
+}
+/* 回傳 true＝仲未出世，唔好郁 */
+function bornTick(it,u,dt){
+  const m=it.m;if(m.born==null)return false;m.born+=dt;const t=m.born,T=u.egg?2.5:0,k=clamp((t-T)/1.2,0,1);
+  if(u.egg){const e=u.egg;e.visible=t<T+.3;e.scale.setScalar(clamp(t*3,.01,1)*(1+.06*Math.sin(t*14)*clamp(t-1,0,1))*(t>T?1+(t-T)*2:1));e.material.opacity=.6*(1-clamp((t-T)/.3,0,1));if(u.nap)u.nap.visible=t>T*.4;}
+  it.g.scale.setScalar(t<0?.001:.45*(u.egg?Math.min(1,.5+.5*k):Math.max(.05,k)));
+  if(u.egg&&u.nap)u.nap.scale.multiplyScalar(t<T?.55:.55+.45*k);
+  if(k<1)return t<T;m.born=null;if(u.egg){disposeObj(u.egg);u.egg=null;}return false;
+}
+/* 病：褪色；老：灰。改材質顏色，好返就還原 */
+const SICKC=new THREE.Color(0xa8b08c),OLDC=new THREE.Color(0x9a9a9a);
+function wear(it,u){
+  const m=it.m,s=it.ill?1:isOld(it)?2:0;if((m.wear||0)===s||!u.inner)return;m.wear=s;
+  u.inner.traverse(o=>{for(const mt of o.material?[].concat(o.material):[])if(mt.color){const c=mt.userData.c0=mt.userData.c0||mt.color.clone();mt.color.copy(c);if(s)mt.color.lerp(s===1?SICKC:OLDC,.5);}});}
+/* 病、懷孕、求偶、生產：加喺瞓姿上面，同用 nap 嗰層 */
+function moodPose(it,u,dt){
+  const m=it.m,mv=CAT[it.type].move,z=u.nap,to=(k,on)=>m[k]=(m[k]||0)+((on?1:0)-(m[k]||0))*Math.min(1,dt*3);
+  if(m.labor>0)m.labor-=dt;const il=to('il',it.ill),pg=to('pg',it.preg),cn=to('cn',m.cw),near=m.cd>0?cn:0;wear(it,u);
+  puff(it,u,'hs',HEART,0xff4d6d,m.cw&&m.cd>0||m.labor>0);
+  if(!z)return;
+  if(il>.01){z.rotation.x+=il*(['swim','hop','seahorse'].includes(mv)?.45+.12*Math.sin(tAll*1.3+m.ph):.12*Math.sin(tAll*2+m.ph));z.rotation.z-=il*.14;}
+  if(pg>.01){z.scale.y*=1+.1*pg;z.scale.z*=1+.28*pg;} // 個肚脹咗
+  if(it.type==='shrimp'){if(!u.eggs&&pg>.01){u.eggs=new THREE.Mesh(baked(Array.from({length:12},(_,i)=>({g:new THREE.SphereGeometry(.0065,7,5),p:[-.008-.011*(i%6),-.016,(i<6?1:-1)*.005],c:0xd9a441})),{shine:80}).geometry,mat(0xffffff,{vertexColors:true}));z.add(u.eggs);}if(u.eggs)u.eggs.visible=pg>.3;}
+  if(near>.01){const w=m.ct*9;
+    if(mv==='swim'||mv==='hop')z.rotation.x+=near*(m.cs?.35:.12)*Math.sin(w);
+    else if(mv==='seahorse'){z.rotation.y+=near*.6*Math.sin(m.ct*2);z.rotation.z+=near*.12*Math.sin(m.ct*4);}
+    else if(mv==='crawl')z.rotation.y+=near*.25*Math.sin(m.ct*3+(m.cs?0:Math.PI));
+    else if(mv==='frog'){z.scale.y*=1+near*.14*Math.max(0,Math.sin(m.ct*7));z.scale.z*=1+near*.1*Math.max(0,Math.sin(m.ct*7));} // 鼓起身叫
+    else z.rotation.z+=near*.1*Math.sin(w*.6);}
+  if(m.labor>0)z.rotation.x+=.16*Math.sin(tAll*22);
+}
 function sleepPose(it,u,dt){
-  const m=it.m,mv=CAT[it.type].move;m.sl=(m.sl||0)+((m.zz?1:0)-(m.sl||0))*Math.min(1,dt*2);
+  const m=it.m,mv=CAT[it.type].move;if(u.nap){u.nap.rotation.set(0,0,0);u.nap.position.set(0,0,0);u.nap.scale.set(1,1,1);}m.sl=(m.sl||0)+((m.zz?1:0)-(m.sl||0))*Math.min(1,dt*2);
   if(m.sl<.01){if(!m.sl)return;m.sl=0;}
   const n=m.sl,z=u.nap,br=Math.sin(tAll*1.7+(m.ph||0));
   if(z){const R=z.rotation,P=z.position;z.scale.y=1+n*.035*br;
@@ -571,12 +633,7 @@ function sleepPose(it,u,dt){
     else if(mv==='walk'||mv==='climb'||!u.head&&mv==='amph'){z.scale.y=1-n*(.18-.04*br);if(mv!=='climb')R.z=-n*.05;}
     else if(u.head&&!eatingNow(it)){u.head.position.x=-.034*n;u.head.rotation.z=-.15*n;}} // 龜：縮頭
   if(RESTERS.includes(mv))return;
-  if(!u.zs){u.zs=new THREE.Group();const mt=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});for(let i=0;i<3;i++)u.zs.add(new THREE.Mesh(Z_GEO,mt));it.g.add(u.zs);}
-  u.zs.visible=n>.6&&!(camF.mode==='pov'&&camF.it===it);if(!u.zs.visible)return;
-  u.zs.children[0].material.color.setHex(m.lv>.5?0x2c4a6e:0xffffff); // 日頭用深色，淺色沙上面先睇到
-  if(u.mouth)u.zs.position.set(u.mouth[0]*.6,u.mouth[1]*(mv==='eel'?m.spd:1)+.035,0);else u.zs.position.copy(m.p).setY(m.p.y+.03);
-  u.zs.quaternion.copy(it.g.quaternion).invert().multiply(camera.quaternion);
-  u.zs.children.forEach((c,i)=>{const f=(tAll*.25+i/3+(m.ph||0))%1;c.position.set(.012+f*.035,f*.085,0);c.rotation.z=.25*Math.sin(tAll+i*2);c.scale.setScalar((.012+.014*f)*Math.min(1,f*6,(1-f)*4));});
+  puff(it,u,'zs',Z_GEO,m.lv>.5?0x2c4a6e:0xffffff,n>.6); // 日頭用深色，淺色沙上面先睇到
 }
 const Z_GEO=new THREE.ShapeGeometry(new THREE.Shape([[-.5,.5],[.5,.5],[.5,.3],[-.15,-.3],[.5,-.3],[.5,-.5],[-.5,-.5],[-.5,-.3],[.15,.3],[-.5,.3]].map(p=>new THREE.Vector2(p[0],p[1]))));
 /* 動物而家做緊乜：由真實動作狀態判斷，唔係隨機寫字 */
@@ -585,8 +642,12 @@ function doingNow(it){
   if(it.fx)return L('剛放進瓶裡','Just arriving');
   if(C.hab==='water'&&wt==null)return L('沒有水，躺著等水','Stranded, waiting for water');
   if(it.chaseT>0)return L('追趕中','Chasing');if(it.fleeT>0)return L('逃跑中','Fleeing');
+  if(m.born!=null)return EGG.includes(it.type)?L('孵化中','Hatching'):L('剛出生','Just born');
+  if(m.labor>0)return EGG.includes(it.type)?L('產卵中','Laying eggs'):L('生 BB 中','Giving birth');
+  if(m.cw)return m.cd>0?L('求偶中','Courting'):m.cs?L('游向心儀對象','Approaching a mate').replace('游',['swim','hop','seahorse','jelly','aqturtle'].includes(mv)?'游':'走'):L('等待伴侶靠近','Waiting for a mate');
   if(eatingNow(it))return mv==='hop'&&!(m.eatT>0)?L('撿東西吃','Picking at food'):mv==='spring'||mv==='swarm'?L('聚在一起吃東西','Gathering to eat'):L('進食中','Eating');if(m.go>0)return L('游向飼料','Heading for food');
   if(m.zz)return RESTERS.includes(mv)?L('休息中','Resting'):NOCT.includes(it.type)?L('睡覺中（夜行動物）','Sleeping (nocturnal)'):L('睡覺中','Sleeping');
+  if(it.ill)return L('生病，沒有精神','Ill and listless');
   const still=m.v.length()<.012,near=m.p.distanceTo(m.tgt)<.07,rest=L('發呆中','Daydreaming'),swim=L('游水中','Swimming');
   switch(mv){
     case'eel':return m.hop?L('躲進沙裡','Hiding in the sand'):L('探出身子，隨水擺動','Swaying out of its burrow');
@@ -658,10 +719,10 @@ function animate(dt,hf){
       continue;
     }
     if(k!=='animal')continue;
-    const mv=C.move,p=it.params,u=g.userData,hb=.5+.5*it.health,hab=C.hab,BR=Math.min(.25,(u.br||.05)*(g.scale.x||1))+.006;
+    const mv=C.move,p=it.params,u=g.userData,hb=(.5+.5*it.health)*(it.ill?.5:isOld(it)?.7:1),hab=C.hab,BR=Math.min(.25,(u.br||.05)*(g.scale.x||1))+.006;
     if(it.age!=null)g.scale.setScalar(.45+.55*clamp(it.age/4,0,1));
     m.prev.copy(m.p);const v0=m.v.length();m.lv=lv;for(const k of ['eatT','go','mate','idle'])if(m[k]>0)m[k]-=dt;
-    sleepTick(it,dt,lv,hab==='water'&&(wt==null||oc<p.o2Min+.6));eatPose(it,u,dt);sleepPose(it,u,dt);
+    sleepTick(it,dt,lv,hab==='water'&&(wt==null||oc<p.o2Min+.6));courtTick(it,dt);eatPose(it,u,dt);sleepPose(it,u,dt);moodPose(it,u,dt);if(bornTick(it,u,dt))continue;
     if(u.swim)u.swim.w-=dt*((m.zz?.7:2.2)+v0*(mv==='swim'?52:90))*(mv==='hop'?1.5:1);
     if(u.pec)for(const f of u.pec)f.rotation.y=f.userData.s*(.55+.4*(m.zz?.35*Math.sin(tAll*2+m.ph):Math.sin(tAll*7+m.ph)));
     if(u.legs)for(const l of u.legs)l.rotation.y=l.userData.ry+Math.sin(tAll*(mv==='crab'?16:9)+l.userData.ph)*clamp(v0*14,0,.6);
@@ -677,10 +738,10 @@ function animate(dt,hf){
       m.p.y=groundY(m.p.x,m.p.z);g.position.copy(m.p);continue;
     }
     if(mv==='swim'){
-      m.tt-=dt;if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){m.home=it.type==='clown'&&clownHome(m);if(!m.home)swimTarget(m);m.tt=rnd(2.5,6);if(Math.random()<(lv<.3?.6:.2))m.tt+=m.idle=rnd(2.5,5);} // 游一陣停一停，夜晚停得耐啲
+      m.tt-=dt;if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){m.home=it.type==='clown'&&clownHome(m);if(!m.home)swimTarget(m);m.tt=rnd(2.5,6);if(Math.random()<(lv<.3?.6:.2))m.tt+=m.idle=rnd(2.5,5);} // 游一陣停一停，夜晚停得耐啲
       if(oc<p.o2Min+.6){m.tgt.y=wt-.07;m.idle=0;}const nap=m.zz&&m.p.distanceTo(m.tgt)<.03;if(boost>1)m.idle=0;
       const fk=fishMind(it,m,dt),bg=.72+.5*Math.max(0,Math.sin(tAll*1.1+m.ph*3)); // 一下快一下慢，似真魚咁滑行
-      steer(m,(it.stress?.14:.24)*hb*bg*fk*(nap?.01:m.zz?.6:m.idle>0?.08:1),dt,fk>1?3.2:1.5);
+      steer(m,(it.stress?.14:.24)*hb*bg*fk*(nap?.01:m.zz?.6:m.cw?(m.cs?1:.12):m.idle>0?.08:1),dt,fk>1?3.2:1.5);
     } else if(mv==='aqturtle'&&(m.onLand||(lv>.5&&Math.random()<dt*.08&&hasLand()))){
       // 有陸地時：日頭會爬上岸曬背，夜晚落返水
       if(!m.onLand){const q=landPoint();m.tgt.set(q[0],groundY(q[0],q[1])+.006,q[1]);m.onLand=true;m.tt=rnd(8,16);}
@@ -689,11 +750,11 @@ function animate(dt,hf){
       m.p.addScaledVector(m.v,dt*vis);clampInR(m.p,BR);m.p.y=sw?Math.min(m.p.y,wt-.015):groundY(m.p.x,m.p.z)+.006;
       g.position.copy(m.p);face(g,m.v,0);continue;
     } else if(mv==='aqturtle'){
-      m.tt-=dt;if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){swimTarget(m);if(Math.random()<.4)m.tgt.y=wt-.05;m.tt=rnd(4,8);}
+      m.tt-=dt;if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.08)){swimTarget(m);if(Math.random()<.4)m.tgt.y=wt-.05;m.tt=rnd(4,8);}
       steer(m,(m.zz?Math.min(.1,m.p.distanceTo(m.tgt)*.6):m.eatT>0?.02:.1)*hb,dt,1);
     } else if(mv==='jelly'||mv==='seahorse'){
-      m.tt-=dt;if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){swimTarget(m,.15,.08);m.tt=rnd(5,10);}
-      steer(m,m.zz?Math.min(.06,m.p.distanceTo(m.tgt)*.6):(mv==='jelly'?.03:.04)*hb,dt,.8);
+      m.tt-=dt;if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){swimTarget(m,.15,.08);m.tt=rnd(5,10);}
+      steer(m,m.zz?Math.min(.06,m.p.distanceTo(m.tgt)*.6):(m.cw?m.cs?.12:.01:mv==='jelly'?.03:.04)*hb,dt,.8);
       if(u.bell){m.bp=(m.bp??m.ph)+dt*(m.zz?1:2.6);const q=Math.sin(m.bp),s=1+(m.zz?.09:.17)*q;u.bell.scale.set(s,.7/s,s);if(!m.zz)m.v.y+=Math.max(0,-q)*dt*.05;u.inner.rotation.z=Math.sin(tAll*.5+m.ph)*.18;}
       if(mv==='seahorse'&&!m.zz)m.v.y+=Math.sin(tAll*1.5+m.ph)*.004;
     } else if(mv==='swarm'){
@@ -727,7 +788,7 @@ function animate(dt,hf){
       m.p.copy(it.agents[0].p);continue;
     } else if(mv==='amph'){
       m.tt-=dt;
-      if(!m.zz&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){
+      if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){
         // 自己決定：開燈想上岸休息；夜晚、太熱、太乾或者肚餓就落水
         const c=S.c,hot=c.T>p.tMax-1,dry=c.hum<p.humMin+5,hungry=it.satiety<.5;
         const wantWater=wt!=null&&(lv<.4||hot||dry||hungry||Math.random()<.25);
@@ -746,7 +807,11 @@ function animate(dt,hf){
     } else if(mv==='frog'){
       if(m.hop>0){m.hop=Math.max(0,m.hop-dt*2.2);const f=1-m.hop;m.p.lerpVectors(m.h0,m.tgt,f);m.p.y=groundY(m.p.x,m.p.z)+.004+Math.sin(Math.PI*f)*.09;
         g.position.copy(m.p);const d=m.tgt.clone().sub(m.h0);g.rotation.y=Math.atan2(-d.z,d.x);continue;}
-      if(m.eatT>0||m.zz)continue;m.tt-=dt;if(m.tt<=0){m.h0.copy(m.p);const a=rnd(0,6.28),r=rnd(.08,.25);m.tgt.set(m.p.x+Math.cos(a)*r,0,m.p.z+Math.sin(a)*r);clampIn(m.tgt,.8);
+      if(m.eatT>0||m.zz)continue;
+      if(m.cw){m.tt=1;m.cq=(m.cq??.3)-dt;const o=m.cw.m.p,dx=o.x-m.p.x,dz=o.z-m.p.z,d=Math.hypot(dx,dz);
+        if(m.cs&&m.cq<=0&&d>.14){m.cq=.5;const r=Math.min(.2,d-.1)/d;m.h0.copy(m.p);m.tgt.set(m.p.x+dx*r,0,m.p.z+dz*r);if(inWater(m.tgt.x,m.tgt.z,0))m.ct=99;else m.hop=1;}
+        else if(d<=.14)g.rotation.y=Math.atan2(-dz,dx);continue;} // 跳過去，面向對方
+      m.tt-=dt;if(m.tt<=0){m.h0.copy(m.p);const a=rnd(0,6.28),r=rnd(.08,.25);m.tgt.set(m.p.x+Math.cos(a)*r,0,m.p.z+Math.sin(a)*r);clampIn(m.tgt,.8);
         if(!inWater(m.tgt.x,m.tgt.z,0))m.hop=1;m.tt=rnd(1.5,5);}
       continue;
     }
