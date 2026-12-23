@@ -263,7 +263,7 @@ function renderJarList(){
     <div class="det-top"><div class="pic">${thumbImg(id)}</div><div><h2>${N(c.name)}</h2>${c.sci?`<em>${c.sci}</em>`:''}
       <div class="ctr"><button class="minus" id="detRm" aria-label="${L('減少','Remove')}" ${its.length?'':'disabled'}>−</button><output>${its.length}</output><button id="detAdd" aria-label="${L('加入','Add')}" ${full?'disabled':''}>+</button></div></div></div>
     <div class="det-info">${lk?`<p>${lockText(lk)}</p>`:''}${speciesInfo(id)}</div>
-    <h3>${L('瓶內狀態','In this jar')}</h3>${its.length?`<div class="list">${its.map(it=>`<button class="row${S.sel===it?' sel':''}" data-uid="${it.uid}" aria-expanded="${S.sel===it}"><span class="dot" style="background:${c.color}"></span>
+    <h3>${L('瓶內狀態','In this jar')}</h3>${its.length?`<div class="list">${its.map(it=>`<button class="row${S.sel===it?' sel':''}" data-uid="${it.uid}" aria-expanded="${S.sel===it}"><span class="dot" style="background:${dotBg(it)}"></span>
     <span class="t"><b id="nm-${it.uid}">${esc(label(it))}</b><span id="st-${it.uid}"></span></span>${deco?'<span></span>':`<span class="hbar" id="hb-${it.uid}"><span></span></span>`}</button>${S.sel===it?'<div id="editor" class="acc"></div>':''}`).join('')}</div>`
     :`<div class="empty">${laid?L('已經用「自訂造景」鋪了，可以在那裡修改。','Laid with Build; change it there.'):L('瓶內還沒有，按上面的 + 加入。','None in the jar yet. Tap + above to add.')}</div>`}`;
   $('#detBack').onclick=closeDetail;$('#detAdd').onclick=()=>addFromCatalog(id);$('#detRm').onclick=()=>removeOne(id);
@@ -298,7 +298,7 @@ function renderEditor(){
   if(c.hab==='amph')notes.push(L('要有水區和陸地。','Needs water and land.'));if(c.preys)notes.push(L('會吃：','Eats: ')+c.preys.map(x=>N(CAT[x].name)).join(L('、',', '))+L('。','.'));if(c.attacks)notes.push(L('會攻擊：','Attacks: ')+Object.keys(c.attacks).map(x=>N(CAT[x].name)).join(L('、',', '))+L('。','.'));
   if(c.flow)notes.push(L('開氧氣泵或者過濾會受傷。','Hurt by a pump or filter current.'));
   if(k==='animal')notes.unshift(L('食物：','Food: ')+Object.keys(c.diet).map(p=>N(POOLNAME[p])).join(L('、',', '))+L('（按喜好排序）。',' (in order of preference).'));
-  ed.innerHTML=`<div class="editor"><div class="ed-head"><span class="dot" style="background:${c.color}"></span><h2 id="edTitle">${esc(label(it))}</h2><button class="x" id="edClose" aria-label="${L('關閉','Close')}">×</button></div>
+  ed.innerHTML=`<div class="editor"><div class="ed-head"><span class="dot" style="background:${dotBg(it)}"></span><h2 id="edTitle">${esc(label(it))}</h2><button class="x" id="edClose" aria-label="${L('關閉','Close')}">×</button></div>
    ${(k==='animal'||k==='plant')&&it.alive?`<div class="field"><label for="p-name">${k==='animal'?L('幫牠改名','Give it a name'):L('名稱','Name')}</label><div class="namerow"><input type="text" id="p-name" maxlength="14" value="${esc(it.name||'')}" placeholder="${esc(N(c.name)+' #'+it.n)}"><button class="btn" id="nameRnd">${L('隨機名','Random')}</button></div></div>`:''}
    ${vit.length?`<div class="vitals">${vit.map(([l,id])=>`<div class="vital">${l}<b id="${id}">–</b></div>`).join('')}</div>`:''}
    ${notes.length?`<p class="lede">${notes.join(' ')}</p>`:''}

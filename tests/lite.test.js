@@ -78,6 +78,25 @@ const small=T=>T.J.H*.02;
     if(!swarm&&seen.size<10)bad.push(id+'：冇郁');if(!swarm&&!it.agents&&!it.g.userData.food)bad.push(id+'：冇食物');if(!/吃|食/.test(M.doingOf(it)))bad.push(id+'：'+M.doingOf(it));
     it.m.ate=false;it.m.eatT=0;run(M,3);const u=it.g.userData;if(u.bite&&(u.food.visible||Math.abs(u.bite.rotation.z)+Math.abs(u.bite.position.x)>1e-6||u.tongue&&u.tongue.visible))bad.push(id+'：食完冇返原位');}
   ok(!bad.length,'每種動物都有進食動作，食完返回原位'+(bad.length?' '+bad.join(', '):''));}
+{const bad=[]; // 每種動物都識瞓覺：天黑（夜行動物係日頭）停低，餵食或者天光會醒，姿勢返回原位
+  const C0=lite().CAT;for(const id of Object.keys(C0)){const C=C0[id];if(C.kind!=='animal')continue;const M=lite(),s=M.S,noct=M.NOCT.includes(id),go=(sec,h,each)=>{for(let t=0;t<sec;t+=.05){M.animate(.05,h);each&&each();}};
+    s.mode=C.m==='rain'?'rain':'aqua';s.water=C.w==='salt'?'salt':'fresh';if(s.mode==='aqua'){s.filled=true;M.buildJar();M.resetChem(s);}
+    M.addItem(id,null,true);go(5,noct?1:12);const it=s.items.find(i=>i.type===id),m=it.m,u=it.g.userData,zh=noct?12:1;
+    if(m.zz)bad.push(id+'：醒住嘅時間瞓咗');let n=0;while(!m.zz&&n++<60)go(.5,zh);if(!m.zz){bad.push(id+'：唔瞓');continue;}
+    go(noct?7:22,zh);if(!m.zz){bad.push(id+'：瞓唔穩');continue;}if(!/睡覺中|休息中/.test(M.doingOf(it)))bad.push(id+'：'+M.doingOf(it));
+    if(u.nap&&C.move!=='eel'&&C.move!=='jelly'&&!(u.head)&&Math.abs(u.nap.rotation.x)+Math.abs(u.nap.rotation.z)+Math.abs(u.nap.position.y)+Math.abs(1-u.nap.scale.y)<.005)bad.push(id+'：冇瞓姿');
+    if(it.agents&&it.agents.some(a=>{const w=a.mesh.getWorldPosition(m.p.clone());return Math.abs(w.y-M.groundY(w.x,w.z))>.03;}))bad.push(id+'：浮空');
+    if(!['jelly','swarm','spring'].includes(C.move)&&!(u.zs&&u.zs.visible))bad.push(id+'：冇 Z');
+    const p0=m.p.clone(),r0=it.g.rotation.y;go(2,zh);if(m.zz&&(m.p.distanceTo(p0)>.04||Math.abs(it.g.rotation.y-r0)>.3))bad.push(id+'：瞓緊仲郁 '+m.p.distanceTo(p0).toFixed(3));
+    m.eatT=1;go(.1,zh);if(m.zz)bad.push(id+'：餵食唔醒');m.eatT=0;go(6,noct?1:12);
+    if(m.zz||u.zs&&u.zs.visible||u.nap&&Math.abs(u.nap.rotation.x)+Math.abs(u.nap.rotation.z)+Math.abs(u.nap.position.y)>1e-6||u.eyes&&u.eyes[0].scale.y<.99)bad.push(id+'：醒咗冇返原位');}
+  const M=lite(),s=M.S;s.mode='rain';M.addItem('gecko',null,true);const it=s.items.find(i=>i.type==='gecko');let air=0,top=0;for(let t=0;t<240;t+=.05){M.animate(.05,1);if(it.fx)continue;const p=it.m.p,y=p.y-M.groundY(p.x,p.z);top=Math.max(top,y);if(y>.05&&M.edgeFrac(p)<.8)air++;}if(air||top<.1)bad.push('睫角守宮浮空 '+air+'、最高 '+top.toFixed(2));
+  ok(!bad.length,'每種動物都有睡覺動作，餵食或轉日夜會醒，姿勢返回原位'+(bad.length?' '+bad.join(', '):''));}
+{const T=lite(),{S}=T,D=T.w.document;S.filled=true;T.buildJar();T.resetChem(S);T.addItem('guppy',null,true);run(T,8);const it=S.items.find(i=>i.type==='guppy');T.select(it,{clientX:0,clientY:0});
+  const dot=()=>D.querySelector('#pop .ed-head .dot').style.background,seen=new Set();let same=true;for(let i=0;i<T.VARIANTS.guppy.length;i++){D.querySelectorAll('#pop [data-var]')[i].onclick();seen.add(dot());same=same&&T.dotBg(it).includes(T.VARIANTS.guppy[i].f.toString(16).padStart(6,'0'));}
+  const flat=Object.entries(T.VARIANTS).filter(([k,V])=>new Set(V.map((v,i)=>T.dotBg({type:k,params:{v:i}}))).size<V.length).map(x=>x[0]);
+  ok(same&&seen.size===T.VARIANTS.guppy.length&&!flat.length,'名字前面嘅色點跟住每隻自己嘅顏色，換色即刻變'+(flat.length?' '+flat:''));
+  const c=lite();c.S.filled=true;c.buildJar();c.resetChem(c.S);c.addItem('crab',null,true);run(c,8);const k=c.S.items.find(i=>i.type==='crab');k.m.eatT=5;run(c,.5);const y=k.g.rotation.y;run(c,1);ok(Math.abs(k.g.rotation.y-y)<.01,'蟹停低唔會原地轉');}
 {const T=lite(),S=T.S,b=()=>T.w.document.querySelector('#waterBtn').onclick();S.mode='aqua';T.loadPreset('eco');b();const kept=S.filled;b();ok(kept&&!S.filled,'有動物時抽水要撳兩下');}
 {const T=lite();T.w.matchMedia=q=>({matches:/reduced-motion/.test(q),addEventListener(){}});T.fillWater(true);T.addItem('stone',null,true);ok(T.J.waterTop===T.J.waterGoal&&!T.fxBusy(),'系統設定咗減少動態：即刻到位');}
 {const T=lite();let calls=0;T.w.Storage.prototype.setItem=()=>{calls++;throw new Error('full');};T.addItem('sand',null,false);
