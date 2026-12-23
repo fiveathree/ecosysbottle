@@ -89,7 +89,7 @@ function fishModel(body,fin,r,slim,bigFin,pat,o={}){
     {g:flatFin([[.5*r,-H*.7*r],[.35*r,-1.1*r*(bigFin?1.4:1)],[0,-1.05*r],[.1*r,-H*.7*r]]),c:fc}];
   const fo={shine:40,swim,transparent:true,opacity:.86,side:THREE.DoubleSide,depthWrite:false};inner.add(b,baked(fins,fo));
   const pec=[1,-1].map(s=>{const p=new THREE.Mesh(bake([{g:flatFin([[0,0],[-.35*r,.28*r],[-.75*r,.05*r],[-.55*r,-.22*r]]),c:tip}]),mat(0xffffff,{vertexColors:true,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));p.position.set(r*.7,-r*.12,s*r*.4);p.userData.s=s;inner.add(p);return p;});
-  g.userData={inner,swim,pec};return g;
+  g.userData={inner,swim,pec,mouth:[r*2.02,0]};return g;
 }
 function shrimpModel(color,op){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const parts=[],C=new THREE.Color(color),D=tone(color,.6),L2=lighter(color,.45),S0=(r,x,y,sx=1.25,c=C)=>parts.push({g:new THREE.SphereGeometry(r,10,8),p:[x,y,0],s:[sx,1,.8],c});
@@ -101,7 +101,7 @@ function shrimpModel(color,op){
     for(let i=0;i<5;i++)parts.push({g:new THREE.CylinderGeometry(.0009,.0006,.026,3),p:[.034-i*.012,-.02,s*.011],r:[s*.45,0,(i-2)*.22],c:L2});
     for(const [len,up] of [[.1,.5],[.055,.95]])parts.push({g:new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(.06,.012,s*.004),new THREE.Vector3(.06+len*.6,.012+len*up,s*.02),new THREE.Vector3(.06+len*.9,.004+len*.2,s*len*.6)),8,.0008,3,false),c:0xc8735f});}
   const swim=new THREE.Vector4(.05,.14,.006,rnd(0,6));inner.add(baked(parts,{transparent:true,opacity:op,shine:80,swim}));
-  g.userData={inner,swim};return g;
+  g.userData={inner,swim,mouth:[.068,-.02]};return g;
 }
 function snailModel(shell,stripe){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const A=new THREE.Color(shell),B=new THREE.Color(stripe),parts=[];
@@ -110,7 +110,7 @@ function snailModel(shell,stripe){
   const foot=v=>_s1.setHex(0x9a907f).multiplyScalar(.75+v.y*12);
   parts.push({g:new THREE.SphereGeometry(.03,12,8),p:[.006,.008,0],s:[1.9,.34,.75],c:foot},{g:new THREE.SphereGeometry(.014,8,6),p:[.053,.018,0],s:[1.2,1,.9],c:foot});
   for(const s of [1,-1])parts.push({g:new THREE.CylinderGeometry(.0008,.0022,.03,4),p:[.066,.034,s*.007],r:[0,0,-.6],c:0x8a8072},{g:new THREE.SphereGeometry(.0026,6,5),p:[.074,.046,s*.007],c:0x222222});
-  inner.add(baked(parts,{shine:60}));g.userData={inner};return g;
+  inner.add(baked(parts,{shine:60}));g.userData={inner,mouth:[.074,.005]};return g;
 }
 /* 四隻腳嘅動物：腳分開，行路／游水時前後擺 */
 function addLegs(inner,list,m){return list.map(([x,y,z,s,ry],i)=>{const l=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),m);b.scale.set(...s);b.position.set(0,0,Math.sign(z)*s[2]*.8);l.add(b);l.position.set(x,y,z);l.rotation.y=ry||0;l.userData={ry:ry||0,ph:(i===0||i===3)?0:Math.PI};inner.add(l);return l;});}
@@ -119,11 +119,12 @@ function turtleModel(shellC,skinC,sz){
   const A=new THREE.Color(shellC),K=tone(shellC,.42),Y=new THREE.Color(0xd8b84a),SK=new THREE.Color(skinC);
   const scute=v=>{const u=v.x/.031,w=v.z/.03+(Math.floor(u+.5)&1)*.5,a=Math.abs(u-Math.round(u)),b=Math.abs(w-Math.round(w)),e=Math.max(a,b);return _s1.copy(A).lerp(e>.4?K:Y,e>.4?.9:.28*(1-e*2.2));};
   const skin=v=>_s1.copy(SK).lerp(Y,Math.sin(v.y*420+v.z*180)>.55?.7:0);
-  inner.add(baked([{g:new THREE.SphereGeometry(.07,30,14,0,Math.PI*2,0,Math.PI/2),p:[0,.02,0],s:[1.32,.68,1.02],c:scute},{g:new THREE.CylinderGeometry(.088,.08,.014,26),p:[0,.016,0],s:[1.08,1,.82],c:tone(shellC,.7)},
-    {g:new THREE.SphereGeometry(.024,12,9),p:[.122,.032,0],s:[1.35,1,1],c:skin},{g:new THREE.CylinderGeometry(.013,.016,.04,8).rotateZ(Math.PI/2),p:[.095,.026,0],c:skin},{g:new THREE.ConeGeometry(.009,.045,7).rotateZ(Math.PI/2),p:[-.112,.015,0],c:skin},
+  inner.add(baked([{g:new THREE.SphereGeometry(.07,30,14,0,Math.PI*2,0,Math.PI/2),p:[0,.02,0],s:[1.32,.68,1.02],c:scute},{g:new THREE.CylinderGeometry(.088,.08,.014,26),p:[0,.016,0],s:[1.08,1,.82],c:tone(shellC,.7)},{g:new THREE.ConeGeometry(.009,.045,7).rotateZ(Math.PI/2),p:[-.112,.015,0],c:skin}],{shine:35}));
+  // 頭頸分開一件：食嘢時識伸頭
+  const head=new THREE.Group();inner.add(head);head.add(baked([{g:new THREE.SphereGeometry(.024,12,9),p:[.122,.032,0],s:[1.35,1,1],c:skin},{g:new THREE.CylinderGeometry(.013,.016,.06,8).rotateZ(Math.PI/2),p:[.085,.026,0],c:skin},
     ...[1,-1].map(s=>({g:new THREE.SphereGeometry(.0048,8,6),p:[.14,.04,s*.015],c:0x0c0c0c}))],{shine:35}));
   const legs=addLegs(inner,[[.062,.012,.05,[.017,.007,.026],-.5],[.062,.012,-.05,[.017,.007,.026],.5],[-.066,.012,.046,[.015,.007,.021],.5],[-.066,.012,-.046,[.015,.007,.021],-.5]],mat(skinC));
-  g.userData={inner,legs};return g;
+  g.userData={inner,legs,head,mouth:[.158*(sz||1),.02]};return g;
 }
 function lizardModel(bc,tc,spot,belly){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
@@ -133,7 +134,7 @@ function lizardModel(bc,tc,spot,belly){
   const swim=new THREE.Vector4(.05,.24,.03,rnd(0,6));
   inner.add(baked([{g:bodyGeo(.115,-.2,prof,1.15,30),p:[0,.02,0],s:[1,.78,1],c:skin},...[1,-1].flatMap(s=>[{g:new THREE.SphereGeometry(.0068,8,6),p:[.089,.031,s*.015],c:0xe8c84a},{g:new THREE.SphereGeometry(.0046,8,6),p:[.091,.032,s*.0195],c:0x0c0c0c}])],{shine:45,swim}));
   const legs=addLegs(inner,[[.045,.012,.016,[.007,.005,.02],-.4],[.045,.012,-.016,[.007,.005,.02],.4],[-.04,.012,.016,[.007,.005,.02],.5],[-.04,.012,-.016,[.007,.005,.02],-.5]],mat(bc));
-  g.userData={inner,swim,legs};return g;
+  g.userData={inner,swim,legs,mouth:[.122,.012]};return g;
 }
 function jellyModel(color,r){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
@@ -143,17 +144,18 @@ function jellyModel(color,r){
   const ten=[];for(let i=0;i<22;i++){const a=i/22*6.28,l=r*rnd(1.4,2.6);ten.push({g:new THREE.CylinderGeometry(.0013,.0005,l,3,8).translate(0,-l/2,0),p:[Math.cos(a)*r*.93,0,Math.sin(a)*r*.93],c:color});}
   for(let i=0;i<4;i++){const l=r*1.9;ten.push({g:new THREE.PlaneGeometry(r*.3,l,1,10).translate(0,-l/2,0),p:[Math.cos(i*1.571)*r*.18,r*.1,Math.sin(i*1.571)*r*.18],r:[0,i*1.571,0],c:pk});}
   inner.add(baked(ten,{transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false,sway:.13/r}));
-  g.userData={inner,bell};return g;
+  g.userData={inner,bell,mouth:[0,-r*.2]};return g;
 }
 function crabModel(color,shell){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const D=tone(color,.6),Lc=lighter(color,.3),C=new THREE.Color(color);
   const parts=[{g:new THREE.SphereGeometry(.035,18,12),p:[0,.03,0],s:[1,.46,1.35],c:v=>_s1.copy(C).lerp(bump(v.x*90,v.y*60,v.z*90)>.35?D:Lc,.4)}];
-  for(const s of [1,-1])parts.push({g:new THREE.CylinderGeometry(.0018,.0018,.016,5),p:[.03,.05,s*.013],c:D},{g:new THREE.SphereGeometry(.0048,8,6),p:[.03,.06,s*.013],c:0x111111},
-    {g:new THREE.CylinderGeometry(.005,.006,.03,6),p:[.035,.026,s*.036],r:[0,s*-.6,1.3],c:color},{g:new THREE.SphereGeometry(.014,10,8),p:[.056,.027,s*.03],s:[1.5,.8,.9],c:color},{g:new THREE.ConeGeometry(.005,.022,6).rotateZ(-Math.PI/2),p:[.082,.032,s*.026],r:[0,s*.25,0],c:Lc},{g:new THREE.ConeGeometry(.004,.018,6).rotateZ(-Math.PI/2),p:[.08,.022,s*.034],c:Lc});
+  for(const s of [1,-1])parts.push({g:new THREE.CylinderGeometry(.0018,.0018,.016,5),p:[.03,.05,s*.013],c:D},{g:new THREE.SphereGeometry(.0048,8,6),p:[.03,.06,s*.013],c:0x111111});
+  // 兩隻鉗分開，食嘢時輪流送入口
+  const claws=[1,-1].map(s=>{const w=new THREE.Group(),b=baked([{g:new THREE.CylinderGeometry(.005,.006,.03,6),p:[.035,.026,s*.036],r:[0,s*-.6,1.3],c:color},{g:new THREE.SphereGeometry(.014,10,8),p:[.056,.027,s*.03],s:[1.5,.8,.9],c:color},{g:new THREE.ConeGeometry(.005,.022,6).rotateZ(-Math.PI/2),p:[.082,.032,s*.026],r:[0,s*.25,0],c:Lc},{g:new THREE.ConeGeometry(.004,.018,6).rotateZ(-Math.PI/2),p:[.08,.022,s*.034],c:Lc}],{shine:40});b.position.set(-.028,-.026,-s*.034);w.position.set(.028,.026,s*.034);w.userData.s=s;w.add(b);inner.add(w);return w;});
   if(shell){const A=new THREE.Color(0xe8dcc0),B=new THREE.Color(0xa87f55);for(let i=0;i<9;i++)parts.push({g:new THREE.SphereGeometry(.036*(1-i*.095),12,9),p:[-.028-i*.0105,.044+i*.003,0],c:v=>_s1.copy(A).lerp(B,Math.sin(v.y*260+v.x*160)>.2?.65:0)});}
   inner.add(baked(parts,{shine:40}));const lm=mat(color);
   const legs=[1,-1].flatMap(s=>[0,1,2].map(i=>{const l=new THREE.Group(),a=new THREE.Mesh(new THREE.CylinderGeometry(.0042,.003,.036,5),lm),b=new THREE.Mesh(new THREE.CylinderGeometry(.003,.001,.034,5),lm);a.position.set(0,.006,s*.015);a.rotation.x=s*1.15;b.position.set(0,-.008,s*.036);b.rotation.x=s*-.35;l.add(a,b);l.position.set(-.014+i*.013,.026,s*.036);l.userData={ry:0,ph:i*2.1+(s>0?0:1.5)};inner.add(l);return l;}));
-  g.userData={inner,legs};return g;
+  g.userData={inner,legs,claws,mouth:[.045,.024]};return g;
 }
 
 /* ---- 植物 ---- */

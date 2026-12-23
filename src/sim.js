@@ -69,7 +69,7 @@ function step(st){
   if(st.hour===st.feedHour&&st.feed>0){
     const fl=landFeed(st),fw=st.feed-fl;
     if(fw>0){if(wL>0){c.flake+=fw;if(!st.trial)feedFx(fw);}else c.waste+=fw*(st.mode==='rain'?1:0);}
-    if(fl>0)c.feed+=fl;
+    if(fl>0)c.feed+=fl;if(!st.trial&&st.speed<=4)mealTime(2.5); // 自動餵食；時間行得太快就唔好成日食住
   }
   const W=stepWater(st,c,wL,light,lm,q,E,w);
   let A={ao2:0,co2:0};if(st.mode==='rain')A=stepLand(st,c,wL,light,lm,q,E,w);

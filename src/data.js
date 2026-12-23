@@ -279,7 +279,7 @@ const PRESETS={
       V:3,shape:'jar',sealed:true,light:10,feed:0,mist:0,level:0,hillH:4,items:[['soil',1],['stone',1],['cmoss',3],['fern',1],['fittonia',1],['springtail',1],['soilmic',1]]},
     amazon:{n:['亞馬遜水陸缸','Amazon paludarium'],d:['30L 方缸跟亞馬遜天氣：泥土坡、鳳梨、腎蕨、黃金葛、箭毒蛙，水區有孔雀魚和清道夫魚。','30 L box tank in Amazon weather: soil slope, bromeliads, fern, pothos and dart frogs, with guppies and a pleco in the water.'],
       V:30,shape:'box',sealed:false,light:12,feed:8,mist:2,level:8,hillH:10,filter:true,pump:true,region:'amazon',
-      items:[['soil',1],['driftwood',1,{x:-.3,z:-.4}],['bromeliad',2],['fern',1],['pothos',1],['vallis',2],['hornwort',1],['frog',2],['guppy',5],['pleco',1],['isopod',1],['springtail',1],['soilmic',1],['nitri',1]]},
+      items:[['soil',1],['driftwood',1,{x:-.3,z:-.4}],['bromeliad',2],['fern',1],['pothos',1],['vallis',2],['hornwort',1],['frog',2],['guppy',5],['pleco',1],['isopod',1],['springtail',2],['soilmic',1],['nitri',1]]}, // 跳蟲要 2 群：得 1 群嘅話，連日大雨時約 1/120 機會霉菌失控
     newt:{n:['蠑螈溪邊缸','Newt streamside'],d:['15L 方缸跟京都天氣：石頭、苔蘚、黑木蕨、東方蠑螈和青鱂魚。','15 L box tank in Kyoto weather: stones, moss, Java fern, fire-belly newts and medaka.'],
       V:15,shape:'box',sealed:false,light:10,feed:4,mist:2,level:7,hillH:9,region:'kyoto',items:[['soil',1],['stone',2,{x:.4,z:.45}],['cmoss',1],['javafern',1],['hornwort',1],['newt',2],['medaka',3],['soilmic',1],['nitri',1]]},
     desert:{n:['豹紋守宮沙漠缸','Leopard gecko desert'],d:['20L 方缸跟撒哈拉天氣：細沙、碎石、石頭、假山同一隻豹紋守宮；沙漠夠熱不用加熱燈，反而要開風扇，免得中午太熱。','20 L box tank in Sahara weather: sand, gravel, stones, rock mountain and a leopard gecko; the desert is warm enough without a heat lamp, and a fan keeps midday from getting too hot.'],
