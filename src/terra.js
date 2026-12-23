@@ -48,7 +48,7 @@ function buildTerraMesh(){
   if(!S.terra)return;
   const Rf=floorR()*.985,pos=[],col=[],idx=[],ring=[],fl=J.floor,c=new THREE.Color(),moss=new THREE.Color(0x4f6b2e),wet=new THREE.Color(0x3e2b1f);
   const vtx=(x,z,y)=>{pos.push(x,y,z);return pos.length/3-1;};
-  const colorAt=(x,z,y,top)=>{const m=top?terraM(x,z):3;c.setHex(TCOL[m]);if(!top)c.multiplyScalar(.75);
+  const colorAt=(x,z,y,top)=>{const m=terraM(x,z)||3;c.setHex(TCOL[m]);if(!top)c.multiplyScalar(.75);
     if(top&&TMATS[m]&&TMATS[m].cls==='soil'&&!TMATS[m].moss&&S.mode==='rain'){const under=J.waterTop!=null&&y<J.waterTop;c.lerp(under?wet:moss,under?.4:clamp(.35+.3*Math.sin(x*9+2*Math.sin(z*7))*Math.cos(z*11+2*Math.sin(x*5)),0,.7));}
     const tm=TMATS[m];if(top&&tm&&tm.cls!=='soil')c.multiplyScalar(.92+.08*Math.sin(x*29+z*17));if(top&&tm&&tm.rough)c.multiplyScalar(1-.18*tm.rough*Math.abs(Math.sin(x*61)*Math.cos(z*53)));if(top&&tm&&tm.moss)c.lerp(moss,.3+.2*Math.sin(x*17+z*9));col.push(c.r,c.g,c.b);};
   if(J.box){const G=40,grid=[];
@@ -65,7 +65,7 @@ function buildTerraMesh(){
   const top0=ring.map(k=>{const x=pos[k*3],y=pos[k*3+1],z=pos[k*3+2];const v=vtx(x,z,y);colorAt(x,z,y,false);return v;});
   for(let i=0;i<ring.length;i++){const a=top0[i],b=top0[(i+1)%ring.length],d=bot[i],e=bot[(i+1)%ring.length];idx.push(a,d,b,b,d,e);}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
-  J.terrMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));jarG.add(J.terrMesh);
+  J.terrMesh=new THREE.Mesh(geo,mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,grain:1}));shadows(J.terrMesh,false,true);jarG.add(J.terrMesh);
 }
 /* 砌缸工具列 */
 function enterBuild(){

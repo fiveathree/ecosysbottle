@@ -21,7 +21,7 @@ function boot(hash='',store={},phone=false,lite=false){
   if(w.HTMLDialogElement){w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};}
   w.CompressionStream=globalThis.CompressionStream;w.DecompressionStream=globalThis.DecompressionStream;
   w.Response=globalThis.Response;w.Blob=globalThis.Blob;w.TextEncoder=globalThis.TextEncoder;w.TextDecoder=globalThis.TextDecoder;
-  w.eval('(()=>{\n'+bundleJs()+'\nwindow.__T={w:window,KEY,cleanSnap:typeof cleanSnap==="function"?cleanSnap:null,emptyJar,restoreSnap,setSheet,showTab,openBal,enterBuild,exitBuild,select,budgets,renderBalance,renderOvR,S,CAT,PRESETS,step,trialState,runTrial,autoBalance,addItem,loadPreset,buildJar,resetChem,moveDoomed,packJar,unpackJar,snapshot,switchJar,PLAY,CHAL,startChal,playTick,travelPreview,fastForward,renderPlay,lockOf,presetLock,addFromCatalog,setUnlockAll,taskFlag,$,frame,animate,J,WV,fillWater,setLevel,setEnvAdv,fxBusy,getGV:()=>GV,groundY,step};\n})();');
+  w.eval('(()=>{\n'+bundleJs()+'\nwindow.__T={w:window,KEY,cleanSnap:typeof cleanSnap==="function"?cleanSnap:null,emptyJar,restoreSnap,setSheet,showTab,openBal,enterBuild,exitBuild,select,budgets,renderBalance,renderOvR,S,CAT,PRESETS,step,trialState,runTrial,autoBalance,addItem,loadPreset,buildJar,resetChem,moveDoomed,packJar,unpackJar,snapshot,switchJar,PLAY,CHAL,startChal,playTick,travelPreview,fastForward,renderPlay,lockOf,presetLock,addFromCatalog,setUnlockAll,taskFlag,$,frame,animate,J,WV,jugAim,pourUi,stopPour,fillWater,setLevel,setEnvAdv,fxBusy,getGV:()=>GV,groundY,step};\n})();');
   return w.__T;
 }
 

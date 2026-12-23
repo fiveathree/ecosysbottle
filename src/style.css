@@ -51,7 +51,7 @@ button{cursor:pointer}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:13px}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn.build{border-color:#b08a5a;color:#8a6232;font-weight:700}
+.btn.build{border-color:#b08a5a;color:color-mix(in srgb,#b0793c 62%,var(--ink));font-weight:700}
 .btn.build.on{background:#b08a5a;color:#fff}
 .btn.magic{border-color:var(--accent);color:var(--accent);font-weight:700}
 .btn.danger{color:var(--bad)}
@@ -317,18 +317,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .bb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bb-sl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex:1;min-width:140px}
 .bb-sl input{flex:1;min-width:60px}
-/* 窄螢幕：數值放喺個瓶下面，唔遮住畫面 */
-@media (max-width:919px){.stage{height:calc(56vh + var(--mh,0px));min-height:calc(320px + var(--mh,0px));background:var(--surface-2)}.stage>canvas{bottom:auto;height:calc(100% - var(--mh,0px) + 4px)}.stage.pov-water::after{bottom:calc(var(--mh,0px) - 4px)}}
-@media (max-width:700px){.ov{width:150px;top:96px}.ovL{width:calc(100% - 20px);z-index:5}.hint{display:none}.edge{top:96px}.edgeL.open{display:none}}
 @media (prefers-reduced-motion:reduce){.flash{animation:none}}
-@media (min-width:920px){
-  html,body{overflow:hidden}
-  .app{height:100%;padding-block:14px}
-  .main{flex-direction:row;flex:1;min-height:0}
-  .stage{flex:1;height:auto;min-width:0}
-  .panel{width:410px;flex:none}
-  .pane{flex:1}
-}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 /* ---- 玩法：挑戰、成就、收藏、時間旅行 ---- */
 #pane-play section{display:flex;flex-direction:column;gap:8px}
@@ -447,46 +436,141 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .dlg.presetdlg{width:min(460px,calc(100vw - 32px))}
 .presetdlg .plist{height:min(52vh,430px);max-height:none;align-content:start}
 .presetdlg .ptagdlg{flex:none;margin-top:8px;flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
-/* ---- 手機版面：成頁啱啱好一個畫面，唔使捲 ----
-   頂部 4 行細掣，水缸食晒中間；面板拉起時頂部縮到 2 行，水缸縮去面板上面，所以永遠見到個瓶。 */
-@media (max-width:700px){
-  html,body{overscroll-behavior:none}
-  .app{--sheet:50vh;--safe-b:env(safe-area-inset-bottom,0px);height:100vh;min-height:480px;gap:8px;padding:8px 10px calc(64px + var(--safe-b))}
-  @supports (height:100dvh){.app{height:100dvh;--sheet:50dvh}}
-  .top{gap:6px}
-  .ctrls{display:contents}
-  .brand{order:1}.brand small{display:none}.brand h1{font-size:17px;white-space:nowrap}
-  .jars{order:2;flex:1 1 calc(100% - 170px);flex-wrap:nowrap;justify-content:flex-end}
-  .jars button{padding:5px 8px;min-width:0}
-  .grp.more{order:3}
-  .seg.mode{order:4;flex:1 1 200px}.seg.mode button{flex:1;padding:6px 8px;white-space:nowrap}
-  #presetBtn{order:5;flex:0 1 auto}
-  .grp.time{order:6;flex:1 1 200px}#speedSeg{flex:1}#speedSeg button{flex:1;padding:6px 4px;white-space:nowrap}
-  .clock{order:7;margin:0;flex:none;flex-direction:column;align-items:flex-end;gap:0;line-height:1.25}.clock b{font-size:12px}.clock .tag{display:none}
-  .grp.adv{order:8;flex:2 1 auto}#advSeg button,.grp.adv .btn{white-space:nowrap}.grp.adv .btn{flex:1}
-  .grp.bld{order:9;flex:1 1 auto}.grp.bld .btn{flex:1;white-space:nowrap}
-  .top .btn{padding:6px 10px;min-height:34px}
-  .main{flex:1;min-height:0}
-  .stage{flex:1;height:auto;min-height:0}
-  .stage>canvas{touch-action:none}
-  .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;left:6px;right:6px;bottom:6px}
-  .meter{padding:3px 6px;border-radius:8px}.meter .l{font-size:10.5px}.meter .v{font-size:13px;white-space:nowrap}
-  .hud{flex-wrap:wrap;justify-content:flex-start;gap:6px}.hud-l{display:contents}
-  .hud-r{order:1;margin-left:auto}#wxPill{order:2}#dnBtn{order:3}#taskChip{order:4}
-  .panel{height:var(--sheet)}
-  body.sheet-open .app{padding-bottom:calc(64px + var(--sheet) + var(--safe-b))}
-  body.sheet-open .stage>canvas{height:100%}
-  body.sheet-open :is(.seg.mode,#presetBtn,.grp.adv,.grp.bld,.meters,.ov,.edge,#dnBtn,#taskChip,#clearBtn){display:none}
-  body.sheet-open .hud-r{order:5}
-  body.building .app{padding-bottom:calc(8px + var(--safe-b))}
-  body.building :is(.seg.mode,#presetBtn,.grp.time,.clock,.grp.adv,.grp.bld,.hud,.ov,.edge,.dock,.bb-head){display:none}
-  .buildbar{padding:8px;gap:6px;left:6px;right:6px;bottom:6px}
-  .bb-row{gap:6px}.bb-row .bb-sl{min-width:92px}.bb-row .btn{padding:6px 9px}
-  body.building .toast{bottom:auto;top:56px}
-  .bb-tools.mats{flex-wrap:nowrap;max-height:none}.bb-tools.mats button{flex:none}
-}
-
 /* ---- 簡潔版（data.js 嘅 LITE）：鎖、任務、成就、診斷收埋，冇刪 ---- */
 .lite :is(#status,#taskChip,.ov,.edge,.tabs [data-tab="ana"],.tabs [data-tab="play"],#repX){display:none!important}
 .lite:not(.adv-on) .meters{display:none}
 .lite .btn.magic.alert{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* ================= 版面：個瓶係主角 =================
+   3D 畫面鋪滿成個視窗，掣全部浮喺上面。電腦：頂部一行、右邊面板（可收起）、底部一條工具列。
+   JS（fitOverlays）量度浮住嘅掣，將個瓶擺喺剩低位置嘅正中：--hh 頂部高、--pw 右邊面板闊、--bh 底部工具列高、--mh 底部全部高。 */
+:root{--radius:16px;--glass:rgba(255,255,255,.86);--shadow:0 6px 24px rgba(10,40,45,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(14,28,30,.86);--shadow:0 6px 24px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--glass:rgba(14,28,30,.86);--shadow:0 6px 24px rgba(0,0,0,.45)}
+html,body{overflow:hidden;overscroll-behavior:none}
+.app{position:relative;height:100vh;min-height:440px;gap:12px;padding:12px;isolation:isolate}
+@supports (height:100dvh){.app{height:100dvh}}
+.top{position:relative;z-index:10}.top,.main{pointer-events:none}
+.top>*,.ctrls>*{pointer-events:auto}
+.top{gap:8px 10px;flex-wrap:nowrap}
+.main{flex:1;min-height:0;position:static;flex-direction:row;justify-content:flex-end}
+.stage{position:absolute;inset:0;height:auto;min-height:0;border:0;border-radius:0;z-index:0;pointer-events:auto;background:#cfe3e3}
+.stage>canvas{touch-action:none}
+.brand{background:var(--glass);padding:6px 14px;border-radius:12px;backdrop-filter:blur(10px);box-shadow:var(--shadow);flex:none}
+.brand h1{font-size:18px;white-space:nowrap}.brand small{display:none}
+.jars,.top .seg,.top .btn{box-shadow:var(--shadow)}
+.top .seg,.jars{border:0;background:var(--glass);backdrop-filter:blur(10px);border-radius:12px;padding:3px;gap:2px;flex-wrap:nowrap}
+.jars button{border:0;background:none;border-radius:9px;padding:7px 11px;font-size:13px}
+.seg button{border-radius:9px;white-space:nowrap}
+.top .seg button{padding:7px 12px;font-size:13px}
+.jars button[aria-pressed="true"],.top .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.top .btn{border:0;background:var(--glass);backdrop-filter:blur(10px);border-radius:12px;padding:9px 14px;font-weight:700;white-space:nowrap}
+.top .btn:hover,.jars button:hover:not([aria-pressed="true"]),.seg button:hover:not([aria-pressed="true"]){color:var(--accent)}
+.ctrls{margin-left:auto;gap:8px;flex-wrap:nowrap;flex:none}
+.btn{border-radius:10px;min-height:36px;transition:background .15s,transform .1s,border-color .15s}
+.btn:active,.pic:active .th,.ctr button:active{transform:scale(.95)}
+.menu{border-radius:14px;box-shadow:var(--shadow)}
+.panel{position:relative;z-index:9;width:clamp(300px,31vw,384px);flex:none;pointer-events:auto;border:0;border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(16px);box-shadow:var(--shadow);transition:transform .25s ease}
+.pane{flex:1;border-radius:0 0 var(--radius) var(--radius)}
+.catbar{background:transparent;backdrop-filter:blur(16px);margin-inline:-14px;padding-inline:14px}
+.tabs{padding:6px 6px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1;font-size:14px}
+.ptgl{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:26px;height:60px;border:0;border-radius:12px 0 0 12px;background:var(--glass);backdrop-filter:blur(10px);box-shadow:var(--shadow);font-size:18px;color:var(--accent);z-index:1;padding:0}
+.panel-off .panel{transform:translateX(calc(100% + 12px))}
+.panel-off .panel>:not(.ptgl){visibility:hidden}
+.hud{top:calc(var(--hh,60px) + 10px);left:12px;right:calc(var(--pw,0px) + 34px)}
+.pill,.tglbtn{border:0;box-shadow:var(--shadow);padding:5px 12px}
+.hint{border:0}
+/* 底部工具列 */
+.bar{position:absolute;left:12px;right:calc(var(--pw,0px) + 12px);bottom:16px;z-index:5;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;pointer-events:none}
+.bar .grp{pointer-events:auto;background:var(--glass);backdrop-filter:blur(12px);box-shadow:var(--shadow);border-radius:var(--radius);padding:6px;gap:6px}
+.bar .seg{border:0;background:var(--surface-2);border-radius:10px}.bar .seg button{padding:8px 9px}
+.bar .btn{border:0;background:transparent;font-weight:700;font-size:13px;padding:8px 12px;box-shadow:none;backdrop-filter:none;white-space:nowrap}
+.bar .btn:hover{background:var(--accent-soft)}
+.bar #playBtn{min-width:58px;background:var(--surface-2)}.bar #playBtn.primary{background:var(--accent)}
+.bar .btn.magic{background:var(--accent);color:var(--on-accent)}.bar .btn.build.on{background:#b08a5a}
+.bar .btn.clearbtn{color:var(--bad)}.bar .btn.clearbtn.arm{background:var(--bad);color:#fff}
+.bar .clock{margin:0;padding:0 8px;gap:6px;flex-wrap:nowrap;white-space:nowrap}.bar .clock b{font-size:13px}
+.meters{left:12px;right:calc(var(--pw,0px) + 12px);bottom:var(--bh,70px)}
+.meter{border:0;box-shadow:var(--shadow)}
+.ov{top:calc(var(--hh,60px) + 50px)}.edge{top:calc(var(--hh,60px) + 50px)}
+.ovR{right:calc(var(--pw,0px) + 34px)}.edgeR{right:var(--pw,0px)}.edgeR.open{right:calc(var(--pw,0px) + 34px + var(--ovRw,0px))}
+.cambar{left:calc((100% - var(--pw,0px))/2);bottom:calc(var(--mh,120px) + 6px)}
+.buildbar{right:calc(var(--pw,0px) + 12px);left:12px;bottom:12px;border:0;box-shadow:var(--shadow);border-radius:var(--radius)}
+.building .bar,.building .panel,.building .pourbar{display:none}
+.pop{box-shadow:var(--shadow);border-radius:var(--radius);border:0;background:var(--surface);z-index:12}
+/* 倒水 */
+.lvl{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--o2) 16%,transparent);overflow:hidden}
+.lvl span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6cc4dc,#2f8fc0);transition:width .25s linear}
+.pourbar{position:absolute;left:calc((100% - var(--pw,0px))/2);bottom:var(--bh,70px);transform:translateX(-50%);z-index:6;width:min(400px,calc(100% - var(--pw,0px) - 24px));display:flex;align-items:center;gap:14px;padding:12px 12px 12px 16px;border-radius:var(--radius);background:var(--surface);box-shadow:0 10px 34px rgba(10,60,80,.32)}
+.pourbar>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.pourbar small{font-size:12px;color:var(--muted)}.pourbar small:empty{display:none}
+.pourbar b{font-variant-numeric:tabular-nums}
+.btn.stop,.ctr button.stop{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700;min-height:44px;padding:0 20px}
+/* 目錄：圖卡，撳圖就加 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.card{border-radius:14px}
+.card.water{display:grid;gap:8px;background:color-mix(in srgb,var(--o2) 9%,var(--surface))}.card.water .lvl,.card.water p{grid-column:1/-1}
+.card.water .ctr{grid-column:1/-1;grid-row:auto;justify-self:stretch}.card.water .ctr .wide{flex:1;height:42px;font-size:14px;font-weight:700}
+.card.tile{position:relative;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:2px solid transparent;box-shadow:0 1px 5px rgba(10,40,45,.1);text-align:center}
+.card.tile.has{border-color:var(--accent)}
+.pic{position:relative;border:0;padding:0;width:100%;aspect-ratio:1.12;border-radius:10px;background:radial-gradient(circle at 50% 38%,var(--surface),var(--accent-soft));overflow:hidden}
+.th{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .3s,transform .2s}.th.on{opacity:1}
+.pic:hover:not(:disabled) .th{transform:scale(1.1)}
+.pic:disabled{opacity:.5;cursor:default}
+.plus{position:absolute;right:5px;bottom:5px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-style:normal;font-size:19px;line-height:25px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pic:disabled .plus{display:none}
+.tile .nm{justify-content:center;font-size:12.5px;line-height:1.3;min-height:2.6em;align-items:center}
+.tile .ctr{align-self:center;gap:8px;visibility:hidden}.tile.has .ctr{visibility:visible}
+.tile .ctr button{width:30px;height:30px;border-radius:50%;font-size:16px}
+.need{font-size:11px;color:var(--warn);line-height:1.25}
+.inf{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:italic 700 12px/1 Georgia,serif;padding:0;vertical-align:middle;position:relative}
+.inf::after{content:'';position:absolute;inset:-9px}
+.inf:hover{color:var(--accent);border-color:var(--accent)}
+.tile>.inf{position:absolute;left:10px;top:10px;z-index:1}
+.infopop{position:fixed;z-index:70;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:13px}
+.infopop p{margin:4px 0 8px}.infopop em{color:var(--muted);font-size:12px}
+.toast{z-index:80;box-shadow:var(--shadow);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast.act.on{pointer-events:auto;padding-right:6px}
+.toast button{margin-left:12px;border:0;border-radius:99px;padding:6px 14px;background:var(--accent);color:var(--on-accent);font-weight:700}
+@media (min-width:701px){.toast{bottom:auto;top:108px;left:calc((100% - var(--pw,0px))/2)}}
+@media (min-width:701px) and (max-width:1120px){.top{flex-wrap:wrap}.brand{display:none}.bar .grp.time .tag{display:none}}
+/* ---- 手機：頂部兩行，個瓶食晒中間，底部工具列＋拉起面板 ---- */
+@media (max-width:700px){
+  .app{--sheet:52vh;--safe-b:env(safe-area-inset-bottom,0px);gap:8px;padding:8px 8px calc(64px + var(--safe-b))}
+  @supports (height:100dvh){.app{--sheet:52dvh}}
+  .top{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
+  .brand{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .ctrls{display:contents}
+  .jars{grid-area:1/1}.grp.adv{grid-area:1/2;justify-self:end}.grp.more{grid-area:1/3}
+  .seg.mode{grid-area:2/1/3/3}.seg.mode button{flex:1;padding:8px 4px}#presetBtn{grid-area:2/3}
+  .jars button{padding:7px 9px;min-width:0}.top .seg button{padding:7px 9px}.top .btn{padding:8px 11px;min-height:0}
+  .top{grid-template-columns:minmax(0,1fr) auto auto}.jars{justify-self:start;max-width:100%}
+  .top :is(.jars,.grp.adv .seg) button{font-size:12.5px;padding-inline:8px}
+  #presetBtn{font-size:13px}
+  .main{display:flex;flex-direction:column}
+  .stage{position:relative;flex:1;inset:auto;border-radius:18px;overflow:hidden}
+  .hint{display:none}
+  .hud{top:8px;left:8px;right:8px}.hud-r{display:none}
+  .bar{left:8px;right:8px;bottom:8px;gap:6px}
+  .bar .grp{width:100%;padding:4px;border-radius:14px;gap:4px}
+  .bar .grp.act{order:-1}
+  .bar .act .btn{flex:1;padding:8px 4px}.bar .seg{flex:1}.bar .seg button{flex:1;padding:8px 2px}
+  .bar .clock{flex-direction:column;align-items:flex-end;gap:0;line-height:1.25;padding:0 6px}.bar .clock b{font-size:12px}.bar .clock .tag{display:none}
+  .meters{left:8px;right:8px;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .meter{padding:3px 6px;border-radius:8px}.meter .l{font-size:10.5px}.meter .v{font-size:13px;white-space:nowrap}
+  .ptgl{display:none}
+  .panel{position:fixed;z-index:35;width:auto;height:var(--sheet);background:var(--surface);backdrop-filter:none;border-radius:20px 20px 0 0}
+  .panel-off .panel{transform:translateY(calc(100% + 80px))}.panel-off .panel.open{transform:none}.panel-off .panel>:not(.ptgl){visibility:inherit}
+  .catbar{background:var(--surface);backdrop-filter:none}
+  .ov{width:150px;top:50px}.ovL{width:calc(100% - 20px);z-index:7}.edge{top:50px}.edgeL.open{display:none}
+  body.sheet-open .app{padding-bottom:calc(60px + var(--sheet) + var(--safe-b))}
+  body.sheet-open :is(.seg.mode,#presetBtn,.grp.act,.meters,.ov,.edge,#dnBtn,#taskChip){display:none}
+  body.building .app{padding-bottom:calc(8px + var(--safe-b))}
+  body.building :is(.top,.hud,.ov,.edge,.dock,.bb-head){display:none}
+  .buildbar{padding:8px;gap:6px;left:6px;right:6px;bottom:6px}
+  .bb-row{gap:6px}.bb-row .bb-sl{min-width:92px}.bb-row .btn{padding:6px 9px}
+  .bb-tools.mats{flex-wrap:nowrap;max-height:none}.bb-tools.mats button{flex:none}
+  body.building .toast{bottom:auto;top:16px}
+  .pourbar{width:calc(100% - 16px);padding:10px 10px 10px 14px}
+  body.sheet-open .pourbar{bottom:8px}body.sheet-open:has(.pourbar:not([hidden])) .bar{display:none}
+  body.sheet-open .pourbar small{display:none}
+}

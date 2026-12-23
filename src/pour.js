@@ -5,7 +5,7 @@
    - GV：畫面上嘅底材高度，groundY 會跟住佢
    - it.fx：由瓶口跌落嚟嘅物件（每件自己計）
    buildJar 冇 keepCam（換瓶、讀檔、換形狀）＝全部即刻到位。 */
-const WV={on:false,wait:0,speed:0,vmax:1,tilt:0,head:0,rig:null};
+const WV={x:.5,z:0,gx:.5,gz:0,ang:0,hit:-9,hitT:0,on:false,wait:0,speed:0,vmax:1,tilt:0,head:0,rig:null};
 let GV=null; // {from,hill,t,dur,wait,col,src,mound}
 const G_AIR=4;
 const fxOn=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,23 +39,43 @@ function stepGrains(dt){
 /* 喺 buildJar 之前叫：由而家見到嘅水位慢慢去到新水位 */
 function waterMove(wait){if(!fxOn())return;if(!WV.on)WV.vmax=1;WV.from=J.waterTop??J.sTop;WV.on=true;WV.wait=wait||0;}
 function waterRig(){ // 水壺＋水柱＋漣漪；抽水就係一條膠喉
-  const k=J.k,g=new THREE.Group(),lip=mouthR()*.5,up=(J.waterGoal??J.sTop)>J.waterTop;g.userData={up,lip};
+  const k=J.k,g=new THREE.Group(),up=(J.waterGoal??J.sTop)>J.waterTop;g.userData={up};
   if(up){
-    const jug=new THREE.Group(),b=new THREE.Group();jug.position.set(lip,0,0);b.position.set(.15*k,-.32*k,0);jug.add(b);
+    const piv=new THREE.Group(),jug=new THREE.Group(),b=new THREE.Group();piv.add(jug);b.position.set(.15*k,-.32*k,0);jug.add(b);
     const V2=(x,y)=>new THREE.Vector2(x*k,y*k);
     b.add(new THREE.Mesh(new THREE.LatheGeometry([V2(0,0),V2(.12,0),V2(.14,.05),V2(.13,.2),V2(.11,.28),V2(.145,.33)],28),new THREE.MeshPhongMaterial({color:0xe4f4fa,transparent:true,opacity:.38,shininess:120,side:THREE.DoubleSide,depthWrite:false})));
     const w=new THREE.Mesh(new THREE.CylinderGeometry(.115*k,.115*k,.22*k,20),new THREE.MeshPhongMaterial({color:0x8fd0e2,transparent:true,opacity:.55,depthWrite:false}));w.position.y=.125*k;b.add(w);
-    const h=new THREE.Mesh(new THREE.TorusGeometry(.075*k,.012*k,8,18,Math.PI),mat(0xc9dde4));h.rotation.z=-Math.PI/2;h.position.set(.135*k,.17*k,0);b.add(h);g.add(jug);
+    const h=new THREE.Mesh(new THREE.TorusGeometry(.075*k,.012*k,8,18,Math.PI),mat(0xc9dde4));h.rotation.z=-Math.PI/2;h.position.set(.135*k,.17*k,0);b.add(h);g.add(piv);
     const s=new THREE.Mesh(new THREE.CylinderGeometry(.03*k,.017*k,1,12,28,true).translate(0,-.5,0),new THREE.MeshBasicMaterial({color:0xd8f3fb,transparent:true,opacity:.6,depthWrite:false}));s.userData.base=s.geometry.attributes.position.array.slice();g.add(s);
     const rings=[0,1,2].map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;g.add(r);return r;});
-    Object.assign(g.userData,{jug,stream:s,rings});
+    Object.assign(g.userData,{piv,jug,stream:s,rings});WV.x=WV.gx;WV.z=WV.gz;WV.ang=Math.atan2(-WV.z,WV.x);
   } else {
     const r=J.box?J.R:rAt(J.H),V=(x,y)=>new THREE.Vector3(x,y,0),c=new THREE.CatmullRomCurve3([V(r*.45,J.sTop+.04*k),V(r*.5,J.H*.6),V(r*.6,J.H+.12*k),V(r+.14*k,J.H+.14*k),V(r+.3*k,J.H*.6),V(r+.32*k,J.H*.15)]);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(c,50,.02*k,8,false),new THREE.MeshPhongMaterial({color:0x7fb7a6,transparent:true,opacity:.75,shininess:80})));
   }
   world.add(g);return g;
 }
-function dropRig(){if(WV.rig){disposeObj(WV.rig);WV.rig=null;}WV.tilt=WV.head=0;}
+/* 倒水位置：WV.gx/gz＝想去嘅位（−1 至 1，瓶口範圍），WV.x/z＝水壺而家嘅位 */
+const jugR=()=>J.box?J.R*.88:rAt(J.H)*.8;
+const jugOn=()=>!!(WV.rig&&WV.rig.userData.up&&WV.on);
+function jugAim(x,z){const R=jugR();x/=R;z/=R;const d=J.box?Math.max(Math.abs(x),Math.abs(z)):Math.hypot(x,z);if(d>1){x/=d;z/=d;}WV.gx=x;WV.gz=z;}
+function jugHit(e){if(!jugOn()||S.build)return false;const r=canvas.getBoundingClientRect(),v=WV.rig.userData.jug.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,-.02*J.k,0)).project(camera);return Math.hypot((v.x+1)/2*r.width+r.left-e.clientX,(1-v.y)/2*r.height+r.top-e.clientY)<62;}
+function jugMove(e){setRay(e);dragPlane.constant=-(J.H+.2*J.k);if(ray.ray.intersectPlane(dragPlane,hitP))jugAim(hitP.x,hitP.z);}
+/* 倒緊水嗰陣撳瓶內：水壺移去嗰度 */
+function jugTap(e){if(!jugOn())return false;setRay(e);dragPlane.constant=-Math.max(J.waterTop,J.sTop);if(!ray.ray.intersectPlane(dragPlane,hitP)||edgeFrac(hitP)>1.7)return false;jugAim(hitP.x,hitP.z);return true;}
+/* 水柱落到邊：地面、石頭頂，或者水面 */
+function solidY(x,z){const top=J.H+.1*J.k;ray.set(new THREE.Vector3(x,top,z),new THREE.Vector3(0,-1,0));const h=ray.intersectObjects(S.items.filter(i=>i.alive&&i.g&&!i.fx&&CAT[i.type].kind==='decor').map(i=>i.g),true)[0];return Math.max(groundY(x,z),h?h.point.y:-9);}
+/* 中途停：見到幾多水就係幾多水。c0＝開始抽水之前嘅水質 */
+function stopWater(){
+  if(!WV.on)return;const up=(J.waterGoal??J.sTop)>J.waterTop,h=J.waterTop-J.sTop,c=S.c,c1=Object.assign({},c),a=WV.c0||{c:{},w:0},keys=['O2','CO2','NH3','NO3','algae','flake','detritus'],full=wLOf(S);
+  if(S.mode==='aqua'){S.fill=clamp(h/(J.full-J.sTop),0,1);S.filled=S.fill>.02;if(!S.filled)S.fill=1;}else S.level=h/(.025*J.k)<.3?0:+(h/(.025*J.k)).toFixed(1);
+  WV.on=false;buildJar({keepChem:true,keepCam:true});
+  const w=wLOf(S),t=full===a.w?1:clamp((w-a.w)/(full-a.w),0,1);keys.forEach(k=>c[k]=(a.c[k]||0)*(1-t)+(c1[k]||0)*t); // 水質：喺開始同最後之間按水量取中間
+  if(w>0&&!(a.w>0||full>0)){keys.forEach(k=>c[k]=0);freshWater(c,w,true);}
+  logEv(up?'停止注水':'停止抽水',up?'Stopped filling':'Stopped draining','muted');renderAll();save();
+}
+const keepWater=()=>{WV.c0={c:Object.assign({},S.c),w:wLOf(S)};};
+function dropRig(){U.uRip.value.z=0;if(WV.rig){disposeObj(WV.rig);WV.rig=null;}WV.tilt=WV.head=0;}
 function showWater(){const b=J.waterBody;if(!b)return;const wt=J.waterTop,on=wt!=null&&wt>J.sTop+1e-3;b.visible=J.waterSurf.visible=on;if(!on)return;
   J.clipTop.constant=wt;J.clipBot.constant=-(GV?groundTop():J.sTop)+1e-3;
   J.waterSurf.position.y=wt;const s=J.box?1:rAt(wt)/rAt(J.waterMesh);J.waterSurf.scale.set(s,s,1);}
@@ -68,15 +88,17 @@ function stepWaterLevel(dt){
   if(WV.on&&u.up!==(goal>=J.waterTop)){dropRig();return;} // 倒緊水嗰陣改變主意抽水（或者反過來）：換工具
   WV.tilt=clamp(WV.tilt+(WV.on?1:-1)*dt*(WV.on?1.7:2.2),0,1);
   if(u.up){const ly=J.H+.2*k+(1-ease(WV.tilt))*.32*k;u.jug.position.y=ly;u.jug.rotation.z=ease(WV.tilt)*1.75;
-    const hitY=()=>Math.max(J.waterTop,groundY(u.lip,0)),pouring=WV.on&&WV.tilt>=1;
+    const mv=Math.min(1,dt*6),jr=jugR();WV.x+=(WV.gx-WV.x)*mv;WV.z+=(WV.gz-WV.z)*mv;const lx=WV.x*jr,lz=WV.z*jr;if(Math.hypot(WV.x,WV.z)>.12){let da=Math.atan2(-WV.z,WV.x)-WV.ang;da=Math.atan2(Math.sin(da),Math.cos(da));WV.ang+=da*Math.min(1,dt*4);}
+    u.piv.position.set(lx,0,lz);u.piv.rotation.y=WV.ang;if((WV.hitT-=dt)<=0){WV.hitT=.12;WV.hit=solidY(lx,lz);}
+    const hitY=()=>Math.max(J.waterTop,GV?groundY(lx,lz):WV.hit),pouring=WV.on&&WV.tilt>=1;
     if(pouring)WV.head=Math.min(WV.head+dt*(1.2+WV.head)*2.2*k,ly-hitY());
     const landed=pouring&&WV.head>=ly-hitY()-.02;
-    u.stream.visible=pouring;if(pouring){const w=1+.12*Math.sin(tAll*23);u.stream.position.set(u.lip,ly,0);u.stream.scale.set(w,WV.head,2-w);
+    u.stream.visible=pouring;if(pouring){const w=1+.12*Math.sin(tAll*23);u.stream.position.set(lx,ly,lz);u.stream.scale.set(w,WV.head,2-w);
       const a=u.stream.geometry.attributes.position,b=u.stream.userData.base;for(let i=0;i<b.length;i+=3){const y=b[i+1]*WV.head/k,q=1+.22*Math.sin(y*16+tAll*30)+.12*Math.sin(y*31+tAll*47);a.array[i]=b[i]*q+Math.sin(y*5+tAll*11)*.006*k;a.array[i+2]=b[i+2]*q;}a.needsUpdate=true; // 水柱一路向下流嘅波紋
-      if(Math.random()<dt*22)grain({x:u.lip+rnd(-.03,.03)*k,y:ly-.05*k,z:rnd(-.03,.03)*k,vy:-.4*k,vx:rnd(-.06,.06)*k,vz:rnd(-.06,.06)*k,c:0xe6f8fd,s:rnd(.006,.012)*k});}
-    const wet=landed&&J.waterTop>groundY(u.lip,0)+.01;
-    u.rings.forEach((r,i)=>{const p=(tAll*.9+i/3)%1,m=Math.min(.42*k,mouthR()*.9);r.visible=wet;r.position.set(u.lip,J.waterTop+.004,0);r.scale.setScalar(.03*k+p*m*.8);r.material.opacity=.45*(1-p);});
-    if(landed){if(Math.random()<dt*30)splash(u.lip,hitY(),0,2,.55);moveLevel(goal,dt);}
+      if(Math.random()<dt*22)grain({x:lx+rnd(-.03,.03)*k,y:ly-.05*k,z:lz+rnd(-.03,.03)*k,vy:-.4*k,vx:rnd(-.06,.06)*k,vz:rnd(-.06,.06)*k,c:0xe6f8fd,s:rnd(.006,.012)*k});}
+    const wet=landed&&J.waterTop>=hitY()-.001&&J.waterTop>J.sTop+.01;U.uRip.value.set(lx,lz,wet?1:0,k);
+    u.rings.forEach((r,i)=>{const p=(tAll*.9+i/3)%1,m=Math.min(.42*k,mouthR()*.9);r.visible=wet;r.position.set(lx,J.waterTop+.004,lz);r.scale.setScalar(.03*k+p*m*.8);r.material.opacity=.22*(1-p);});
+    if(landed){if(Math.random()<dt*30)splash(lx,hitY(),lz,2,.55);moveLevel(goal,dt);}
   } else if(WV.tilt>=1)moveLevel(goal,dt);
   showWater();
   if(!WV.on&&WV.tilt<=0)dropRig();
@@ -101,7 +123,7 @@ function applyGround(){
 function stepGround(dt){
   if(!GV)return;if(GV.wait>0){GV.wait-=dt;return;}
   const lead=.95,k=J.k,big=GV.type==='gravel'?1.9:1;GV.pre=(GV.pre||0)+dt;
-  if(GV.pre<GV.dur*.95){GV.acc+=dt*190;while(GV.acc>1){GV.acc--;const [x,z]=randIn(J.sTop,.85),c=_gc.setHex(GV.col).multiplyScalar(rnd(1.05,1.6)).getHex();pourGrain(x*rnd(.2,1),z*rnd(.2,1),c,rnd(.011,.019)*big*k);}}
+  if(GV.pre<GV.dur*.95){GV.acc+=dt*190;while(GV.acc>1){GV.acc--;const [x,z]=randIn(J.sTop,.85),c=_gc.setHex(GV.col).multiplyScalar(rnd(.85,1.12)).lerp(_s2.setHex(0xffffff),rnd(.05,.3)).getHex();pourGrain(x*rnd(.2,1),z*rnd(.2,1),c,rnd(.011,.019)*big*k);}}
   if(GV.pre<lead)return;
   GV.t+=dt;const p=clamp(GV.t/GV.dur,0,1);
   if(!GV.mound&&!GV.hill){const pts=[];for(let i=0;i<=14;i++){const r=i/14;pts.push(new THREE.Vector2(r,Math.pow(1-r*r,2)));}GV.mound=new THREE.Mesh(new THREE.LatheGeometry(pts,36),mat(GV.col,{side:THREE.DoubleSide}));world.add(GV.mound);} // 沙先堆起一堆，再散平
@@ -140,6 +162,8 @@ function fxItem(it,dt){
   return true;
 }
 function groundColor(){if(S.terra)return 0x9c8a6a;const t=S.items.filter(i=>J.subs[i.uid]).pop();return t?new THREE.Color(CAT[t.type].color).getHex():0xc9d6d8;}
+/* 倒到幾多（0–100%），俾畫面上嘅「停止」列用 */
+function pourState(){if(!WV.on||WV.wait>0)return null;const up=(J.waterGoal??J.sTop)>J.waterTop,full=S.mode==='aqua'?J.full:J.waterGoal??J.sTop+.01;return{up,pct:Math.round(clamp((J.waterTop-J.sTop)/Math.max(.01,full-J.sTop),0,1)*100),cm:Math.max(0,(J.waterTop-J.sTop)/(.025*J.k))};}
 
 /* ---- 對外 ---- */
 /* 載入預設：由空瓶開始，落沙 → 擺石 → 倒水 → 種草 → 放動物，成段大約 8 秒 */

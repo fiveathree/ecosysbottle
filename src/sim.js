@@ -1,13 +1,13 @@
 /* ================= 狀態 ================= */
 const S={mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:true,light:12,feed:0,feedHour:9,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,
-  water:'fresh',filled:true,level:0,hillH:6,breed:true,wL:0,wFrac:0,region:'hk',real:false,customRegion:null,
+  water:'fresh',filled:true,fill:1,level:0,hillH:6,breed:true,wL:0,wFrac:0,region:'hk',real:false,customRegion:null,
   wxMode:'auto',wx:'sunny',wxLeft:6,hour:6,day:1,c:{},items:[],hist:[],log:[],running:true,speed:4,uid:1,sel:null,report:null,
   jarName:'',cur:0,jars:[null,null,null],ana:null,chal:null,deathN:0};
 const isLight=(st,h)=>{const on=7,off=7+st.light;return st.light>=24||(h>=on&&h<off)||(off>24&&h<off-24);};
 const aliveIn=(st,k)=>st.items.filter(i=>i.alive&&CAT[i.type].kind===k);
 const sat=T=>468/(31.6+T);
 const airL=st=>st.V*(st.mode==='rain'?.75:.15);
-const wLOf=st=>st.mode==='aqua'?(st.filled?st.V:0):(st.wL||0);
+const wLOf=st=>st.mode==='aqua'?(st.filled?st.V*(st.fill??1):0):(st.wL||0);
 const isWater=it=>CAT[it.type].hab==='water';
 
 function resetChem(st){
@@ -282,7 +282,7 @@ function breedStep(st){const cap=breedCap(st);
 }
 
 /* ================= 試算：預測 & 一鍵平衡 ================= */
-const ST_KEYS=['customRegion','terra','region','mode','V','shape','mat','sealed','light','feed','feedHour','pump','filter','heater','fan','wc','mist','heat','water','filled','level','hillH','breed','wL','wFrac'];
+const ST_KEYS=['customRegion','terra','region','mode','V','shape','mat','sealed','light','feed','feedHour','pump','filter','heater','fan','wc','mist','heat','water','filled','fill','level','hillH','breed','wL','wFrac'];
 function trialState(cfg){
   const st={wx:S.wxMode==='auto'?typicalWx(S.region):S.wxMode,wxMode:'fixed',hour:S.hour,day:S.day,trial:true,t:0,deaths:[],c:Object.assign({},S.c),hist:[],
     items:S.items.filter(i=>i.alive).map(i=>({type:i.type,uid:i.uid,n:i.n,params:Object.assign({},i.params),alive:true,health:i.health,satiety:i.satiety,wt:i.wt,nShort:i.nShort,stress:'',lastProd:0,age:i.age}))};
@@ -374,7 +374,7 @@ function autoBalance(){
   toast(beforeDead.length?L(`原本 ${before.deaths.filter(d=>CAT[d.type].kind==='animal').length} 隻會死，現在 ${best.deaths.filter(d=>CAT[d.type].kind==='animal').length} 隻`,`${before.deaths.filter(d=>CAT[d.type].kind==='animal').length} were going to die; now ${best.deaths.filter(d=>CAT[d.type].kind==='animal').length}`)
     :all.length?L(`一鍵平衡：${real?'建議':'改了'} ${all.length} 樣東西`,`Auto-balance: ${all.length} ${real?'suggestions':'changes'}`):L('現在已經是最平衡','Already as balanced as it gets'));
 }
-function fillWaterQuiet(){S.filled=true;waterMove();const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);buildJar({keepChem:true,keepCam:true});freshWater(c,wLOf(S),true);S._lastWL=wLOf(S);}
+function fillWaterQuiet(){S.filled=true;S.fill=1;waterMove();const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);buildJar({keepChem:true,keepCam:true});freshWater(c,wLOf(S),true);S._lastWL=wLOf(S);}
 function addSubstrate(t){if(S.terra){terraEnsure(t);return;}addItem(t,null,true);}
 
 /* ================= 分析現有水缸（引擎） ================= */

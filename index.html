@@ -64,7 +64,7 @@ button{cursor:pointer}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:13px}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.btn.build{border-color:#b08a5a;color:#8a6232;font-weight:700}
+.btn.build{border-color:#b08a5a;color:color-mix(in srgb,#b0793c 62%,var(--ink));font-weight:700}
 .btn.build.on{background:#b08a5a;color:#fff}
 .btn.magic{border-color:var(--accent);color:var(--accent);font-weight:700}
 .btn.danger{color:var(--bad)}
@@ -330,18 +330,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .bb-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .bb-sl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);flex:1;min-width:140px}
 .bb-sl input{flex:1;min-width:60px}
-/* 窄螢幕：數值放喺個瓶下面，唔遮住畫面 */
-@media (max-width:919px){.stage{height:calc(56vh + var(--mh,0px));min-height:calc(320px + var(--mh,0px));background:var(--surface-2)}.stage>canvas{bottom:auto;height:calc(100% - var(--mh,0px) + 4px)}.stage.pov-water::after{bottom:calc(var(--mh,0px) - 4px)}}
-@media (max-width:700px){.ov{width:150px;top:96px}.ovL{width:calc(100% - 20px);z-index:5}.hint{display:none}.edge{top:96px}.edgeL.open{display:none}}
 @media (prefers-reduced-motion:reduce){.flash{animation:none}}
-@media (min-width:920px){
-  html,body{overflow:hidden}
-  .app{height:100%;padding-block:14px}
-  .main{flex-direction:row;flex:1;min-height:0}
-  .stage{flex:1;height:auto;min-width:0}
-  .panel{width:410px;flex:none}
-  .pane{flex:1}
-}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 /* ---- 玩法：挑戰、成就、收藏、時間旅行 ---- */
 #pane-play section{display:flex;flex-direction:column;gap:8px}
@@ -460,49 +449,144 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .dlg.presetdlg{width:min(460px,calc(100vw - 32px))}
 .presetdlg .plist{height:min(52vh,430px);max-height:none;align-content:start}
 .presetdlg .ptagdlg{flex:none;margin-top:8px;flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
-/* ---- 手機版面：成頁啱啱好一個畫面，唔使捲 ----
-   頂部 4 行細掣，水缸食晒中間；面板拉起時頂部縮到 2 行，水缸縮去面板上面，所以永遠見到個瓶。 */
-@media (max-width:700px){
-  html,body{overscroll-behavior:none}
-  .app{--sheet:50vh;--safe-b:env(safe-area-inset-bottom,0px);height:100vh;min-height:480px;gap:8px;padding:8px 10px calc(64px + var(--safe-b))}
-  @supports (height:100dvh){.app{height:100dvh;--sheet:50dvh}}
-  .top{gap:6px}
-  .ctrls{display:contents}
-  .brand{order:1}.brand small{display:none}.brand h1{font-size:17px;white-space:nowrap}
-  .jars{order:2;flex:1 1 calc(100% - 170px);flex-wrap:nowrap;justify-content:flex-end}
-  .jars button{padding:5px 8px;min-width:0}
-  .grp.more{order:3}
-  .seg.mode{order:4;flex:1 1 200px}.seg.mode button{flex:1;padding:6px 8px;white-space:nowrap}
-  #presetBtn{order:5;flex:0 1 auto}
-  .grp.time{order:6;flex:1 1 200px}#speedSeg{flex:1}#speedSeg button{flex:1;padding:6px 4px;white-space:nowrap}
-  .clock{order:7;margin:0;flex:none;flex-direction:column;align-items:flex-end;gap:0;line-height:1.25}.clock b{font-size:12px}.clock .tag{display:none}
-  .grp.adv{order:8;flex:2 1 auto}#advSeg button,.grp.adv .btn{white-space:nowrap}.grp.adv .btn{flex:1}
-  .grp.bld{order:9;flex:1 1 auto}.grp.bld .btn{flex:1;white-space:nowrap}
-  .top .btn{padding:6px 10px;min-height:34px}
-  .main{flex:1;min-height:0}
-  .stage{flex:1;height:auto;min-height:0}
-  .stage>canvas{touch-action:none}
-  .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;left:6px;right:6px;bottom:6px}
-  .meter{padding:3px 6px;border-radius:8px}.meter .l{font-size:10.5px}.meter .v{font-size:13px;white-space:nowrap}
-  .hud{flex-wrap:wrap;justify-content:flex-start;gap:6px}.hud-l{display:contents}
-  .hud-r{order:1;margin-left:auto}#wxPill{order:2}#dnBtn{order:3}#taskChip{order:4}
-  .panel{height:var(--sheet)}
-  body.sheet-open .app{padding-bottom:calc(64px + var(--sheet) + var(--safe-b))}
-  body.sheet-open .stage>canvas{height:100%}
-  body.sheet-open :is(.seg.mode,#presetBtn,.grp.adv,.grp.bld,.meters,.ov,.edge,#dnBtn,#taskChip,#clearBtn){display:none}
-  body.sheet-open .hud-r{order:5}
-  body.building .app{padding-bottom:calc(8px + var(--safe-b))}
-  body.building :is(.seg.mode,#presetBtn,.grp.time,.clock,.grp.adv,.grp.bld,.hud,.ov,.edge,.dock,.bb-head){display:none}
-  .buildbar{padding:8px;gap:6px;left:6px;right:6px;bottom:6px}
-  .bb-row{gap:6px}.bb-row .bb-sl{min-width:92px}.bb-row .btn{padding:6px 9px}
-  body.building .toast{bottom:auto;top:56px}
-  .bb-tools.mats{flex-wrap:nowrap;max-height:none}.bb-tools.mats button{flex:none}
-}
-
 /* ---- 簡潔版（data.js 嘅 LITE）：鎖、任務、成就、診斷收埋，冇刪 ---- */
 .lite :is(#status,#taskChip,.ov,.edge,.tabs [data-tab="ana"],.tabs [data-tab="play"],#repX){display:none!important}
 .lite:not(.adv-on) .meters{display:none}
 .lite .btn.magic.alert{background:var(--bad);border-color:var(--bad);color:#fff}
+
+/* ================= 版面：個瓶係主角 =================
+   3D 畫面鋪滿成個視窗，掣全部浮喺上面。電腦：頂部一行、右邊面板（可收起）、底部一條工具列。
+   JS（fitOverlays）量度浮住嘅掣，將個瓶擺喺剩低位置嘅正中：--hh 頂部高、--pw 右邊面板闊、--bh 底部工具列高、--mh 底部全部高。 */
+:root{--radius:16px;--glass:rgba(255,255,255,.86);--shadow:0 6px 24px rgba(10,40,45,.16)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:rgba(14,28,30,.86);--shadow:0 6px 24px rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--glass:rgba(14,28,30,.86);--shadow:0 6px 24px rgba(0,0,0,.45)}
+html,body{overflow:hidden;overscroll-behavior:none}
+.app{position:relative;height:100vh;min-height:440px;gap:12px;padding:12px;isolation:isolate}
+@supports (height:100dvh){.app{height:100dvh}}
+.top{position:relative;z-index:10}.top,.main{pointer-events:none}
+.top>*,.ctrls>*{pointer-events:auto}
+.top{gap:8px 10px;flex-wrap:nowrap}
+.main{flex:1;min-height:0;position:static;flex-direction:row;justify-content:flex-end}
+.stage{position:absolute;inset:0;height:auto;min-height:0;border:0;border-radius:0;z-index:0;pointer-events:auto;background:#cfe3e3}
+.stage>canvas{touch-action:none}
+.brand{background:var(--glass);padding:6px 14px;border-radius:12px;backdrop-filter:blur(10px);box-shadow:var(--shadow);flex:none}
+.brand h1{font-size:18px;white-space:nowrap}.brand small{display:none}
+.jars,.top .seg,.top .btn{box-shadow:var(--shadow)}
+.top .seg,.jars{border:0;background:var(--glass);backdrop-filter:blur(10px);border-radius:12px;padding:3px;gap:2px;flex-wrap:nowrap}
+.jars button{border:0;background:none;border-radius:9px;padding:7px 11px;font-size:13px}
+.seg button{border-radius:9px;white-space:nowrap}
+.top .seg button{padding:7px 12px;font-size:13px}
+.jars button[aria-pressed="true"],.top .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.top .btn{border:0;background:var(--glass);backdrop-filter:blur(10px);border-radius:12px;padding:9px 14px;font-weight:700;white-space:nowrap}
+.top .btn:hover,.jars button:hover:not([aria-pressed="true"]),.seg button:hover:not([aria-pressed="true"]){color:var(--accent)}
+.ctrls{margin-left:auto;gap:8px;flex-wrap:nowrap;flex:none}
+.btn{border-radius:10px;min-height:36px;transition:background .15s,transform .1s,border-color .15s}
+.btn:active,.pic:active .th,.ctr button:active{transform:scale(.95)}
+.menu{border-radius:14px;box-shadow:var(--shadow)}
+.panel{position:relative;z-index:9;width:clamp(300px,31vw,384px);flex:none;pointer-events:auto;border:0;border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(16px);box-shadow:var(--shadow);transition:transform .25s ease}
+.pane{flex:1;border-radius:0 0 var(--radius) var(--radius)}
+.catbar{background:transparent;backdrop-filter:blur(16px);margin-inline:-14px;padding-inline:14px}
+.tabs{padding:6px 6px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1;font-size:14px}
+.ptgl{position:absolute;left:-30px;top:50%;transform:translateY(-50%);width:26px;height:60px;border:0;border-radius:12px 0 0 12px;background:var(--glass);backdrop-filter:blur(10px);box-shadow:var(--shadow);font-size:18px;color:var(--accent);z-index:1;padding:0}
+.panel-off .panel{transform:translateX(calc(100% + 12px))}
+.panel-off .panel>:not(.ptgl){visibility:hidden}
+.hud{top:calc(var(--hh,60px) + 10px);left:12px;right:calc(var(--pw,0px) + 34px)}
+.pill,.tglbtn{border:0;box-shadow:var(--shadow);padding:5px 12px}
+.hint{border:0}
+/* 底部工具列 */
+.bar{position:absolute;left:12px;right:calc(var(--pw,0px) + 12px);bottom:16px;z-index:5;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;pointer-events:none}
+.bar .grp{pointer-events:auto;background:var(--glass);backdrop-filter:blur(12px);box-shadow:var(--shadow);border-radius:var(--radius);padding:6px;gap:6px}
+.bar .seg{border:0;background:var(--surface-2);border-radius:10px}.bar .seg button{padding:8px 9px}
+.bar .btn{border:0;background:transparent;font-weight:700;font-size:13px;padding:8px 12px;box-shadow:none;backdrop-filter:none;white-space:nowrap}
+.bar .btn:hover{background:var(--accent-soft)}
+.bar #playBtn{min-width:58px;background:var(--surface-2)}.bar #playBtn.primary{background:var(--accent)}
+.bar .btn.magic{background:var(--accent);color:var(--on-accent)}.bar .btn.build.on{background:#b08a5a}
+.bar .btn.clearbtn{color:var(--bad)}.bar .btn.clearbtn.arm{background:var(--bad);color:#fff}
+.bar .clock{margin:0;padding:0 8px;gap:6px;flex-wrap:nowrap;white-space:nowrap}.bar .clock b{font-size:13px}
+.meters{left:12px;right:calc(var(--pw,0px) + 12px);bottom:var(--bh,70px)}
+.meter{border:0;box-shadow:var(--shadow)}
+.ov{top:calc(var(--hh,60px) + 50px)}.edge{top:calc(var(--hh,60px) + 50px)}
+.ovR{right:calc(var(--pw,0px) + 34px)}.edgeR{right:var(--pw,0px)}.edgeR.open{right:calc(var(--pw,0px) + 34px + var(--ovRw,0px))}
+.cambar{left:calc((100% - var(--pw,0px))/2);bottom:calc(var(--mh,120px) + 6px)}
+.buildbar{right:calc(var(--pw,0px) + 12px);left:12px;bottom:12px;border:0;box-shadow:var(--shadow);border-radius:var(--radius)}
+.building .bar,.building .panel,.building .pourbar{display:none}
+.pop{box-shadow:var(--shadow);border-radius:var(--radius);border:0;background:var(--surface);z-index:12}
+/* 倒水 */
+.lvl{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--o2) 16%,transparent);overflow:hidden}
+.lvl span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6cc4dc,#2f8fc0);transition:width .25s linear}
+.pourbar{position:absolute;left:calc((100% - var(--pw,0px))/2);bottom:var(--bh,70px);transform:translateX(-50%);z-index:6;width:min(400px,calc(100% - var(--pw,0px) - 24px));display:flex;align-items:center;gap:14px;padding:12px 12px 12px 16px;border-radius:var(--radius);background:var(--surface);box-shadow:0 10px 34px rgba(10,60,80,.32)}
+.pourbar>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.pourbar small{font-size:12px;color:var(--muted)}.pourbar small:empty{display:none}
+.pourbar b{font-variant-numeric:tabular-nums}
+.btn.stop,.ctr button.stop{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:700;min-height:44px;padding:0 20px}
+/* 目錄：圖卡，撳圖就加 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.card{border-radius:14px}
+.card.water{display:grid;gap:8px;background:color-mix(in srgb,var(--o2) 9%,var(--surface))}.card.water .lvl,.card.water p{grid-column:1/-1}
+.card.water .ctr{grid-column:1/-1;grid-row:auto;justify-self:stretch}.card.water .ctr .wide{flex:1;height:42px;font-size:14px;font-weight:700}
+.card.tile{position:relative;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:2px solid transparent;box-shadow:0 1px 5px rgba(10,40,45,.1);text-align:center}
+.card.tile.has{border-color:var(--accent)}
+.pic{position:relative;border:0;padding:0;width:100%;aspect-ratio:1.12;border-radius:10px;background:radial-gradient(circle at 50% 38%,var(--surface),var(--accent-soft));overflow:hidden}
+.th{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .3s,transform .2s}.th.on{opacity:1}
+.pic:hover:not(:disabled) .th{transform:scale(1.1)}
+.pic:disabled{opacity:.5;cursor:default}
+.plus{position:absolute;right:5px;bottom:5px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-style:normal;font-size:19px;line-height:25px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pic:disabled .plus{display:none}
+.tile .nm{justify-content:center;font-size:12.5px;line-height:1.3;min-height:2.6em;align-items:center}
+.tile .ctr{align-self:center;gap:8px;visibility:hidden}.tile.has .ctr{visibility:visible}
+.tile .ctr button{width:30px;height:30px;border-radius:50%;font-size:16px}
+.need{font-size:11px;color:var(--warn);line-height:1.25}
+.inf{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:italic 700 12px/1 Georgia,serif;padding:0;vertical-align:middle;position:relative}
+.inf::after{content:'';position:absolute;inset:-9px}
+.inf:hover{color:var(--accent);border-color:var(--accent)}
+.tile>.inf{position:absolute;left:10px;top:10px;z-index:1}
+.infopop{position:fixed;z-index:70;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:13px}
+.infopop p{margin:4px 0 8px}.infopop em{color:var(--muted);font-size:12px}
+.toast{z-index:80;box-shadow:var(--shadow);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
+.toast.act.on{pointer-events:auto;padding-right:6px}
+.toast button{margin-left:12px;border:0;border-radius:99px;padding:6px 14px;background:var(--accent);color:var(--on-accent);font-weight:700}
+@media (min-width:701px){.toast{bottom:auto;top:108px;left:calc((100% - var(--pw,0px))/2)}}
+@media (min-width:701px) and (max-width:1120px){.top{flex-wrap:wrap}.brand{display:none}.bar .grp.time .tag{display:none}}
+/* ---- 手機：頂部兩行，個瓶食晒中間，底部工具列＋拉起面板 ---- */
+@media (max-width:700px){
+  .app{--sheet:52vh;--safe-b:env(safe-area-inset-bottom,0px);gap:8px;padding:8px 8px calc(64px + var(--safe-b))}
+  @supports (height:100dvh){.app{--sheet:52dvh}}
+  .top{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
+  .brand{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  .ctrls{display:contents}
+  .jars{grid-area:1/1}.grp.adv{grid-area:1/2;justify-self:end}.grp.more{grid-area:1/3}
+  .seg.mode{grid-area:2/1/3/3}.seg.mode button{flex:1;padding:8px 4px}#presetBtn{grid-area:2/3}
+  .jars button{padding:7px 9px;min-width:0}.top .seg button{padding:7px 9px}.top .btn{padding:8px 11px;min-height:0}
+  .top{grid-template-columns:minmax(0,1fr) auto auto}.jars{justify-self:start;max-width:100%}
+  .top :is(.jars,.grp.adv .seg) button{font-size:12.5px;padding-inline:8px}
+  #presetBtn{font-size:13px}
+  .main{display:flex;flex-direction:column}
+  .stage{position:relative;flex:1;inset:auto;border-radius:18px;overflow:hidden}
+  .hint{display:none}
+  .hud{top:8px;left:8px;right:8px}.hud-r{display:none}
+  .bar{left:8px;right:8px;bottom:8px;gap:6px}
+  .bar .grp{width:100%;padding:4px;border-radius:14px;gap:4px}
+  .bar .grp.act{order:-1}
+  .bar .act .btn{flex:1;padding:8px 4px}.bar .seg{flex:1}.bar .seg button{flex:1;padding:8px 2px}
+  .bar .clock{flex-direction:column;align-items:flex-end;gap:0;line-height:1.25;padding:0 6px}.bar .clock b{font-size:12px}.bar .clock .tag{display:none}
+  .meters{left:8px;right:8px;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .meter{padding:3px 6px;border-radius:8px}.meter .l{font-size:10.5px}.meter .v{font-size:13px;white-space:nowrap}
+  .ptgl{display:none}
+  .panel{position:fixed;z-index:35;width:auto;height:var(--sheet);background:var(--surface);backdrop-filter:none;border-radius:20px 20px 0 0}
+  .panel-off .panel{transform:translateY(calc(100% + 80px))}.panel-off .panel.open{transform:none}.panel-off .panel>:not(.ptgl){visibility:inherit}
+  .catbar{background:var(--surface);backdrop-filter:none}
+  .ov{width:150px;top:50px}.ovL{width:calc(100% - 20px);z-index:7}.edge{top:50px}.edgeL.open{display:none}
+  body.sheet-open .app{padding-bottom:calc(60px + var(--sheet) + var(--safe-b))}
+  body.sheet-open :is(.seg.mode,#presetBtn,.grp.act,.meters,.ov,.edge,#dnBtn,#taskChip){display:none}
+  body.building .app{padding-bottom:calc(8px + var(--safe-b))}
+  body.building :is(.top,.hud,.ov,.edge,.dock,.bb-head){display:none}
+  .buildbar{padding:8px;gap:6px;left:6px;right:6px;bottom:6px}
+  .bb-row{gap:6px}.bb-row .bb-sl{min-width:92px}.bb-row .btn{padding:6px 9px}
+  .bb-tools.mats{flex-wrap:nowrap;max-height:none}.bb-tools.mats button{flex:none}
+  body.building .toast{bottom:auto;top:16px}
+  .pourbar{width:calc(100% - 16px);padding:10px 10px 10px 14px}
+  body.sheet-open .pourbar{bottom:8px}body.sheet-open:has(.pourbar:not([hidden])) .bar{display:none}
+  body.sheet-open .pourbar small{display:none}
+}
 </style>
 <div class="app">
   <header class="top">
@@ -510,27 +594,30 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <div class="jars" id="jarSeg" role="group" aria-label="Jars"></div>
     <div class="seg mode" id="modeSeg" role="group" aria-label="Mode"></div>
     <button class="btn" id="presetBtn"></button>
-    <div class="clock"><b id="clkDay"></b><b id="clkTime"></b><span id="lightTag" class="tag"></span></div>
     <div class="ctrls">
-      <div class="grp time"><button class="btn primary" id="playBtn"></button><div class="seg" id="speedSeg" role="group" aria-label="Speed"></div></div>
-      <div class="grp adv"><div class="seg" id="advSeg" role="group"></div><button class="btn magic" id="balBtn"></button></div>
-      <div class="grp bld"><button class="btn build" id="buildHdr"></button></div>
-      <div class="grp more"><button class="btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu" hidden><button role="menuitem" id="shareBtn"></button><button role="menuitem" id="langBtn"></button><button role="menuitem" id="tourBtn"></button></div></div>
+      <div class="grp adv"><div class="seg" id="advSeg" role="group"></div></div>
+      <div class="grp more"><button class="btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu" hidden><button role="menuitem" id="shareBtn"></button><button role="menuitem" id="langBtn"></button><button role="menuitem" id="tourBtn"></button><button role="menuitem" id="qBtn"></button></div></div>
     </div>
   </header>
   <div class="main">
     <section class="stage" id="stage">
       <canvas id="c"></canvas>
       <div class="hud"><div class="hud-l"><button class="pill click" id="status" aria-haspopup="dialog"><i></i><span></span></button><div class="pill wx" id="wxPill"></div><button class="tglbtn" id="dnBtn"></button><button class="pill click taskchip" id="taskChip" hidden></button></div>
-        <div class="hud-r"><div class="hud-rr"><button class="feedbtn" id="feedBtn"></button><button class="clearbtn" id="clearBtn"></button></div><span class="hint" id="hint"></span></div></div>
+        <div class="hud-r"><span class="hint" id="hint"></span></div></div>
       <div class="ov ovL" id="ovL" hidden><div class="ovhead"><h4 id="ovLT"></h4><button class="x" id="ovLX" aria-label="Close">×</button></div><div class="ovbody" id="pane-bal"></div></div><div class="ov ovR" id="ovR" hidden></div>
       <button class="edge edgeL" id="edgeL"></button><button class="edge edgeR" id="edgeR"></button>
       <div class="cambar" id="camBar" hidden></div>
       <div class="pop" id="pop" hidden></div><div class="pop issues" id="issuePop" hidden></div>
       <div class="meters" id="meters"></div>
+      <div class="pourbar" id="pourBar" role="status" hidden><div><b id="pourT"></b><i class="lvl"><span id="pourP"></span></i><small id="pourH"></small></div><button class="btn stop" id="pourStop"></button></div>
+      <div class="bar" id="bar">
+        <div class="grp time"><button class="btn primary" id="playBtn"></button><div class="seg" id="speedSeg" role="group" aria-label="Speed"></div><div class="clock"><b id="clkDay"></b><b id="clkTime"></b><span id="lightTag" class="tag"></span></div></div>
+        <div class="grp act"><button class="btn feedbtn" id="feedBtn"></button><button class="btn clearbtn" id="clearBtn"></button><button class="btn magic" id="balBtn"></button><button class="btn build" id="buildHdr"></button></div>
+      </div>
       <div class="buildbar" id="buildBar" hidden></div>
     </section>
     <aside class="panel" id="panel">
+      <button class="ptgl" id="panelTgl"></button>
       <div class="grab" id="grab" role="button" tabindex="0"><span></span></div>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="add" aria-selected="true"></button>
@@ -548,7 +635,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   </div>
   <nav class="dock" id="dock" role="tablist" aria-label="Panels"></nav>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="infopop" id="info" role="tooltip" hidden></div>
 <div class="tour" id="tour" hidden><div class="tour-block"></div><div class="tour-hl" id="tourHl" hidden></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-live="polite"></div></div>
 <dialog class="dlg" id="dlg"></dialog>
 <dialog class="dlg cel-dlg" id="celDlg" aria-label="Unlocked"></dialog>
@@ -865,14 +953,14 @@ Object.entries(PREYS).forEach(([k,v])=>{CAT[k].preys=[...new Set([...(CAT[k].pre
 
 /* ================= 狀態 ================= */
 const S={mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:true,light:12,feed:0,feedHour:9,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,
-  water:'fresh',filled:true,level:0,hillH:6,breed:true,wL:0,wFrac:0,region:'hk',real:false,customRegion:null,
+  water:'fresh',filled:true,fill:1,level:0,hillH:6,breed:true,wL:0,wFrac:0,region:'hk',real:false,customRegion:null,
   wxMode:'auto',wx:'sunny',wxLeft:6,hour:6,day:1,c:{},items:[],hist:[],log:[],running:true,speed:4,uid:1,sel:null,report:null,
   jarName:'',cur:0,jars:[null,null,null],ana:null,chal:null,deathN:0};
 const isLight=(st,h)=>{const on=7,off=7+st.light;return st.light>=24||(h>=on&&h<off)||(off>24&&h<off-24);};
 const aliveIn=(st,k)=>st.items.filter(i=>i.alive&&CAT[i.type].kind===k);
 const sat=T=>468/(31.6+T);
 const airL=st=>st.V*(st.mode==='rain'?.75:.15);
-const wLOf=st=>st.mode==='aqua'?(st.filled?st.V:0):(st.wL||0);
+const wLOf=st=>st.mode==='aqua'?(st.filled?st.V*(st.fill??1):0):(st.wL||0);
 const isWater=it=>CAT[it.type].hab==='water';
 
 function resetChem(st){
@@ -1147,7 +1235,7 @@ function breedStep(st){const cap=breedCap(st);
 }
 
 /* ================= 試算：預測 & 一鍵平衡 ================= */
-const ST_KEYS=['customRegion','terra','region','mode','V','shape','mat','sealed','light','feed','feedHour','pump','filter','heater','fan','wc','mist','heat','water','filled','level','hillH','breed','wL','wFrac'];
+const ST_KEYS=['customRegion','terra','region','mode','V','shape','mat','sealed','light','feed','feedHour','pump','filter','heater','fan','wc','mist','heat','water','filled','fill','level','hillH','breed','wL','wFrac'];
 function trialState(cfg){
   const st={wx:S.wxMode==='auto'?typicalWx(S.region):S.wxMode,wxMode:'fixed',hour:S.hour,day:S.day,trial:true,t:0,deaths:[],c:Object.assign({},S.c),hist:[],
     items:S.items.filter(i=>i.alive).map(i=>({type:i.type,uid:i.uid,n:i.n,params:Object.assign({},i.params),alive:true,health:i.health,satiety:i.satiety,wt:i.wt,nShort:i.nShort,stress:'',lastProd:0,age:i.age}))};
@@ -1239,7 +1327,7 @@ function autoBalance(){
   toast(beforeDead.length?L(`原本 ${before.deaths.filter(d=>CAT[d.type].kind==='animal').length} 隻會死，現在 ${best.deaths.filter(d=>CAT[d.type].kind==='animal').length} 隻`,`${before.deaths.filter(d=>CAT[d.type].kind==='animal').length} were going to die; now ${best.deaths.filter(d=>CAT[d.type].kind==='animal').length}`)
     :all.length?L(`一鍵平衡：${real?'建議':'改了'} ${all.length} 樣東西`,`Auto-balance: ${all.length} ${real?'suggestions':'changes'}`):L('現在已經是最平衡','Already as balanced as it gets'));
 }
-function fillWaterQuiet(){S.filled=true;waterMove();const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);buildJar({keepChem:true,keepCam:true});freshWater(c,wLOf(S),true);S._lastWL=wLOf(S);}
+function fillWaterQuiet(){S.filled=true;S.fill=1;waterMove();const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);buildJar({keepChem:true,keepCam:true});freshWater(c,wLOf(S),true);S._lastWL=wLOf(S);}
 function addSubstrate(t){if(S.terra){terraEnsure(t);return;}addItem(t,null,true);}
 
 /* ================= 分析現有水缸（引擎） ================= */
@@ -1260,6 +1348,288 @@ function anaState(A){
   if(A.temp!=='')c.T=+A.temp;if(rain&&A.hum!=='')c.hum=+A.hum;
   return st;
 }
+
+/* ================= 質感：材質、光影、背景 =================
+   所有物件都用 mat()：喺 three.js 內置材質上面加料，唔使額外貼圖。
+   - 水底：流動嘅水波光紋（caustics）、越深越貼近水色
+   - sway：植物跟水流／風擺，越高擺得越多（用顯示卡計，唔使逐塊葉郁）
+   - swim：魚、蠑螈等身體左右擺，尾擺得最多；swim＝Vector4(頭 x, 身長, 幅度, 相位)
+   - grain：沙泥粒粒
+   U＝全部材質共用嘅數值，每格喺 envFrame 更新。 */
+const U={uT:{value:0},uWat:{value:-99},uCaus:{value:0},uWCol:{value:new THREE.Color(0x9fd6e0)},uLit:{value:1},uRip:{value:new THREE.Vector4(0,0,0,1)}};
+const GL_SOFT=`{vec3 k=max(gl_FragColor.rgb-.7,0.);gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(.7))+.3*(1.-exp(-k/.42));}`; // 光位慢慢收，唔會一片死白
+const GL_CAUS=`float caus(vec2 q,float t){vec2 p=mod(q*6.2832,6.2832)-250.;vec2 i=p;float c=1.;
+ for(int n=0;n<3;n++){float a=t*(1.-3.5/float(n+1));i=p+vec2(cos(a-i.x)+sin(a+i.y),sin(a-i.y)+cos(a+i.x));c+=1./length(vec2(p.x*.005/sin(i.x+a),p.y*.005/cos(i.y+a)));}
+ c=1.17-pow(c/3.,1.4);return min(pow(abs(c),8.),1.6);}`;
+const GL_NOISE=`float h31(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+function dress(m,o){
+  o=o||{};const key='eco'+(o.sway?'s':'')+(o.swim?'w':'')+(o.grain?'g':'')+(o.glass?'f':'')+(o.ripple?'r':''),under=!o.glass&&!o.ripple;
+  m.customProgramCacheKey=()=>key;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);if(o.sway)s.uniforms.uSw={value:o.sway};if(o.swim)s.uniforms.uSwim={value:o.swim};
+    s.vertexShader=(`varying vec3 vW;uniform float uT;${o.sway?'uniform float uSw;':''}${o.swim?'uniform vec4 uSwim;':''}\n`+s.vertexShader)
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+      ${o.sway?`{float a=modelMatrix[3].x*4.+modelMatrix[3].z*6.+position.x*3.,k=position.y*position.y*uSw;transformed.x+=k*(sin(uT*.9+a-position.y*2.)+.35*sin(uT*2.1+a*2.));transformed.z+=k*.7*cos(uT*.7+a*1.3-position.y*1.5);}`:''}
+      ${o.swim?`{float b=clamp((uSwim.x-position.x)/uSwim.y,0.,1.3);transformed.z+=sin(uSwim.w-b*3.6)*(.12+b*b)*uSwim.z;}`:''}`)
+      .replace('#include <project_vertex>',`#include <project_vertex>
+      {vec4 q=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+      q=instanceMatrix*q;
+      #endif
+      vW=(modelMatrix*q).xyz;}`);
+    let f=`varying vec3 vW;uniform float uT,uWat,uCaus;uniform vec3 uWCol;uniform vec4 uRip;uniform float uLit;\n${under?GL_CAUS:''}${o.grain?GL_NOISE:''}\n`+s.fragmentShader;
+    if(o.ripple)f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {vec2 w=vW.xz;vec2 n=vec2(cos(w.x*7.+uT*1.3+sin(w.y*5.+uT))+.6*cos(w.x*13.-w.y*9.+uT*2.1),cos(w.y*8.-uT*1.1+sin(w.x*6.-uT*.8))+.6*cos(w.y*14.+w.x*7.-uT*1.9))*.05;
+      vec2 d=w-uRip.xy;float r=length(d)/uRip.w;n+=normalize(d+1e-4)*sin(r*26.-uT*11.)*exp(-r*2.2)*.45*uRip.z;
+      normal=normalize(normal+(viewMatrix*vec4(n.x,0.,n.y,0.)).xyz);}`);
+    f=f.replace('#include <dithering_fragment>',`${o.grain?'gl_FragColor.rgb*=.74+.3*vn(vW*85.)+.22*vn(vW*13.);':''}
+      ${under?`{float dp=uWat-vW.y;if(dp>0.){if(uCaus>0.)gl_FragColor.rgb*=1.+caus(vW.xz*.75+vW.y*.22,uT*.55)*uCaus*exp(-dp*.35);gl_FragColor.rgb=mix(gl_FragColor.rgb,uWCol*dot(gl_FragColor.rgb,vec3(.4,.62,.4)),1.-exp(-dp*.09));}${GL_SOFT}}`:
+      `{float fr=pow(1.-min(1.,abs(dot(normalize(vViewPosition),normal))),${o.glass?'2.6':'3.'});gl_FragColor.a=min(1.,gl_FragColor.a+fr*${o.glass?'.42':'.4'});gl_FragColor.rgb+=fr*.18*uLit;${o.ripple?'gl_FragColor.rgb=mix(gl_FragColor.rgb,(uWCol*.55+.5)*uLit,.8);':''}}`}
+      #include <dithering_fragment>`);
+    s.fragmentShader=f;};
+  return m;}
+/* o 入面 sway／swim／grain 係上面講嘅效果；shine＝反光（魚、蝦、龜殼） */
+function mat(c,o){const {sway,swim,grain,shine,...p}=o||{};
+  return dress(shine?new THREE.MeshPhongMaterial(Object.assign({color:c,shininess:shine,specular:0x667077},p)):new THREE.MeshLambertMaterial(Object.assign({color:c},p)),{sway,swim,grain});}
+
+/* ---- 將好多細件焗成一件（顏色寫入頂點）：靚啲又慳力，一棵草／一條魚只畫一次 ---- */
+const _bm=new THREE.Matrix4(),_bq=new THREE.Quaternion(),_be=new THREE.Euler(),_bc=new THREE.Color(),_bv=new THREE.Vector3();
+/* part＝{g:幾何, p:[x,y,z], r:[x,y,z], s:數或[x,y,z], c:顏色或者 (v)=>THREE.Color} */
+function bake(parts,flat){const P=[],Nn=[],C=[];
+  for(const a of parts){const g=(a.g.index?a.g.toNonIndexed():a.g.clone()),s=a.s==null?[1,1,1]:Array.isArray(a.s)?a.s:[a.s,a.s,a.s];
+    _bm.compose(new THREE.Vector3(...(a.p||[0,0,0])),_bq.setFromEuler(_be.set(a.r?a.r[0]:0,a.r?a.r[1]:0,a.r?a.r[2]:0,a.r&&a.r[3]||'XYZ')),new THREE.Vector3(...s));g.applyMatrix4(_bm);
+    const p=g.attributes.position.array,n=g.attributes.normal.array,fn=typeof a.c==='function'?a.c:null;if(!fn)_bc.set(a.c);
+    for(let i=0;i<p.length;i+=3){P.push(p[i],p[i+1],p[i+2]);Nn.push(n[i],n[i+1],n[i+2]);const c=fn?fn(_bv.set(p[i],p[i+1],p[i+2])):_bc;C.push(c.r,c.g,c.b);}
+    g.dispose();a.g.dispose();}
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(P,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));o.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+  if(flat)o.computeVertexNormals();return o;}
+const VC={vertexColors:true};
+const baked=(parts,o,flat)=>new THREE.Mesh(bake(parts,flat),mat(0xffffff,Object.assign({},VC,o)));
+const _s1=new THREE.Color(),_s2=new THREE.Color();
+/* 由深到淺：a 喺 y=0，b 喺 y=h */
+const shade=(a,b,h,j=0)=>{const A=new THREE.Color(a),B=new THREE.Color(b),q=1+rnd(-j,j);return v=>_s1.copy(A).lerp(B,clamp(v.y/h,0,1)).multiplyScalar(q);};
+const tone=(c,k)=>new THREE.Color(c).multiplyScalar(k),lighter=(c,k)=>new THREE.Color(c).lerp(_s2.setHex(0xffffff),k);
+const bump=(x,y,z)=>Math.sin(x*2.1+z*1.3)*.5+Math.sin(y*2.7+x*1.1)*.3+Math.sin(z*3.3-y*2.3)*.2;
+/* 石：唔規則、有光暗面；moss＝頂部生青苔 */
+function rockPart(s,p,c,o={}){const g=new THREE.IcosahedronGeometry(1,2),a=g.attributes.position,q=rnd(0,50);
+  for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+.2*bump(x*1.4+q,y*1.4,z*1.4+q)+.09*bump(x*4+q,y*4+q,z*4);a.setXYZ(i,x*k,y*k,z*k);}
+  const C=new THREE.Color(c),M=new THREE.Color(0x587f33),sy=o.sy||.8,r=o.r||[rnd(0,6),rnd(0,6),0];
+  return{g,s:[s,s*sy,s],p,r,c:v=>{const y=(v.y-p[1])/s;_s1.copy(C).multiplyScalar(.78+.24*y+.16*bump(v.x*26/s*.1+q,v.y*30,v.z*28));return o.moss&&y+.3*bump(v.x*18,q,v.z*18)>.42?_s1.lerp(M,.85):_s1;}};}
+
+/* ---- 魚 ---- */
+function flatFin(pts,z=0){const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);const n=pts.length;for(let i=1;i<n;i++){const a=pts[i],b=pts[(i+1)%n];s.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}const g=new THREE.ShapeGeometry(s,5);g.translate(0,0,z);return g;}
+/* 沿 x 嘅身體：prof(t) t=0 鼻、1 尾柄 → 半徑 */
+function bodyGeo(x0,x1,prof,sz,n=18){const pts=[];for(let i=0;i<=n;i++){const t=i/n;pts.push(new THREE.Vector2(Math.max(1e-4,prof(t)),x1+(x0-x1)*(1-t)));}return new THREE.LatheGeometry(pts.reverse(),16).rotateZ(-Math.PI/2).scale(1,1,sz);}
+const PATTERN={
+  clown:(v,r,o)=>{const x=v.x/r,b=[1.05,0,-1.25].map((c,i)=>Math.abs(x-c-(i===1?.18*Math.cos(v.y/r*3):0))-[.2,.24,.14][i]),m=Math.min(...b);return m<0?_s1.set(o.st||0xffffff):m<.09?_s1.setHex(0x1a1a1a):_s1;},
+  minnow:(v,r)=>Math.abs(v.y/r-.12)<.09&&v.x<r?_s1.lerp(_s2.setHex(0xf4f8ff),.8):_s1,
+  guppy:(v,r)=>bump(v.x/r*4,v.y/r*5,1)>.62&&v.x<0?_s1.multiplyScalar(.5):_s1,
+  pleco:(v,r)=>bump(v.x/r*6,v.y/r*7,v.z/r*6)>.4?_s1.multiplyScalar(1.5):_s1};
+function fishModel(body,fin,r,slim,bigFin,pat,o={}){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const B=new THREE.Color(body),F=new THREE.Color(fin),H=slim?.62:.8,belly=lighter(body,.6),back=tone(body,.62),pt=PATTERN[pat];
+  const skin=v=>{const y=v.y/(r*H);_s1.copy(B).lerp(back,clamp(y*.9,0,1)).lerp(belly,clamp(-y*.85,0,.8));return pt?pt(v,r,o):_s1;};
+  const swim=new THREE.Vector4(r*1.4,r*3.6,r*.5,rnd(0,6)),eye=[];
+  const ez=r*(H*.865+.05)*.56*.86; // 眼要凸出身體少少，唔係就會俾塊面遮住
+  for(const s of [1,-1]){eye.push({g:new THREE.SphereGeometry(r*.2,10,8),p:[r*1.25,r*.17,s*ez],s:[1,1,.6],c:0xf6f2e0},{g:new THREE.SphereGeometry(r*.125,8,6),p:[r*1.29,r*.17,s*(ez+r*.085)],s:[1,1,.5],c:0x0c0c0c});}
+  const b=baked([{g:bodyGeo(r*1.95,-r*1.9,t=>r*(H*Math.pow(Math.sin(Math.PI*Math.pow(clamp(t,.001,.93),.62)),.8)*(1-.25*t)+.05),.56),c:skin},...eye],{shine:70,swim,transparent:true});
+  const k=bigFin?1.9:1,tip=lighter(fin,.35),fc=v=>{const d=clamp((-v.x/r-1.6)/(1.6*k),0,1);_s1.copy(F).lerp(tip,d*.6).multiplyScalar(.82+.2*Math.sin(v.y/r*16+v.x/r*3));return pat==='clown'&&(d>.75||Math.abs(v.y/r)>.95)?_s1.setHex(0x222222):_s1;};
+  const fins=[{g:flatFin([[-1.6*r,.1*r],[-2.2*r,.75*r*k],[-3.1*r*(bigFin?1.25:1),.95*r*k],[-2.75*r*(bigFin?1.25:1),0],[-3.1*r*(bigFin?1.25:1),-.95*r*k],[-2.2*r,-.75*r*k],[-1.6*r,-.1*r]]),c:fc},
+    {g:flatFin([[.55*r,H*.8*r],[0,1.35*r*(bigFin?1.35:1)],[-1.1*r,1.3*r*(bigFin?1.35:1)],[-1.25*r,.35*r]]),c:fc},
+    {g:flatFin([[-.1*r,-H*.75*r],[-.6*r,-1.15*r*(bigFin?1.7:1)],[-1.35*r,-1*r*(bigFin?1.6:1)],[-1.3*r,-.25*r]]),c:fc},
+    {g:flatFin([[.5*r,-H*.7*r],[.35*r,-1.1*r*(bigFin?1.4:1)],[0,-1.05*r],[.1*r,-H*.7*r]]),c:fc}];
+  const fo={shine:40,swim,transparent:true,opacity:.86,side:THREE.DoubleSide,depthWrite:false};inner.add(b,baked(fins,fo));
+  const pec=[1,-1].map(s=>{const p=new THREE.Mesh(bake([{g:flatFin([[0,0],[-.35*r,.28*r],[-.75*r,.05*r],[-.55*r,-.22*r]]),c:tip}]),mat(0xffffff,{vertexColors:true,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}));p.position.set(r*.7,-r*.12,s*r*.4);p.userData.s=s;inner.add(p);return p;});
+  g.userData={inner,swim,pec};return g;
+}
+function shrimpModel(color,op){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const parts=[],C=new THREE.Color(color),D=tone(color,.6),L2=lighter(color,.45),S0=(r,x,y,sx=1.25,c=C)=>parts.push({g:new THREE.SphereGeometry(r,10,8),p:[x,y,0],s:[sx,1,.8],c});
+  const band=v=>_s1.copy(C).lerp(Math.sin(v.x*420)>.25?D:L2,.45);
+  S0(.019,.026,.004,1.7,band);for(let i=0;i<6;i++)S0(.0175-.0017*i,-.004-i*.013,.007+.006*Math.sin(i*.75)-i*.0022,1,band);
+  parts.push({g:new THREE.ConeGeometry(.004,.03,6).rotateZ(-Math.PI/2),p:[.066,.013,0],c:D});
+  for(const a of [-.5,0,.5])parts.push({g:new THREE.ConeGeometry(.008,.03,6).rotateZ(Math.PI/2).scale(1,.25,1),p:[-.086,-.006,a*.02],r:[0,a,0],c:L2});
+  for(const s of [1,-1]){parts.push({g:new THREE.SphereGeometry(.0042,8,6),p:[.052,.014,s*.011],c:0x111111});
+    for(let i=0;i<5;i++)parts.push({g:new THREE.CylinderGeometry(.0009,.0006,.026,3),p:[.034-i*.012,-.02,s*.011],r:[s*.45,0,(i-2)*.22],c:L2});
+    for(const [len,up] of [[.1,.5],[.055,.95]])parts.push({g:new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(.06,.012,s*.004),new THREE.Vector3(.06+len*.6,.012+len*up,s*.02),new THREE.Vector3(.06+len*.9,.004+len*.2,s*len*.6)),8,.0008,3,false),c:0xc8735f});}
+  const swim=new THREE.Vector4(.05,.14,.006,rnd(0,6));inner.add(baked(parts,{transparent:true,opacity:op,shine:80,swim}));
+  g.userData={inner,swim};return g;
+}
+function snailModel(shell,stripe){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const A=new THREE.Color(shell),B=new THREE.Color(stripe),parts=[];
+  for(let i=0;i<26;i++){const t=i/25,a=t*8.6,R=.034*(1-t*.86),x=-.014+Math.cos(a)*R*.62,y=.042+Math.sin(a)*R*.62+t*.012,r=.027*(1-t*.72);
+    for(const s of t<.05?[0]:[1,-1])parts.push({g:new THREE.SphereGeometry(r,9,7),p:[x,y,s*t*.013],s:[1,1,.95],c:v=>_s1.copy(A).lerp(B,Math.sin(v.y*330+v.x*90)>.35?.85:.1)});}
+  const foot=v=>_s1.setHex(0x9a907f).multiplyScalar(.75+v.y*12);
+  parts.push({g:new THREE.SphereGeometry(.03,12,8),p:[.006,.008,0],s:[1.9,.34,.75],c:foot},{g:new THREE.SphereGeometry(.014,8,6),p:[.053,.018,0],s:[1.2,1,.9],c:foot});
+  for(const s of [1,-1])parts.push({g:new THREE.CylinderGeometry(.0008,.0022,.03,4),p:[.066,.034,s*.007],r:[0,0,-.6],c:0x8a8072},{g:new THREE.SphereGeometry(.0026,6,5),p:[.074,.046,s*.007],c:0x222222});
+  inner.add(baked(parts,{shine:60}));g.userData={inner};return g;
+}
+/* 四隻腳嘅動物：腳分開，行路／游水時前後擺 */
+function addLegs(inner,list,m){return list.map(([x,y,z,s,ry],i)=>{const l=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),m);b.scale.set(...s);b.position.set(0,0,Math.sign(z)*s[2]*.8);l.add(b);l.position.set(x,y,z);l.rotation.y=ry||0;l.userData={ry:ry||0,ph:(i===0||i===3)?0:Math.PI};inner.add(l);return l;});}
+function turtleModel(shellC,skinC,sz){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);inner.scale.setScalar(sz||1);
+  const A=new THREE.Color(shellC),K=tone(shellC,.42),Y=new THREE.Color(0xd8b84a),SK=new THREE.Color(skinC);
+  const scute=v=>{const u=v.x/.031,w=v.z/.03+(Math.floor(u+.5)&1)*.5,a=Math.abs(u-Math.round(u)),b=Math.abs(w-Math.round(w)),e=Math.max(a,b);return _s1.copy(A).lerp(e>.4?K:Y,e>.4?.9:.28*(1-e*2.2));};
+  const skin=v=>_s1.copy(SK).lerp(Y,Math.sin(v.y*420+v.z*180)>.55?.7:0);
+  inner.add(baked([{g:new THREE.SphereGeometry(.07,30,14,0,Math.PI*2,0,Math.PI/2),p:[0,.02,0],s:[1.32,.68,1.02],c:scute},{g:new THREE.CylinderGeometry(.088,.08,.014,26),p:[0,.016,0],s:[1.08,1,.82],c:tone(shellC,.7)},
+    {g:new THREE.SphereGeometry(.024,12,9),p:[.122,.032,0],s:[1.35,1,1],c:skin},{g:new THREE.CylinderGeometry(.013,.016,.04,8).rotateZ(Math.PI/2),p:[.095,.026,0],c:skin},{g:new THREE.ConeGeometry(.009,.045,7).rotateZ(Math.PI/2),p:[-.112,.015,0],c:skin},
+    ...[1,-1].map(s=>({g:new THREE.SphereGeometry(.0048,8,6),p:[.14,.04,s*.015],c:0x0c0c0c}))],{shine:35}));
+  const legs=addLegs(inner,[[.062,.012,.05,[.017,.007,.026],-.5],[.062,.012,-.05,[.017,.007,.026],.5],[-.066,.012,.046,[.015,.007,.021],.5],[-.066,.012,-.046,[.015,.007,.021],-.5]],mat(skinC));
+  g.userData={inner,legs};return g;
+}
+function lizardModel(bc,tc,spot,belly){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const A=new THREE.Color(bc),T=new THREE.Color(tc),Sp=spot!=null?new THREE.Color(spot):null,Be=belly!=null?new THREE.Color(belly):lighter(bc,.35);
+  const skin=v=>{_s1.copy(A).lerp(T,clamp((-v.x-.04)/.1,0,1)).lerp(Be,clamp((.012-v.y)*90,0,.9));if(Sp&&v.y>.018&&bump(v.x*110,v.z*140,2)>.42)_s1.copy(Sp);return _s1;};
+  const prof=t=>t<.2?.021*Math.sqrt(t/.2)+.002:t<.3?.021-.05*(t-.2):t<.62?.016+.011*Math.sin((t-.3)/.32*Math.PI):.017*Math.pow(1-(t-.62)/.38,.8)+.001;
+  const swim=new THREE.Vector4(.05,.24,.03,rnd(0,6));
+  inner.add(baked([{g:bodyGeo(.115,-.2,prof,1.15,30),p:[0,.02,0],s:[1,.78,1],c:skin},...[1,-1].flatMap(s=>[{g:new THREE.SphereGeometry(.0068,8,6),p:[.089,.031,s*.015],c:0xe8c84a},{g:new THREE.SphereGeometry(.0046,8,6),p:[.091,.032,s*.0195],c:0x0c0c0c}])],{shine:45,swim}));
+  const legs=addLegs(inner,[[.045,.012,.016,[.007,.005,.02],-.4],[.045,.012,-.016,[.007,.005,.02],.4],[-.04,.012,.016,[.007,.005,.02],.5],[-.04,.012,-.016,[.007,.005,.02],-.5]],mat(bc));
+  g.userData={inner,swim,legs};return g;
+}
+function jellyModel(color,r){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
+  const bm=dress(new THREE.MeshPhongMaterial({color,emissive:tone(color,.25),transparent:true,opacity:.34,shininess:90,side:THREE.DoubleSide,depthWrite:false}),{glass:1});
+  const bell=new THREE.Group();bell.add(new THREE.Mesh(new THREE.SphereGeometry(r,28,14,0,Math.PI*2,0,Math.PI*.56),bm),new THREE.Mesh(new THREE.SphereGeometry(r*.72,20,10,0,Math.PI*2,0,Math.PI/2),bm));bell.scale.y=.7;inner.add(bell);
+  const pk=0xf2b8c8,gon=[0,1,2,3].map(i=>({g:new THREE.TorusGeometry(r*.17,r*.05,6,14),p:[Math.cos(i*1.571)*r*.27,r*.3,Math.sin(i*1.571)*r*.27],r:[Math.PI/2,0,0],c:pk}));inner.add(baked(gon,{transparent:true,opacity:.75}));
+  const ten=[];for(let i=0;i<22;i++){const a=i/22*6.28,l=r*rnd(1.4,2.6);ten.push({g:new THREE.CylinderGeometry(.0013,.0005,l,3,8).translate(0,-l/2,0),p:[Math.cos(a)*r*.93,0,Math.sin(a)*r*.93],c:color});}
+  for(let i=0;i<4;i++){const l=r*1.9;ten.push({g:new THREE.PlaneGeometry(r*.3,l,1,10).translate(0,-l/2,0),p:[Math.cos(i*1.571)*r*.18,r*.1,Math.sin(i*1.571)*r*.18],r:[0,i*1.571,0],c:pk});}
+  inner.add(baked(ten,{transparent:true,opacity:.42,side:THREE.DoubleSide,depthWrite:false,sway:.13/r}));
+  g.userData={inner,bell};return g;
+}
+function crabModel(color,shell){
+  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const D=tone(color,.6),Lc=lighter(color,.3),C=new THREE.Color(color);
+  const parts=[{g:new THREE.SphereGeometry(.035,18,12),p:[0,.03,0],s:[1,.46,1.35],c:v=>_s1.copy(C).lerp(bump(v.x*90,v.y*60,v.z*90)>.35?D:Lc,.4)}];
+  for(const s of [1,-1])parts.push({g:new THREE.CylinderGeometry(.0018,.0018,.016,5),p:[.03,.05,s*.013],c:D},{g:new THREE.SphereGeometry(.0048,8,6),p:[.03,.06,s*.013],c:0x111111},
+    {g:new THREE.CylinderGeometry(.005,.006,.03,6),p:[.035,.026,s*.036],r:[0,s*-.6,1.3],c:color},{g:new THREE.SphereGeometry(.014,10,8),p:[.056,.027,s*.03],s:[1.5,.8,.9],c:color},{g:new THREE.ConeGeometry(.005,.022,6).rotateZ(-Math.PI/2),p:[.082,.032,s*.026],r:[0,s*.25,0],c:Lc},{g:new THREE.ConeGeometry(.004,.018,6).rotateZ(-Math.PI/2),p:[.08,.022,s*.034],c:Lc});
+  if(shell){const A=new THREE.Color(0xe8dcc0),B=new THREE.Color(0xa87f55);for(let i=0;i<9;i++)parts.push({g:new THREE.SphereGeometry(.036*(1-i*.095),12,9),p:[-.028-i*.0105,.044+i*.003,0],c:v=>_s1.copy(A).lerp(B,Math.sin(v.y*260+v.x*160)>.2?.65:0)});}
+  inner.add(baked(parts,{shine:40}));const lm=mat(color);
+  const legs=[1,-1].flatMap(s=>[0,1,2].map(i=>{const l=new THREE.Group(),a=new THREE.Mesh(new THREE.CylinderGeometry(.0042,.003,.036,5),lm),b=new THREE.Mesh(new THREE.CylinderGeometry(.003,.001,.034,5),lm);a.position.set(0,.006,s*.015);a.rotation.x=s*1.15;b.position.set(0,-.008,s*.036);b.rotation.x=s*-.35;l.add(a,b);l.position.set(-.014+i*.013,.026,s*.036);l.userData={ry:0,ph:i*2.1+(s>0?0:1.5)};inner.add(l);return l;}));
+  g.userData={inner,legs};return g;
+}
+
+/* ---- 植物 ---- */
+function plantStem(color,leafGeo,leafN,spacing,tilt,maxH){
+  const h=clamp(rnd(.65,1)*maxH*.8,.2,3),parts=[],bb=Math.min(.2,J.minR*.15),pts=[],col=shade(tone(color,.5),lighter(color,.22),h,.1);let bx=rnd(-bb,bb),bz=rnd(-bb,bb);
+  for(let i=0;i<=4;i++){const t=i/4;pts.push(new THREE.Vector3(bx*t*t,t*h,bz*t*t));}
+  const curve=new THREE.CatmullRomCurve3(pts),wh=Math.max(1,Math.floor(h/spacing));parts.push({g:new THREE.TubeGeometry(curve,16,.008,5,false),c:col});
+  const g=new THREE.Group(),d=new THREE.Object3D();
+  for(let w=0;w<wh;w++){const t=(w+1)/(wh+1),p=curve.getPoint(t),s=1.2-.6*t;
+    for(let j=0;j<leafN;j++){d.rotation.set(0,j/leafN*6.283+w*.7,0);d.rotateZ(-tilt-rnd(-.12,.12));parts.push({g:leafGeo.clone(),p:[p.x,p.y,p.z],r:[d.rotation.x,d.rotation.y,d.rotation.z],s:s*rnd(.85,1.15),c:col});}}
+  leafGeo.dispose();g.add(baked(parts,{side:THREE.DoubleSide,sway:.07/h}));g.userData.top=h;return g;
+}
+/* 帶狀葉：fn(v,t) 將平面上嘅點彎成葉 */
+function strap(w,h,fn,seg=10){const g=new THREE.PlaneGeometry(w,h,2,seg).translate(0,h/2,0),p=g.attributes.position,o=new THREE.Vector3();
+  for(let i=0;i<p.count;i++){o.fromBufferAttribute(p,i);const t=o.y/h,e=o.x/w*2;o.z-=Math.abs(e)*w*.22;fn(o,t);p.setXYZ(i,o.x,o.y,o.z);}g.computeVertexNormals();return g;}
+function blades(color,n,hMul,w,bendMax){
+  const g=new THREE.Group(),parts=[];let top=0;
+  for(let i=0;i<n;i++){const h=clamp(rnd(.55,.98)*hMul,.08,3),bend=rnd(bendMax*.3,bendMax)*(Math.random()<.5?-1:1),tw=rnd(-1.4,1.4);top=Math.max(top,h);
+    parts.push({g:strap(w,h,(o,t)=>{o.x*=1-t*t*.75;const a=tw*t,x=o.x;o.x=x*Math.cos(a)+bend*t*t;o.z+=x*Math.sin(a);},12),p:[rnd(-.05,.05),0,rnd(-.05,.05)],r:[0,rnd(0,6.28),0],c:shade(tone(color,.5),lighter(color,.25),h,.14)});}
+  g.add(baked(parts,{side:THREE.DoubleSide,sway:.1/top}));g.userData.top=top;return g;
+}
+function fronds(color,n,len,w,arch){
+  const g=new THREE.Group(),parts=[];
+  for(let i=0;i<n;i++){const Ln=len*rnd(.75,1.1);parts.push({g:strap(w,Ln,(o,t)=>{o.x*=.45+1.1*Math.sin(Math.PI*Math.pow(clamp(t,.02,.98),.7))*.6;o.z+=arch*t*t*Ln;o.y*=1-.35*t*t;}),r:[rnd(.15,.45),i/n*6.28+rnd(-.2,.2),0,'YXZ'],c:shade(tone(color,.5),lighter(color,.18),Ln,.12)});}
+  g.add(baked(parts,{side:THREE.DoubleSide,sway:.06/len}));g.userData.top=len;return g;
+}
+/* 蕨：一條葉軸，兩邊一片片小葉 */
+function fernModel(color,n,len){
+  const g=new THREE.Group(),parts=[],K=14;
+  for(let i=0;i<n;i++){const Ln=len*rnd(.75,1.1),ry=i/n*6.28+rnd(-.25,.25),lean=rnd(.35,.8),q=1+rnd(-.12,.12),cs=Math.cos(ry),sn=Math.sin(ry);
+    const at=t=>{const d=lean*Ln*(t+.5*t*t)*.8,y=Ln*(t-.42*t*t);return[cs*d,y,-sn*d];},c0=tone(color,.55*q),c1=lighter(tone(color,q),.2),col=v=>_s1.copy(c0).lerp(c1,clamp(v.y/(Ln*.55),0,1));
+    parts.push({g:new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0,.33,.66,1].map(t=>new THREE.Vector3(...at(t)))),10,.0028,4,false),c:tone(color,.5)});
+    for(let j=1;j<=K;j++){const t=j/(K+1),p=at(t),l=Ln*.3*Math.pow(Math.sin(Math.PI*(.12+t*.86)),.8);for(const s of [1,-1])parts.push({g:new THREE.PlaneGeometry(l*.3,l,1,2).translate(0,l/2,0).rotateX(Math.PI/2).rotateY(s>0?.35:Math.PI-.35).rotateX(s*.22),p,r:[0,ry,0],c:col});}}
+  g.add(baked(parts,{side:THREE.DoubleSide,sway:.05/len}));g.userData.top=len*.6;return g;
+}
+function clump(colors,n,rad,sz,h){
+  const g=new THREE.Group(),parts=[];
+  for(let i=0;i<n*1.6;i++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*rad,s=rnd(sz*.45,sz*.95),y=rnd(0,h)*(1-r/rad*.6);
+    parts.push({g:new THREE.IcosahedronGeometry(s,1),p:[Math.cos(a)*r,y,Math.sin(a)*r],r:[a,i,0],s:[1,.75,1],c:shade(tone(colors[i%colors.length],.62),lighter(colors[i%colors.length],.22),h+sz*.6,.12)});}
+  g.add(baked(parts,{sway:.15},true));g.userData.top=h;return g;
+}
+/* 珊瑚、海葵：觸手一齊擺 */
+const tentacle=(len,r,c,tip,p,lean)=>({g:new THREE.CylinderGeometry(r*.55,r,len,6,5).translate(0,len/2,0),p,r:lean,c:shade(c,tip,len+p[1],.06)});
+
+/* ---- 背景：矇矓花園＋枱面 ---- */
+const SKY={uT:U.uT,uTop:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uLeaf:{value:new THREE.Color()},uNight:{value:0},uHaze:{value:0},uFlash:{value:0}};
+const skyM=new THREE.Mesh(new THREE.SphereGeometry(60,32,20),new THREE.ShaderMaterial({uniforms:SKY,side:THREE.BackSide,depthWrite:false,depthTest:false,fog:false,
+  vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 vD;uniform float uT,uNight,uHaze,uFlash;uniform vec3 uTop,uHor,uLeaf;
+  float h2(vec2 p){p=fract(p*vec2(127.31,311.7));p+=dot(p,p+34.2);return fract(p.x*p.y);}
+  float blob(vec2 q,float s){vec2 i=floor(q),f=fract(q)-.5;float a=h2(i),b=h2(i+7.3);float d=length(f-(vec2(a,b)-.5)*.36);return smoothstep(.3,.3-s,d*(1.+b*.9))*step(.35,h2(i+9.7))*(.3+.7*h2(i+3.1));}
+  void main(){vec3 d=normalize(vD);float an=atan(d.z,d.x)/6.2832,h=d.y;vec3 c=mix(uHor,uTop,smoothstep(0.,.7,h));
+   float e=h-.05-.05*sin(an*31.4)-.03*sin(an*75.4+1.);float g=1.-smoothstep(-.12,.14,e);
+   vec3 leaf=uLeaf*(.75+.35*sin(an*50.2+h*5.)*sin(h*9.+an*25.1));c=mix(c,mix(leaf,uHor,.22),g);
+   vec2 q=vec2(an*22.,h*7.);float b=blob(q,.24)*.5+blob(q*1.7+4.,.28)*.4;
+   c+=b*mix(uLeaf*.42+vec3(.05,.05,.02),vec3(.42,.3,.12)*step(.35,h2(floor(q))),uNight)*(g*.8+.2)*(1.-uHaze);
+   if(uNight>.4&&h>.12){vec2 s=vec2(an*180.,h*60.);float k=h2(floor(s));c+=step(.985,k)*smoothstep(.4,0.,length(fract(s)-.5))*(.5+.5*sin(uT*2.+k*400.))*uNight;}
+   c=mix(c,uHor,uHaze*.75)+uFlash*.45;gl_FragColor=vec4(c,1.);}`}));
+skyM.renderOrder=-20;skyM.frustumCulled=false;
+const TB={uR:{value:1},uBox:{value:0},uWet:{value:0},uSnow:{value:0}};
+const tableM=new THREE.Mesh(new THREE.CylinderGeometry(1,.97,.05,80).translate(0,-.029,0),new THREE.MeshLambertMaterial({color:0xb98f63}));
+tableM.receiveShadow=true;tableM.material.customProgramCacheKey=()=>'ecotable';
+tableM.material.onBeforeCompile=s=>{Object.assign(s.uniforms,TB,{uT:U.uT});
+  s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader='varying vec3 vW;uniform float uR,uBox,uWet,uSnow,uT;\n'+GL_NOISE+s.fragmentShader.replace('#include <dithering_fragment>',`
+   {float pl=floor(vW.z/(uR*.42)),sl=fract(vW.z/(uR*.42));float gr=vn(vec3(vW.x*2.2+pl*9.,vW.z*34.,pl))*.6+vn(vec3(vW.x*9.,vW.z*90.,pl))*.4;
+   vec3 c=gl_FragColor.rgb*(.74+.4*gr)*(.9+.2*h31(vec3(pl,1.,2.)))*(1.-.5*smoothstep(.02,.0,min(sl,1.-sl)));
+   float d=(uBox>.5?length(max(abs(vW.xz)-uR*.86,0.))+uR*.86:length(vW.xz))/uR;c*=mix(.42,1.,smoothstep(.86,1.45,d));
+   if(uWet>0.){vec2 q=vW.xz/uR*3.,i=floor(q),f=fract(q)-.5;float t=fract(uT*.9+h31(vec3(i,3.)));c*=1.-.25*uWet;c+=uWet*.22*smoothstep(.035,0.,abs(length(f)-t*.45))*(1.-t);}
+   c=mix(c,vec3(.93,.96,1.)*dot(gl_FragColor.rgb,vec3(.6)),uSnow*smoothstep(.95,1.3,d+.3*vn(vW*3.)));gl_FragColor.rgb=c;}${GL_SOFT}
+   #include <dithering_fragment>`);};
+/* 水入面嘅光柱＋浮塵 */
+const rayU={uT:U.uT,uA:{value:0},uC:{value:new THREE.Color(0xe9fbff)}};
+const raysG=new THREE.Group();
+for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1).translate(0,-.5,0),new THREE.ShaderMaterial({uniforms:Object.assign({uI:{value:i}},rayU),transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+  vertexShader:'varying vec2 vU;uniform float uT,uI;void main(){vU=uv;vec3 p=position;p.x+=(1.-uv.y)*(.35+.12*sin(uT*.3+uI));p.x*=1.+(1.-uv.y)*.6;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+  fragmentShader:'varying vec2 vU;uniform float uT,uI,uA;uniform vec3 uC;void main(){float e=sin(vU.x*3.1416);float a=e*e*pow(vU.y,1.3)*(.55+.45*sin(uT*.55+uI*2.1))*uA;gl_FragColor=vec4(uC*a,1.);}'}));
+  m.userData.a=i*2.4;m.userData.r=.15+.07*i;raysG.add(m);}
+const MOTES=70,moteP=new THREE.BufferGeometry();moteP.setAttribute('position',new THREE.BufferAttribute(new Float32Array(MOTES*3),3));
+const motes=new THREE.Points(moteP,new THREE.PointsMaterial({color:0xf3fbf4,size:.013,transparent:true,opacity:.5,depthWrite:false})),moteD=[];
+
+/* ---- 畫質：自動（慢機降解像度，再慢就熄影子）／高／省電 ---- */
+const Q={mode:['high','low'].includes(pref.get('ecojar.q'))?pref.get('ecojar.q'):'auto',lv:2,t:0,n:0};
+function setQ(lv){Q.lv=lv;renderer.setPixelRatio(Math.min(devicePixelRatio,[1,1.35,2][lv]));sun.castShadow=lv>0;resize();}
+function setQMode(m){Q.mode=m;pref.set('ecojar.q',m==='auto'?'':m);Q.t=Q.n=0;setQ(m==='low'?0:2);}
+function qTick(raw){if(Q.mode!=='auto'||document.hidden||raw>.5)return;Q.t+=raw;Q.n++;if(Q.t<2.5)return;const avg=Q.t/Q.n;Q.t=Q.n=0;if(avg>.03&&Q.lv>0)setQ(Q.lv-1);}
+
+/* 每次砌瓶之後：枱面、影子、浮塵跟返個瓶嘅大細 */
+function envBuild(maxR){
+  tableM.scale.set(maxR*2.5,J.k,maxR*2.5);TB.uR.value=maxR;TB.uBox.value=J.box?1:0;
+  const s=sun.shadow.camera,e=Math.max(maxR*1.9,J.H*.95);s.left=s.bottom=-e;s.right=s.top=e;s.near=.1;s.far=J.H*8;s.updateProjectionMatrix();sun.position.set(.32,1,.42).multiplyScalar(J.H*2.6);
+  sun.shadow.bias=-.0012;sun.shadow.normalBias=.012*J.k;
+  moteD.length=0;for(let i=0;i<MOTES;i++){const [x,z]=randIn(J.sTop,.85);moteD.push({x,z,u:Math.random(),p:rnd(0,6)});}
+}
+function shadows(g,cast,recv){g.traverse(o=>{if(o.isMesh&&o.material&&!o.material.transparent){o.castShadow=cast;o.receiveShadow=recv;}});}
+const _sk=new THREE.Color(),_lf={aqua:new THREE.Color(0x9cc4a6),rain:new THREE.Color(0x86b56c)},_nt=new THREE.Color(0x0b1a22),_nl=new THREE.Color(0x0d211c);
+let shTick=0;
+function envFrame(dt,lv,w){
+  const wt=J.waterTop,wet=wt!=null&&wt>J.sTop+.02,day=lv*(.35+.65*w.light);
+  U.uT.value=tAll%3600;U.uWat.value=wet?wt:-99;U.uLit.value=.12+.88*lv*(.5+.5*w.light);U.uCaus.value=wet&&Q.lv?day*.5:0;U.uWCol.value.copy(waterMat?waterMat.color:wClear);
+  SKY.uHor.value.copy(_nt).lerp(dayCol,lv);SKY.uTop.value.copy(_nt).multiplyScalar(.55).lerp(_sk.setHex(0x9cc6dc).lerp(cGray,1-w.light),lv);
+  SKY.uLeaf.value.copy(_nl).lerp(_sk.copy(_lf[S.mode==='aqua'?'aqua':'rain']).lerp(cGray,(1-w.light)*.55),lv);if(w.sand)for(const k of ['uHor','uTop','uLeaf'])SKY[k].value.lerp(sandC,.55*(.3+.7*lv));if(w.snow)SKY.uLeaf.value.lerp(cWhite,.5*lv);
+  SKY.uNight.value=1-lv;SKY.uHaze.value=w.fog||w.sand?1:0;SKY.uFlash.value=flash;skyM.position.copy(camera.position);
+  const go=(o,k,v)=>{o[k].value+=(v-o[k].value)*Math.min(1,dt*.8);};go(TB,'uWet',w.rain?1:0);go(TB,'uSnow',w.snow?1:0);
+  tableM.visible=camera.position.y>.02;
+  // 光柱
+  const dep=wet?wt-J.sTop:0,ro=dep>.35*J.k&&day>.15;raysG.visible=ro;if(ro){rayU.uA.value=day*.17;const R=J.box?J.R:Math.min(rAt(wt),J.minR);
+    raysG.children.forEach(m=>{const a=m.userData.a+Math.sin(tAll*.07+m.userData.a)*.3;m.position.set(Math.cos(a)*R*m.userData.r,wt-.005,Math.sin(a)*R*m.userData.r);m.scale.set(R*.3,dep*.96,1);m.rotation.y=cam.theta;});}
+  motes.visible=wet&&dep>.2*J.k;if(motes.visible){const p=moteP.attributes.position.array;moteD.forEach((d,i)=>{d.u=(d.u+dt*.006*(1+(i%3)))%1;const y=J.sTop+.04+d.u*(dep-.06);d.x+=Math.sin(tAll*.4+d.p)*dt*.012;d.z+=Math.cos(tAll*.33+d.p)*dt*.012;const q=_bv.set(d.x,y,d.z);clampIn(q,.92);const ok=y>groundY(q.x,q.z);p[i*3]=q.x;p[i*3+1]=ok?y:-9;p[i*3+2]=q.z;});moteP.attributes.position.needsUpdate=true;motes.material.opacity=.15+.4*lv;}
+  if(++shTick%2===0)renderer.shadowMap.needsUpdate=true; // 影子隔格先更新，慳力
+}
+
+/* ---- 目錄縮圖：用同一批 3D 模型影相，逐個影，影完記住 ---- */
+const thumbs={},thumbQ=[];let thumbR=null;
+function thumbModel(t){const C=CAT[t],k=C.kind;
+  if(k==='sub'){const pts=[];for(let i=0;i<=16;i++){const r=i/16;pts.push(new THREE.Vector2(r*.5,.24*Math.pow(1-r*r,1.4)));}const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.LatheGeometry(pts.reverse(),40),mat(C.color,{grain:1,side:THREE.DoubleSide})));const ps=[];for(let i=0;i<(t==='gravel'?46:14);i++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*.46,q=r/.5;ps.push(rockPart(t==='gravel'?rnd(.03,.055):rnd(.012,.024),[Math.cos(a)*r,.24*Math.pow(1-q*q,1.4),Math.sin(a)*r],tone(C.color,rnd(.7,1.2))));}g.add(baked(ps,{},true));return g;}
+  if(k==='microbe'){const ps=[];for(let i=0;i<26;i++){const r=rnd(.03,.09);ps.push({g:t==='nitri'?new THREE.SphereGeometry(r,14,10):new THREE.SphereGeometry(r*.7,12,8).scale(1.9,1,1),p:[rnd(-.3,.3),rnd(-.2,.2),rnd(-.2,.2)],r:[rnd(0,3),rnd(0,3),rnd(0,3)],c:lighter(C.color,rnd(0,.35))});}const g=new THREE.Group();g.add(baked(ps,{shine:60}));return g;}
+  const it={uid:-1,type:t,n:1,params:Object.assign({},C.params)},g=itemModel(it);if(it.agents)it.agents.forEach((a,i)=>{a.mesh.position.set((i%3-1)*.05,0,(Math.floor(i/3)-1)*.04);a.mesh.rotation.y=i;});return g;}
+function makeThumb(t){
+  if(!thumbR){const c=document.createElement('canvas');c.width=c.height=192;const r=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(192,192,false);const s=new THREE.Scene(),h=new THREE.HemisphereLight(0xffffff,0x8a9a90,.75),d=new THREE.DirectionalLight(0xfff6e4,.75);d.position.set(1.5,3,2);s.add(h,d);thumbR={c,r,s,cam:new THREE.PerspectiveCamera(24,1,.01,60)};}
+  const g=thumbModel(t),{r,s,c,cam:k}=thumbR,b=new THREE.Box3().setFromObject(g),o=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3()),rad=Math.max(.02,z.x*.5,z.y*.52,z.z*.42);
+  const wet=U.uWat.value;U.uWat.value=-99;s.add(g);const side=CAT[t].kind==='animal';k.position.set(side?.35:.55,side?.42:.5,1).normalize().multiplyScalar(rad*1.12/Math.tan(12*Math.PI/180)).add(o);k.lookAt(o);k.near=rad*.1;k.far=rad*30;k.updateProjectionMatrix();
+  r.render(s,k);thumbs[t]=c.toDataURL('image/png');U.uWat.value=wet;disposeObj(g);}
+function thumbTick(){for(let n=0;n<1&&thumbQ.length;n++){const t=thumbQ.shift();if(!thumbs[t])try{makeThumb(t);}catch(e){thumbs[t]='data:,';}document.querySelectorAll(`img[data-th="${t}"]`).forEach(i=>{i.src=thumbs[t];i.classList.add('on');});}}
+const thumbImg=t=>{if(!thumbs[t]&&!thumbQ.includes(t))thumbQ.push(t);return`<img class="th${thumbs[t]?' on':''}" data-th="${t}" alt="" ${thumbs[t]?`src="${thumbs[t]}"`:''}>`;};
 
 /* ================= 3D ================= */
 const stage=$('#stage'),canvas=$('#c');
@@ -1308,10 +1678,11 @@ function waterPoint(m=.05){if(J.waterTop==null)return null;let best=null,bg=1e9;
   for(let i=0;i<30;i++){const [x,z]=randIn(J.sTop,.8);if(inWater(x,z,m))return[x,z];const g=groundY(x,z);if(g<bg){bg=g;best=[x,z];}}return best;}
 function landPoint(){let best=null,bg=-1;
   for(let i=0;i<30;i++){const [x,z]=randIn(J.sTop,.8);if(!inWater(x,z,-.01))return[x,z];const g=groundY(x,z);if(g>bg){bg=g;best=[x,z];}}return best||[0,0];}
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(skyM,tableM,raysG,motes);
 const jarG=new THREE.Group();scene.add(jarG);
 const world=new THREE.Group();scene.add(world);
 let waterMat=null,surfMat=null,lid,lampMat,glassMat,pumpG,filterG;
-const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
 function disposeObj(o){if(!o)return;o.parent&&o.parent.remove(o);o.traverse(c=>{c.geometry&&c.geometry.dispose();if(c.material)(Array.isArray(c.material)?c.material:[c.material]).forEach(m=>m.dispose());});}
 function latheBand(y0,y1,scale,phi0,phiL){
   const out=[new THREE.Vector2(rAt(y0)*scale,y0)];J.pts.forEach(p=>{const y=p.y*J.H;if(y>y0&&y<y1)out.push(new THREE.Vector2(p.x*scale*J.R,y));});out.push(new THREE.Vector2(rAt(y1)*scale,y1));
@@ -1335,7 +1706,7 @@ function buildJar(opt){
   J.terrain=!S.terra&&S.mode==='rain'&&S.items.some(i=>i.alive&&i.type==='soil');
   J.hillH=(S.hillH||0)*.025*k;
   J.airTop=J.H*.9;
-  if(S.mode==='aqua')J.waterTop=S.filled?J.H*sh.w:null;
+  if(S.mode==='aqua'){J.full=J.H*sh.w;J.waterTop=S.filled?J.sTop+(J.full-J.sTop)*S.fill:null;}
   else J.waterTop=S.level>0?Math.min(J.sTop+S.level*.025*k,J.H*.7):null;
   J.waterGoal=J.waterTop; // 動畫緊嗰陣 waterTop＝見到嘅水位，砌完先改
   const {R,H}=J;
@@ -1345,7 +1716,7 @@ function buildJar(opt){
   J.minR=J.box?R:Math.min(...[0,.2,.4,.6,.8,1].map(f=>rAt(J.sTop+f*(Math.min(topY,H*.85)-J.sTop))));
   // 水量
   const oldWL=S._lastWL??wLOf(S);
-  if(S.mode==='aqua'){S.wL=S.filled?S.V:0;S.wFrac=1;}
+  if(S.mode==='aqua'){S.wL=wLOf(S);S.wFrac=1;}
   else if(J.waterTop==null){S.wL=0;S.wFrac=0;}
   else{let n=0,sd=0;for(let i=0;i<240;i++){const [x,z]=randIn(J.sTop,.98),d=J.waterTop-groundY(x,z);if(d>0){n++;sd+=d;}}S.wFrac=n/240;
     S.wL=+(S.V*clamp(sd/240/(J.H*.82),0,1)).toFixed(2);}
@@ -1353,19 +1724,20 @@ function buildJar(opt){
   S._lastWL=wLOf(S);
   // 玻璃
   glassMat=new THREE.MeshPhongMaterial({color:M.c,transparent:true,opacity:M.op,shininess:M.sh,specular:M.sh>20?0xffffff:0x222222,side:THREE.DoubleSide,depthWrite:false});
-  glassMat.userData.base=M.op;
+  glassMat.userData.base=M.op;dress(glassMat,{glass:1});
   const hlMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:M.sh>20?.09:.02,side:THREE.DoubleSide,depthWrite:false});
   const hidden=new THREE.MeshBasicMaterial({visible:false});
   if(J.box){
     const g=new THREE.BoxGeometry(2*R,H,2*R).translate(0,H/2,0);
     jarG.add(new THREE.Mesh(g,[glassMat,glassMat,hidden,glassMat,glassMat,glassMat]));
     jarG.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x2c3a3c,transparent:true,opacity:.55})));
-    const hl=new THREE.Mesh(new THREE.PlaneGeometry(R*.12,H*.85),hlMat);hl.position.set(R*.55,H*.5,R+.004);jarG.add(hl);
+    const hg=new THREE.PlaneGeometry(R*.16,H*.8);hg.attributes.position.setX(2,-R*.3);hg.attributes.position.setX(3,-R*.14); // 斜斜一道反光，向下淡出
+    hg.setAttribute('color',new THREE.Float32BufferAttribute([1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0],4));hlMat.vertexColors=true;const hl=new THREE.Mesh(hg,hlMat);hl.position.set(R*.62,H*.52,R+.004);jarG.add(hl);
   } else {
     jarG.add(new THREE.Mesh(latheBand(0,H,1),glassMat));
-    jarG.add(new THREE.Mesh(latheBand(H*.04,H*.96,1.004,.4,.24),hlMat));
+    jarG.add(new THREE.Mesh(latheBand(H*.06,H*.8,1.004,.42,.12),hlMat),new THREE.Mesh(latheBand(H*.1,H*.74,1.004,.6,.03),hlMat));
     const bot=new THREE.Mesh(new THREE.CircleGeometry(rAt(0),72),glassMat);bot.rotation.x=-Math.PI/2;bot.position.y=.002;jarG.add(bot);
-    const rim=new THREE.Mesh(new THREE.TorusGeometry(rAt(H),.025*k,8,72),glassMat.clone());rim.material.opacity=Math.min(.6,M.op*2.5);rim.rotation.x=Math.PI/2;rim.position.y=H;jarG.add(rim);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(rAt(H),.025*k,8,72),glassMat.clone());rim.material.opacity=Math.min(.6,M.op*2.5);dress(rim.material,{glass:1});rim.rotation.x=Math.PI/2;rim.position.y=H;jarG.add(rim);
   }
   buildTerrain();
   // 水
@@ -1374,7 +1746,7 @@ function buildJar(opt){
   if(wt>J.sTop+1e-3){
     J.waterMesh=wt;J.clipTop=new THREE.Plane(new THREE.Vector3(0,-1,0),wt);J.clipBot=new THREE.Plane(new THREE.Vector3(0,1,0),-J.floor);const yb=Math.max(J.floor,0);
     waterMat=new THREE.MeshPhongMaterial({color:0x9fd6e0,clippingPlanes:[J.clipTop,J.clipBot],transparent:true,opacity:.18,shininess:60,depthWrite:false,side:THREE.DoubleSide});
-    surfMat=new THREE.MeshPhongMaterial({color:0xbfe6ee,transparent:true,opacity:.32,shininess:140,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false});
+    surfMat=dress(new THREE.MeshPhongMaterial({color:0xbfe6ee,transparent:true,opacity:.3,shininess:160,specular:0xffffff,side:THREE.DoubleSide,depthWrite:false}),{ripple:1});
     if(J.box){
       jarG.add(J.waterBody=new THREE.Mesh(new THREE.BoxGeometry(2*R*.985,wt-yb,2*R*.985).translate(0,(wt+yb)/2,0),[waterMat,waterMat,hidden,hidden,waterMat,waterMat]));
       const s=new THREE.Mesh(new THREE.PlaneGeometry(2*R*.985,2*R*.985),surfMat);s.rotation.x=-Math.PI/2;jarG.add(J.waterSurf=s);
@@ -1389,7 +1761,8 @@ function buildJar(opt){
   jarG.add(lid);
   lampMat=new THREE.MeshBasicMaterial({color:0xfff3c4});
   const ly=H+.9*k;
-  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(maxR*.5,maxR*.5,.04,32),lampMat);lamp.position.y=ly;jarG.add(lamp);
+  const lamp=new THREE.Mesh(new THREE.CylinderGeometry(maxR*.33,maxR*.33,.03,32),lampMat);lamp.position.y=ly;jarG.add(lamp);
+  const shadeM=new THREE.Mesh(new THREE.CylinderGeometry(maxR*.1,maxR*.4,maxR*.24,40,1,true).translate(0,maxR*.1,0),new THREE.MeshPhongMaterial({color:0x2f4a47,shininess:60,side:THREE.DoubleSide}));shadeM.position.y=ly;jarG.add(shadeM);
   const cord=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,3,4),mat(0x333333));cord.position.y=ly+1.5;jarG.add(cord);
   // 氧氣泵（氣石）同過濾器：擺喺水最深嘅地方
   const deep=J.waterTop!=null?(waterPoint(.15)||[0,0]):[0,0];
@@ -1409,10 +1782,12 @@ function buildJar(opt){
   if(S.sel&&!S.items.includes(S.sel))S.sel=null;
   dirtyList=true;
   if(!opt.keepCam){cam.target.set(0,H*.45,0);fitCam(maxR);}
-  buildMicrobeLayer();layoutWeather(maxR);fxAfterBuild(gv);
+  buildMicrobeLayer();layoutWeather(maxR);envBuild(maxR);fxAfterBuild(gv);
 }
 /* 成個瓶（連瓶口上面少少，睇到倒水）啱啱好入鏡；手機直向畫面窄，要企遠啲 */
-function fitCam(maxR){cam.dist=Math.min(J.H*6,Math.max(Math.max(J.H,maxR*2)*2.5,maxR*(J.box?1.45:1.12)/(.344*Math.max(.3,camera.aspect))));}
+const inset={r:0,t:0,b:0}; // 浮喺畫面上嘅掣佔咗幾多，個瓶擺喺剩低嘅位正中
+function fitCam(maxR){J.maxR=maxR;const w=canvas.clientWidth||1,h=canvas.clientHeight||1,fh=Math.max(.45,(h-inset.t-inset.b)/h),fw=Math.max(.25,(w-inset.r)/h);
+  cam.dist=cam.fit=Math.min(J.H*6,Math.max(Math.max(J.H,maxR*2)*2.15/fh,maxR*(J.box?1.5:1.15)/(.344*fw)));}
 function buildTerrain(){
   if(S.terra){buildTerraMesh();return;}
   if(J.terrMesh){disposeObj(J.terrMesh);J.terrMesh=null;}
@@ -1424,91 +1799,10 @@ function buildTerrain(){
     pos.setXYZ(i,x,J.sTop+h+.002,z);
     tmp.copy(under?c3:c1).lerp(under?c1:c2,clamp((under?.3:.35)+.35*Math.sin(x*9+2*Math.sin(z*7))*Math.cos(z*11+2*Math.sin(x*5)),0,1));col.set([tmp.r,tmp.g,tmp.b],i*3);}
   geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
-  J.terrMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));jarG.add(J.terrMesh);
+  J.terrMesh=new THREE.Mesh(geo,mat(0xffffff,{vertexColors:true,grain:1}));shadows(J.terrMesh,false,true);jarG.add(J.terrMesh);
 }
 
 /* ---- 模型 ---- */
-function plantStem(color,leafGeo,leafN,spacing,tilt,maxH){
-  const g=new THREE.Group(),h=clamp(rnd(.65,1)*maxH*.8,.2,3);
-  const bb=Math.min(.2,J.minR*.15),bx=rnd(-bb,bb),bz=rnd(-bb,bb),pts=[];
-  for(let i=0;i<=4;i++){const t=i/4;pts.push(new THREE.Vector3(bx*t*t,t*h,bz*t*t));}
-  const curve=new THREE.CatmullRomCurve3(pts),m=mat(color,{side:THREE.DoubleSide});
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,16,.01,5,false),m));
-  const wh=Math.max(1,Math.floor(h/spacing)),im=new THREE.InstancedMesh(leafGeo,m,wh*leafN),d=new THREE.Object3D();let k=0;
-  for(let w=0;w<wh;w++){const t=(w+1)/(wh+1),p=curve.getPoint(t),s=1.15-.6*t;
-    for(let j=0;j<leafN;j++){d.position.copy(p);d.rotation.set(0,j/leafN*6.283+w*.7,0);d.rotateZ(-tilt);d.scale.setScalar(s);d.updateMatrix();im.setMatrixAt(k++,d.matrix);}}
-  g.add(im);g.userData.top=h;return g;
-}
-function blades(color,n,hMul,w,bendMax){
-  const g=new THREE.Group(),m=mat(color,{side:THREE.DoubleSide});g.userData.blades=[];let top=0;
-  for(let i=0;i<n;i++){const h=clamp(rnd(.6,.95)*hMul,.08,3);top=Math.max(top,h);
-    const geo=new THREE.PlaneGeometry(w,h,1,10);geo.translate(0,h/2,0);const pos=geo.attributes.position,bend=rnd(bendMax*.3,bendMax)*(Math.random()<.5?-1:1);
-    for(let v=0;v<pos.count;v++){const y=pos.getY(v)/h;pos.setX(v,pos.getX(v)*(1-y*.5)+bend*y*y);}geo.computeVertexNormals();
-    const b=new THREE.Mesh(geo,m);b.rotation.y=rnd(0,6.28);b.position.set(rnd(-.04,.04),0,rnd(-.04,.04));b.userData.ph=rnd(0,6);g.add(b);g.userData.blades.push(b);}
-  g.userData.top=top;return g;
-}
-function fronds(color,n,len,w,arch){
-  const g=new THREE.Group(),m=mat(color,{side:THREE.DoubleSide});g.userData.blades=[];
-  for(let i=0;i<n;i++){const Ln=len*rnd(.75,1.1),geo=new THREE.PlaneGeometry(w,Ln,1,10);geo.translate(0,Ln/2,0);const pos=geo.attributes.position;
-    for(let v=0;v<pos.count;v++){const t=pos.getY(v)/Ln;pos.setX(v,pos.getX(v)*(1-t*.85));pos.setZ(v,arch*t*t*Ln);pos.setY(v,pos.getY(v)*(1-.35*t*t));}
-    geo.computeVertexNormals();const b=new THREE.Mesh(geo,m);b.rotation.y=i/n*6.28+rnd(-.2,.2);b.rotateX(rnd(.15,.45));b.userData.ph=rnd(0,6);g.add(b);g.userData.blades.push(b);}
-  g.userData.top=len;return g;
-}
-function clump(colors,n,rad,sz,h){
-  const g=new THREE.Group(),ms=colors.map(c=>mat(c));
-  for(let i=0;i<n;i++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*rad,s=new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(sz*.6,sz),0),ms[i%ms.length]);
-    s.position.set(Math.cos(a)*r,rnd(0,h)*(1-r/rad*.6),Math.sin(a)*r);s.scale.y=.7;g.add(s);}
-  g.userData.top=h;return g;
-}
-function fishModel(body,fin,r,slim,bigFin){
-  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
-  const bm=mat(body,{transparent:true}),fm=mat(fin,{transparent:true,opacity:.92,side:THREE.DoubleSide});
-  const b=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),bm);b.scale.set(1.9,slim?.6:.75,.5);inner.add(b);
-  const tg=new THREE.ConeGeometry(r*(slim?.7:1.05)*(bigFin?1.8:1),r*1.7*(bigFin?1.5:1),12);tg.rotateZ(-Math.PI/2);
-  const tail=new THREE.Mesh(tg,fm);tail.scale.z=.18;tail.position.x=-r*(bigFin?3:2.6);inner.add(tail);
-  const dor=new THREE.Mesh(new THREE.ConeGeometry(r*.4*(bigFin?2:1),r*.8*(bigFin?1.6:1),6),fm);dor.scale.z=.2;dor.position.set(-r*.3,r*.75,0);dor.rotation.z=.5;inner.add(dor);
-  const em=mat(0x111111);[1,-1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(r*.16,6,6),em);e.position.set(r*1.3,r*.18,s*r*.36);inner.add(e);});
-  g.userData={inner,tail};return g;
-}
-function shrimpModel(color,op){
-  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
-  const bm=mat(color,{transparent:true,opacity:op});
-  const b=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),bm);b.scale.set(2.3,.85,.8);inner.add(b);
-  const t=new THREE.Mesh(new THREE.ConeGeometry(.016,.04,6).rotateZ(-Math.PI/2),bm);t.position.x=-.065;t.scale.z=.4;inner.add(t);
-  const am=mat(0xc8735f);[1,-1].forEach(s=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,.09,3),am);a.rotation.z=-1.2;a.rotation.y=s*.4;a.position.set(.07,.02,s*.012);inner.add(a);});
-  g.userData={inner};return g;
-}
-function snailModel(shell,stripe){
-  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
-  const sm=mat(shell),fm=mat(0x8a8072);
-  const foot=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),fm);foot.scale.set(2,.35,.9);foot.position.y=.008;inner.add(foot);
-  const sh=new THREE.Mesh(new THREE.SphereGeometry(.042,12,10),sm);sh.position.set(-.012,.045,0);inner.add(sh);
-  const st=new THREE.Mesh(new THREE.TorusGeometry(.028,.007,6,16),mat(stripe));st.position.set(-.012,.05,0);inner.add(st);
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(.02,.05,10),sm);tip.position.set(-.03,.085,0);tip.rotation.z=.6;inner.add(tip);
-  g.userData={inner};return g;
-}
-function turtleModel(shellC,skinC,sz){
-  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);inner.scale.setScalar(sz||1);
-  const shell=new THREE.Mesh(new THREE.SphereGeometry(.07,16,8,0,Math.PI*2,0,Math.PI/2),mat(shellC));shell.scale.set(1.3,.65,1);shell.position.y=.02;inner.add(shell);
-  const plates=new THREE.Mesh(new THREE.TorusGeometry(.05,.006,6,20),mat(0x2f2e1a));plates.rotation.x=Math.PI/2;plates.position.y=.045;plates.scale.set(1.3,1,1);inner.add(plates);
-  const pl=new THREE.Mesh(new THREE.CylinderGeometry(.088,.088,.02,16),mat(0x6b5a3a));pl.scale.set(1.05,1,.8);pl.position.y=.018;inner.add(pl);
-  const skin=mat(skinC);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.025,10,8),skin);head.position.set(.12,.03,0);head.scale.set(1.3,1,1);inner.add(head);
-  [[.06,.06],[.06,-.06],[-.06,.06],[-.06,-.06]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),skin);l.position.set(x,.012,z*1.1);l.scale.set(1.4,.6,1);inner.add(l);});
-  const tl=new THREE.Mesh(new THREE.ConeGeometry(.01,.04,6).rotateZ(Math.PI/2),skin);tl.position.set(-.11,.015,0);inner.add(tl);
-  g.userData={inner};return g;
-}
-function lizardModel(bc,tc,spot,belly){
-  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const m=mat(bc),d=mat(tc);
-  const body=new THREE.Mesh(new THREE.SphereGeometry(.03,12,8),m);body.scale.set(2.3,.65,.9);body.position.y=.018;inner.add(body);
-  if(belly!=null){const b=new THREE.Mesh(new THREE.SphereGeometry(.029,12,8),mat(belly));b.scale.set(2.2,.4,.85);b.position.y=.01;inner.add(b);}
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.026,12,8),m);head.position.set(.075,.022,0);head.scale.set(1.3,.8,1);inner.add(head);
-  const tail=new THREE.Mesh(new THREE.ConeGeometry(.016,.14,8).rotateZ(Math.PI/2),d);tail.position.set(-.13,.016,0);inner.add(tail);
-  [[.035,.04],[.035,-.04],[-.035,.04],[-.035,-.04]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.04,4),m);l.position.set(x,.01,z);l.rotation.x=z>0?1.2:-1.2;inner.add(l);});
-  const em=mat(0x111111);[1,-1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.007,6,6),em);e.position.set(.09,.03,s*.017);inner.add(e);});
-  if(spot!=null){const sm=mat(spot);for(let i=0;i<10;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.006,6,4),sm);s.position.set(rnd(-.06,.05),.036,rnd(-.018,.018));inner.add(s);}}
-  g.userData={inner};return g;
-}
 function frogModel(bc=0x2a6fd6,sc=0x0d1530){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const m=mat(bc),k=mat(sc);
   const body=new THREE.Mesh(new THREE.SphereGeometry(.03,12,10),m);body.scale.set(1.25,.85,1);body.position.y=.025;inner.add(body);
@@ -1516,15 +1810,6 @@ function frogModel(bc=0x2a6fd6,sc=0x0d1530){
   [[.02,.028],[.02,-.028],[-.025,.03],[-.025,-.03]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),m);l.position.set(x,.008,z);l.scale.set(1.5,.5,1);inner.add(l);});
   [1,-1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.008,6,6),k);e.position.set(.03,.045,s*.015);inner.add(e);});
   g.userData={inner};return g;
-}
-function jellyModel(color,r){
-  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);
-  const bm=new THREE.MeshPhongMaterial({color,transparent:true,opacity:.45,shininess:90,side:THREE.DoubleSide,depthWrite:false});
-  const bell=new THREE.Mesh(new THREE.SphereGeometry(r,16,10,0,Math.PI*2,0,Math.PI/2),bm);bell.scale.y=.7;inner.add(bell);
-  const gon=new THREE.Mesh(new THREE.TorusGeometry(r*.35,r*.08,6,16),mat(0xf2b8c8,{transparent:true,opacity:.7}));gon.rotation.x=Math.PI/2;gon.position.y=r*.3;inner.add(gon);
-  const tm=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.5});
-  for(let i=0;i<10;i++){const a=i/10*6.28,t=new THREE.Mesh(new THREE.CylinderGeometry(.0015,.0015,r*2.2,3),tm);t.position.set(Math.cos(a)*r*.85,-r*1.1,Math.sin(a)*r*.85);inner.add(t);}
-  g.userData={inner,bell};return g;
 }
 function seahorseModel(bc=0xe0a43a,fc=0xf2c86a){
   const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const m=mat(bc);
@@ -1534,14 +1819,6 @@ function seahorseModel(bc=0xe0a43a,fc=0xf2c86a){
   const snout=new THREE.Mesh(new THREE.CylinderGeometry(.005,.006,.04,6),m);snout.rotation.z=Math.PI/2;snout.position.set(.03,.104,0);inner.add(snout);
   const fin=new THREE.Mesh(new THREE.CircleGeometry(.014,8),mat(fc,{side:THREE.DoubleSide,transparent:true,opacity:.8}));fin.position.set(-.018,.05,0);inner.add(fin);
   const em=mat(0x111111);[1,-1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.004,6,6),em);e.position.set(.01,.112,s*.012);inner.add(e);});
-  g.userData={inner};return g;
-}
-function crabModel(color,shell){
-  const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const m=mat(color);
-  const body=new THREE.Mesh(new THREE.SphereGeometry(.035,12,8),m);body.scale.set(1,.45,1.35);body.position.y=.03;inner.add(body);
-  for(let s=-1;s<=1;s+=2)for(let i=0;i<3;i++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.004,.003,.06,4),m);l.position.set(-.012+i*.014,.02,s*.05);l.rotation.x=s*1.0;inner.add(l);}
-  [1,-1].forEach(s=>{const c=new THREE.Mesh(new THREE.SphereGeometry(.014,8,6),m);c.scale.set(1.5,.8,1);c.position.set(.045,.028,s*.03);inner.add(c);});
-  if(shell){const sh=new THREE.Mesh(new THREE.ConeGeometry(.04,.08,10),mat(0xe8dcc0));sh.rotation.z=Math.PI/2;sh.position.set(-.05,.045,0);inner.add(sh);}
   g.userData={inner};return g;
 }
 function eelModel(bc=0xe8e2d2,sc=0x1a1a1a){
@@ -1562,30 +1839,28 @@ function swarmPoints(n,color,size,rad){
 }
 function decorModel(type){
   const g=new THREE.Group();
-  if(type==='stone'){const ms=[mat(0x6b665e),mat(0x8f8578),mat(0x56514a)];[[0,0,.08],[.1,.03,.055],[-.07,.05,.05],[.02,-.09,.045]].forEach(([x,z,s],i)=>{const r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),ms[i%3]);r.position.set(x,s*.45,z);r.scale.y=.7;r.rotation.y=i;g.add(r);});}
-  else if(type==='rockmtn'){const ms=[mat(0x7d786f),mat(0x8d877c),mat(0x6a655d)],moss=mat(0x4f7d2e);
-    [[0,0,0,.2],[.08,.16,.03,.14],[-.03,.3,-.02,.1],[.02,.42,.01,.065],[-.14,.05,.06,.1],[.15,.04,-.08,.09]].forEach(([x,y,z,s],i)=>{const r=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),ms[i%3]);r.position.set(x,y+s*.5,z);r.scale.set(1,.85,1);r.rotation.set(i,i*2,0);g.add(r);});
-    for(let i=0;i<10;i++){const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.025,0),moss);s.position.set(rnd(-.12,.12),rnd(.1,.4),rnd(-.08,.08));g.add(s);}}
-  else if(type==='bridge'){const wood=mat(0x8a5a35),red=mat(0x9b3b2a);const R=.22,Nn=11;
+  if(type==='stone')g.add(baked([[0,0,.085,0x7a756c],[.105,.03,.058,0x9a9082],[-.075,.05,.052,0x635e56],[.02,-.09,.046,0x8a7f70],[-.05,-.07,.026,0x9a9082]].map(([x,z,r,c])=>rockPart(r,[x,r*.42,z],c,{sy:.72})),{},true));
+  else if(type==='rockmtn')g.add(baked([[0,0,0,.2],[.09,.15,.03,.145],[-.04,.29,-.02,.108],[.02,.41,.01,.07],[-.15,.03,.06,.11],[.16,.03,-.08,.095],[.05,.02,.15,.075],[-.09,.16,-.07,.09]].map(([x,y,z,r],i)=>rockPart(r,[x,y+r*.5,z],[0x8d877c,0x9b9486,0x746e65][i%3],{moss:1,sy:.95})),{},true));
+  else if(type==='bridge'){const wood=mat(0x8a5a35,{grain:1}),red=mat(0xa83f2c,{shine:30});const R=.22,Nn=11;
     for(let i=0;i<Nn;i++){const a=Math.PI*(i+.5)/Nn,pl=new THREE.Mesh(new THREE.BoxGeometry(.045,.012,.16),wood);pl.position.set(-Math.cos(a)*R,Math.sin(a)*R*.55,0);pl.rotation.z=-Math.atan2(Math.cos(a)*.55,Math.sin(a));g.add(pl);}
     [-.085,.085].forEach(z=>{const pts=[];for(let i=0;i<=16;i++){const a=Math.PI*i/16;pts.push(new THREE.Vector3(-Math.cos(a)*R,Math.sin(a)*R*.55+.06,z));}
       g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.007,5,false),red));
       for(let i=1;i<16;i+=3){const a=Math.PI*i/16,p=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.06,4),red);p.position.set(-Math.cos(a)*R,Math.sin(a)*R*.55+.03,z);g.add(p);}});}
-  else if(type==='driftwood'){const m=mat(0x5b3a22),m2=mat(0x6e4a2e);
+  else if(type==='driftwood'){const m=mat(0x6b4629,{grain:1}),m2=mat(0x7a5434,{grain:1});
     const main=new THREE.CatmullRomCurve3([new THREE.Vector3(-.25,.02,0),new THREE.Vector3(-.08,.07,.03),new THREE.Vector3(.08,.16,-.02),new THREE.Vector3(.2,.32,.03)]);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(main,20,.03,7,false),m));
     [[0,.11,0,.18,.3,.12],[.1,.2,0,0,.36,-.1],[-.15,.05,0,-.28,.15,.1]].forEach(([a,b,c,d,e,f],i)=>{const cv=new THREE.CatmullRomCurve3([new THREE.Vector3(a,b,c),new THREE.Vector3((a+d)/2,(b+e)/2+.03,(c+f)/2),new THREE.Vector3(d,e,f)]);g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,10,.014-i*.002,5,false),m2));});}
   return g;
 }
 function subModel(it){
-  const [y0,y1]=J.subs[it.uid]||[0,.001],g=new THREE.Group(),m=mat(CAT[it.type].color);
+  const [y0,y1]=J.subs[it.uid]||[0,.001],g=new THREE.Group(),m=mat(CAT[it.type].color,{grain:1});
   if(J.box){const b=new THREE.Mesh(new THREE.BoxGeometry(2*J.R*.985,y1-y0,2*J.R*.985),m);b.position.y=(y0+y1)/2;g.add(b);}
   else{const pts=[new THREE.Vector2(0,y0),new THREE.Vector2(rAt(y0)*.985,y0)];J.pts.forEach(p=>{const y=p.y*J.H;if(y>y0&&y<y1)pts.push(new THREE.Vector2(p.x*J.R*.985,y));});
     pts.push(new THREE.Vector2(rAt(y1)*.985,y1),new THREE.Vector2(0,y1));g.add(new THREE.Mesh(new THREE.LatheGeometry(pts,56),m));}
   if(Math.abs(y1-J.sTop)<1e-6&&!(it.type==='soil'&&J.terrain)){
-    const n=it.type==='gravel'?40:it.type==='soil'?16:10;
-    const ms=it.type==='soil'?[mat(0x3e2b1f),mat(0x6a4a2c)]:it.type==='gravel'?[mat(0x6b665e),mat(0xa39b8e),mat(0x56514a)]:[mat(0xb9a379),mat(0x8f8578)];
-    for(let i=0;i<n;i++){const [x,z]=randIn(y1,.88),s=(it.type==='gravel'?rnd(.02,.035):rnd(.012,.03))*J.k,p=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),ms[i%ms.length]);p.scale.y=.5;p.position.set(x,y1+s*.2,z);g.add(p);}
+    const n=it.type==='gravel'?70:it.type==='soil'?18:14,ps=[];
+    const ms=it.type==='soil'?[0x3e2b1f,0x6a4a2c]:it.type==='gravel'?[0x6b665e,0xa39b8e,0x56514a,0x8a7a66]:[0xb9a379,0x8f8578,0xe0d3b4];
+    for(let i=0;i<n;i++){const [x,z]=randIn(y1,.88),s=(it.type==='gravel'?rnd(.02,.035):rnd(.012,.03))*J.k,c=ms[i%ms.length];ps.push(rockPart(s*rnd(.7,1.1),[x,y1+s*.15,z],c,{sy:.6}));}g.add(baked(ps,{},true));
   }
   return g;
 }
@@ -1607,9 +1882,9 @@ function itemModel(it){
   else if(t==='hornwort')g=plantStem(C.color,new THREE.ConeGeometry(.006,.12,3).translate(0,.06,0),7,.055,1.05,wH);
   else if(t==='elodea')g=plantStem(C.color,new THREE.PlaneGeometry(.018,.07).translate(0,.035,0),4,.045,.9,wH);
   else if(t==='vallis')g=blades(C.color,7,wH*.85,.03,.22);
-  else if(t==='javafern'){g=fronds(C.color,6,.22,.06,.25);const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.07,0),mat(0x6d6a63));r.scale.y=.6;r.position.y=.03;g.add(r);}
-  else if(t==='moss'){g=clump(['#3d6b25','#4f7d2e','#2f5a1d'],26,.16,.055,.12);const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.12,0),mat(0x6d6a63));r.scale.set(1.3,.6,1);r.position.y=.03;g.add(r);}
-  else if(t==='marimo'){g=new THREE.Group();const s=new THREE.Mesh(new THREE.IcosahedronGeometry(.07,2),mat(C.color));s.position.y=.07;g.add(s);g.userData.top=.14;}
+  else if(t==='javafern'){g=fronds(C.color,6,.22,.06,.25);g.add(baked([rockPart(.075,[0,.03,0],0x7d786f,{sy:.65})],{},true));}
+  else if(t==='moss'){g=clump(['#4a7d2d','#5b9036','#3a6b24'],44,.16,.042,.13);g.add(baked([rockPart(.14,[0,.03,0],0x7d786f,{sy:.55})],{},true));}
+  else if(t==='marimo'){g=clump(['#4f8a3a','#3f7a30','#5f9a44'],1,.001,.01,.01);const ps=[];for(let i=0;i<150;i++){const y=1-2*(i+.5)/150,a=i*2.4,q=Math.sqrt(1-y*y);ps.push({g:new THREE.ConeGeometry(.009,.026,4),p:[Math.cos(a)*q*.062,.07+y*.062,Math.sin(a)*q*.062],r:[0,-a,Math.acos(y)*-1,'YXZ'],c:shade('#2f5a22','#79b356',.14,.15)});}ps.push({g:new THREE.IcosahedronGeometry(.062,2),p:[0,.07,0],c:shade('#2a5020','#4f8a3a',.14)});g.add(baked(ps));g.userData.top=.14;}
   else if(t==='lotus'){g=new THREE.Group();const top=wG!=null?wG-J.sTop:J.H*.4,sm=mat(0x5f7d2a),lm=mat(0x4f8f3a,{side:THREE.DoubleSide}),pk=mat(variantOf(it).c,{side:THREE.DoubleSide}),yl=mat(0xf2d35a);
     for(let i=0;i<5;i++){const a=rnd(0,6.28),r=rnd(.05,.22),up=i<2?rnd(.08,.2):0,h=top+up,x=Math.cos(a)*r,z=Math.sin(a)*r;
       g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(x*.4,h*.5,z*.4),new THREE.Vector3(x,h,z)]),10,.007,5,false),sm));
@@ -1619,21 +1894,20 @@ function itemModel(it){
     for(let i=0;i<9;i++){const p=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),pk);p.scale.set(.45,1,.2);const a=i/9*6.28;p.position.set(Math.cos(a)*.025,.03,Math.sin(a)*.025);p.rotation.set(Math.sin(a)*.5,-a,Math.cos(a)*-.5);fl.add(p);}
     const pod=new THREE.Mesh(new THREE.CylinderGeometry(.015,.01,.02,10),yl);pod.position.y=.03;fl.add(pod);g.add(fl);g.userData.top=fh;}
   else if(t==='caulerpa')g=clump(['#4fa04a','#6abf5a','#3f8a3a'],34,.15,.03,.14);
-  else if(t==='softcoral'){const v=variantOf(it);g=new THREE.Group();const bm=mat(v.c),pm=mat(v.p);
+  else if(t==='softcoral'){const v=variantOf(it);g=new THREE.Group();const bm=mat(v.c,{grain:1});
     const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.045,.06,.09,10),bm);trunk.position.y=.045;g.add(trunk);
     const cap=new THREE.Mesh(new THREE.SphereGeometry(.11,14,8,0,Math.PI*2,0,Math.PI/2),bm);cap.scale.y=.45;cap.position.y=.09;g.add(cap);
-    g.userData.blades=[];for(let i=0;i<46;i++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*.1,p=new THREE.Mesh(new THREE.CylinderGeometry(.004,.003,.028,4),pm);p.position.set(Math.cos(a)*r,.09+.05*(1-r/.11)+.012,Math.sin(a)*r);p.userData.ph=rnd(0,6);g.add(p);g.userData.blades.push(p);}
+    const ts=[];for(let i=0;i<130;i++){const a=i*2.4,r=Math.sqrt(i/130)*.105,l=rnd(.028,.042);ts.push(tentacle(l,.0045,v.p,lighter(v.p,.5),[Math.cos(a)*r,.09+.05*Math.sqrt(Math.max(0,1-r*r/.0121)),Math.sin(a)*r],[Math.sin(a)*r*7,0,-Math.cos(a)*r*7]));}g.add(baked(ts,{sway:.45}));
     g.userData.top=.17;}
   else if(t==='mushroom'){const v=variantOf(it);g=new THREE.Group();const dm=mat(v.c),cm=mat(v.p);
     for(let i=0;i<5;i++){const a=i/5*6.28+rnd(-.3,.3),r=i?rnd(.04,.09):0,s=rnd(.032,.048),d=new THREE.Group();
       const disc=new THREE.Mesh(new THREE.CylinderGeometry(s,s*.8,.012,14),dm);d.add(disc);const dot=new THREE.Mesh(new THREE.CircleGeometry(s*.25,10),cm);dot.rotation.x=-Math.PI/2;dot.position.y=.0065;d.add(dot);
       d.position.set(Math.cos(a)*r,.015+rnd(0,.02),Math.sin(a)*r);d.rotation.set(rnd(-.4,.4),0,rnd(-.4,.4));g.add(d);}
     g.userData.top=.06;}
-  else if(t==='anemone'){const v=variantOf(it);g=new THREE.Group();const cm=mat(v.c),tm=mat(v.p);
-    const col=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.05,12),cm);col.position.y=.025;g.add(col);g.userData.blades=[];
-    for(let i=0;i<34;i++){const a=i/34*6.28+rnd(-.1,.1),r=rnd(.01,.05),len=rnd(.06,.09),tc=new THREE.Group();
-      const tn=new THREE.Mesh(new THREE.CylinderGeometry(.004,.007,len,5),cm);tn.position.y=len/2;tc.add(tn);const tip=new THREE.Mesh(new THREE.SphereGeometry(.007,6,4),tm);tip.position.y=len;tc.add(tip);
-      tc.position.set(Math.cos(a)*r,.05,Math.sin(a)*r);tc.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);tc.userData.ph=rnd(0,6);g.add(tc);g.userData.blades.push(tc);}
+  else if(t==='anemone'){const v=variantOf(it);g=new THREE.Group();const cm=mat(v.c),ts=[];
+    const col=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.05,12),cm);col.position.y=.025;g.add(col);
+    for(let i=0;i<72;i++){const a=i*2.4,q=Math.sqrt(i/72),r=.008+q*.045,len=rnd(.065,.1),b=.15+q*.95,p=[Math.cos(a)*r,.05,Math.sin(a)*r],rt=[Math.sin(a)*b,0,-Math.cos(a)*b],e=new THREE.Vector3(0,len,0).applyEuler(new THREE.Euler(...rt));ts.push(tentacle(len,.0065,v.c,lighter(v.c,.3),p,rt),{g:new THREE.SphereGeometry(.0068,8,6),p:[p[0]+e.x,p[1]+e.y,p[2]+e.z],c:v.p});}
+    g.add(baked(ts,{sway:1.6}));
     g.userData.top=.14;}
   else if(t==='bubble'){const v=variantOf(it);g=new THREE.Group();const bm=new THREE.MeshPhongMaterial({color:v.c,shininess:120,specular:0xffffff,transparent:true,opacity:.92});
     for(let i=0;i<9;i++){const r=rnd(.012,.026),b=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),bm);const a=rnd(0,6.28),d=rnd(0,.05);b.position.set(Math.cos(a)*d,r+rnd(0,.02),Math.sin(a)*d);g.add(b);}
@@ -1642,21 +1916,20 @@ function itemModel(it){
   else if(t==='redalgae'){const v=variantOf(it);g=clump(v.cs,40,.16,.028,.16);}
   else if(t==='duckweed'){g=new THREE.Group();const m=mat(C.color,{side:THREE.DoubleSide});
     for(let i=0;i<14;i++){const l=new THREE.Mesh(new THREE.CircleGeometry(rnd(.025,.04),10),m);l.rotation.x=-Math.PI/2;const a=rnd(0,6.28),r=rnd(0,.2);l.position.set(Math.cos(a)*r,.004,Math.sin(a)*r);g.add(l);}g.userData.top=0;}
-  else if(t==='fern')g=fronds(C.color,9,.32,.07,.5);
-  else if(t==='cmoss')g=clump(['#5aa03a','#6db246','#4a8a2e'],46,.3,.05,.05);
+  else if(t==='fern')g=fernModel(C.color,11,.42);
+  else if(t==='cmoss')g=clump(['#5aa03a','#6db246','#4a8a2e'],80,.3,.038,.05);
   else if(t==='pothos'){g=new THREE.Group();const h=clamp(J.H*.55,.4,2),pts=[];for(let i=0;i<=6;i++){const tt=i/6;pts.push(new THREE.Vector3(Math.sin(tt*5)*.08,tt*h,Math.cos(tt*4)*.06));}
     const cv=new THREE.CatmullRomCurve3(pts);g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,30,.008,5,false),mat(0x5f7d2a)));
     const lm=mat(C.color,{side:THREE.DoubleSide});for(let i=1;i<14;i++){const p=cv.getPoint(i/14),lf=new THREE.Mesh(new THREE.CircleGeometry(.045,10),lm);lf.scale.set(.75,1,1);lf.position.copy(p);lf.rotation.set(rnd(-.6,.6),i*1.9,rnd(-.4,.4));lf.translateX(.04);g.add(lf);}
     g.userData.top=h;}
   else if(t==='bromeliad'){g=fronds('#3f7d35',10,.2,.04,.6);g.add(fronds(variantOf(it).c,5,.09,.03,.4));}
   else if(t==='fittonia')g=clump(variantOf(it).cs,30,.13,.04,.1);
-  else if(t==='guppy'){const v=variantOf(it);g=fishModel(v.b,v.f,.055,false);}
+  else if(t==='guppy'){const v=variantOf(it);g=fishModel(v.b,v.f,.055,false,false,'guppy');}
   else if(t==='medaka'){const v=variantOf(it);g=fishModel(v.b,v.f,.045,true);}
-  else if(t==='minnow'){const v=variantOf(it);g=fishModel(v.b,v.f,.05,true);}
+  else if(t==='minnow'){const v=variantOf(it);g=fishModel(v.b,v.f,.05,true,false,'minnow');}
   else if(t==='betta'){const v=variantOf(it);g=fishModel(v.b,v.f,.055,false,true);}
-  else if(t==='pleco'){const v=variantOf(it);g=fishModel(v.b,v.f,.06,false);}
-  else if(t==='clown'){const v=variantOf(it);g=fishModel(v.b,v.f,.045,false);const inn=g.userData.inner||g.children[0],sm=mat(v.st);
-    [.055,0,-.05].forEach((x,i)=>{const r=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),sm);r.scale.set(.09,i===1?.8:.72,.55);r.position.x=x;inn.add(r);});}
+  else if(t==='pleco'){const v=variantOf(it);g=fishModel(v.b,v.f,.06,false,false,'pleco');}
+  else if(t==='clown'){const v=variantOf(it);g=fishModel(v.b,v.f,.045,false,false,'clown',v);}
   else if(t==='shrimp')g=shrimpModel(variantOf(it).c,.92);
   else if(t==='amano')g=shrimpModel(0xb9b2a0,.6);
   else if(t==='snail'||t==='nerite'){const v=variantOf(it);g=snailModel(v.c,v.s);}
@@ -1682,7 +1955,7 @@ function itemModel(it){
 function buildItem(it){
   const k=CAT[it.type].kind,g=itemModel(it);
   if(k==='animal'){const b=new THREE.Box3().setFromObject(g);g.userData.br=b.isEmpty()?.05:Math.max(Math.abs(b.min.x),Math.abs(b.max.x),Math.abs(b.min.z),Math.abs(b.max.z))||.05;}
-  g.userData.uid=it.uid;it.g=g;world.add(g);
+  g.userData.uid=it.uid;it.g=g;world.add(g);shadows(g,k!=='sub',true);
   it.m={p:new THREE.Vector3(),v:new THREE.Vector3(),tgt:new THREE.Vector3(),prev:new THREE.Vector3(),tt:0,spd:.05,hd:rnd(0,6.28),ph:rnd(0,6),hop:0,h0:new THREE.Vector3()};
   placeItem(it);
 }
@@ -1758,7 +2031,7 @@ function makeBolt(){
 }
 
 /* ---- 鏡頭 & 拖動 ---- */
-const cam={theta:.6,phi:1.15,dist:6,target:new THREE.Vector3(0,1,0),idle:0};
+const cam={theta:.6,phi:1.24,dist:6,target:new THREE.Vector3(0,1,0),idle:0};
 /* 鏡頭跟生物：follow＝以佢為中心（照樣可以轉同縮放）；pov＝第一視角（拖動望四周） */
 const camF={mode:null,it:null,yaw:0,pitch:0,dir:new THREE.Vector3(1,0,0),saved:null};
 const camMin=()=>camF.mode==='follow'?J.H*.2:J.H*1.1;
@@ -1806,13 +2079,15 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
   if(S.build&&buildTool!=='view'&&ptrs.size===1&&e.button===0){painting=true;drag=null;paintEv(e);return;}
   if(S.build&&e.button!==0)drag=null;
   if(painting&&ptrs.size>1){painting=false;}
+  if(ptrs.size===1&&jugHit(e)){drag={jug:true,moved:true};return;}
   if(ptrs.size===1){const it=hitItem(e,draggable);drag=it?{it,moved:false}:null;}else drag=null;
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);mid0={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 /* 觸控：平板直向嘅 canvas 係 touch-action:pan-y，單指上下掃會捲成版（手機版成頁唔使捲，所以係 none）；砌缸、兩隻手指、或者拖緊裝飾／植物先鎖住唔俾捲 */
-canvas.addEventListener('touchstart',e=>{const t=e.touches[0];if(S.build||e.touches.length>1||(t&&hitItem(t,draggable)))e.preventDefault();},{passive:false});
+canvas.addEventListener('touchstart',e=>{const t=e.touches[0];if(S.build||e.touches.length>1||(t&&(jugHit(t)||hitItem(t,draggable))))e.preventDefault();},{passive:false});
 canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
   if(painting&&ptrs.size===1){paintEv(e);p.x=e.clientX;p.y=e.clientY;cam.idle=0;return;}
+  if(drag&&drag.jug){jugMove(e);p.x=e.clientX;p.y=e.clientY;cam.idle=0;return;}
   if(drag&&ptrs.size===1){
     if(Math.hypot(e.clientX-downXY.x,e.clientY-downXY.y)>6){drag.moved=true;downXY.moved=true;}
     if(drag.moved){setRay(e);dragPlane.constant=-J.sTop;if(ray.ray.intersectPlane(dragPlane,hitP)){hitP.y=J.sTop;clampIn(hitP,.86);setFloorPos(drag.it,hitP.x,hitP.z);}}
@@ -1825,11 +2100,12 @@ canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)re
   if(downXY&&Math.hypot(e.clientX-downXY.x,e.clientY-downXY.y)>6)downXY.moved=true;cam.idle=0;});
 const up=e=>{
   if(painting||(S.build&&terraTouched)){painting=false;terraTouched=false;ptrs.delete(e.pointerId);if(ptrs.size<2){pinch0=0;mid0=null;}if(!ptrs.size)downXY=null;buildJar({keepCam:true});renderCatalog();renderMeters();save();return;}
+  if(drag&&drag.jug){drag=null;ptrs.delete(e.pointerId);downXY=null;return;}
   if(drag&&ptrs.size===1){const it=drag.it,moved=drag.moved;drag=null;ptrs.delete(e.pointerId);downXY=null;if(moved){if(S.sel===it)renderEditor();save();}select(it,e);return;}
   if(downXY&&!downXY.moved&&ptrs.size===1)pick(e);ptrs.delete(e.pointerId);if(ptrs.size<2){pinch0=0;mid0=null;}if(!ptrs.size)downXY=null;};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);downXY=null;drag=null;if(painting){painting=false;buildJar({keepCam:true});}mid0=null;pinch0=0;});
 canvas.addEventListener('wheel',e=>{e.preventDefault();cam.dist=clamp(cam.dist*(1+e.deltaY*.001),camMin(),J.H*6);cam.idle=0;},{passive:false});
-function pick(e){const it=hitItem(e,i=>CAT[i.type].kind!=='microbe');if(it)select(it,e);else closePop();}
+function pick(e){if(jugTap(e))return;const it=hitItem(e,i=>CAT[i.type].kind!=='microbe');if(it)select(it,e);else closePop();}
 
 
 /* ---- 每格動畫 ---- */
@@ -1846,19 +2122,24 @@ function clownHome(m){const an=S.items.find(i=>i.alive&&i.type==='anemone'&&i.g)
   m.tgt.set(p.x+Math.cos(a)*r,clamp(p.y+rnd(.06,.22),p.y+.04,J.waterTop-.06),p.z+Math.sin(a)*r);return true;}
 function swimTarget(m,lo,hi){const p=waterPoint(.06);if(!p){m.tgt.copy(m.p);return;}const gy=groundY(p[0],p[1]),a=gy+(lo??.08),b=Math.max(a,J.waterTop-(hi??.06));m.tgt.set(p[0],rnd(a,b),p[1]);}
 const SWIMMERS=['swim','swarm','jelly','seahorse','aqturtle'],BOTTOM=['crawl','pleco','crab'];
+/* 小魚嘅「主意」：有飼料就衝去食；同類會結伴。回傳速度倍數 */
+function fishMind(it,m,dt){
+  let best=null,bd=.9*J.k;if(it.satiety<.98||m.eat>0)for(const f of flakes)if(f.visible){const d=f.position.distanceTo(m.p);if(d<bd){bd=d;best=f;}}
+  if(best){m.tgt.copy(best.position);m.tt=.6;if(bd<.05){best.visible=false;m.eat=1;}return 1.9;}m.eat=0;
+  if(['minnow','medaka','guppy'].includes(it.type)&&Math.random()<dt*.5){const mates=S.items.filter(o=>o!==it&&o.alive&&o.type===it.type&&o.m&&!o.fx);if(mates.length){const q=mates[mates.length*Math.random()|0].m;m.tgt.copy(q.tgt).add(new THREE.Vector3(rnd(-.14,.14),rnd(-.08,.08),rnd(-.14,.14)));clampIn(m.tgt,.85);if(J.waterTop!=null)m.tgt.y=clamp(m.tgt.y,groundY(m.tgt.x,m.tgt.z)+.05,J.waterTop-.06);m.tt=rnd(2,4);}}
+  return 1;}
 function animate(dt,hf){
   if(terraDirty){terraDirty=false;buildTerraMesh();}if(S.build)cam.idle=0;
   tAll+=dt;const lv=S.build?(S.buildDay?1:0):viewLight==='day'?1:viewLight==='night'?0:lightLevel(hf),w=S.build?WX.sunny:(WX[S.wx]||WX.cloudy),c=S.c,wL=wLOf(S);
   flash=Math.max(0,flash-dt*3);boltT=Math.max(0,boltT-dt);bolt.visible=boltT>0;
   if(w.bolt&&Math.random()<dt*.35){flash=1;boltT=.18;makeBolt();}
   dayCol.copy(cDay).lerp(cGray,(1-w.light)*.85);
-  cBg.copy(cNight).lerp(dayCol,lv).lerp(cWhite,flash*.7);renderer.setClearColor(cBg);
+  cBg.copy(cNight).lerp(dayCol,lv).lerp(cWhite,flash*.7);
   const wl=(.35+.65*w.light)*Math.min(1.1,regionOf(S).light);
-  sun.intensity=(.12+.88*lv)*wl+flash*1.5;hemi.intensity=(.25+.45*lv)*(.6+.4*w.light)+flash;fill.intensity=.35-.1*lv;
+  sun.intensity=(.1+.72*lv)*wl+flash*1.5;hemi.intensity=(.25+.33*lv)*(.6+.4*w.light)+flash;fill.intensity=.35-.17*lv;
   lampMat.color.setHex(lv>.5?0xfff1bf:0x2a2f33);
   if(w.fog||w.sand){if(!scene.fog)scene.fog=new THREE.Fog(cBg.getHex(),4,14);scene.fog.color.copy(cBg);if(w.sand)scene.fog.color.lerp(sandC,.6);scene.fog.near=J.H*(w.sand?.9:1.2);scene.fog.far=J.H*(w.sand?4.5:6);}else scene.fog=null;
-  if(w.sand)renderer.setClearColor(cBg.clone().lerp(sandC,.5));
-  const pOn=!!(w.rain||w.snow||w.sand);rainLines.visible=pOn;
+    const pOn=!!(w.rain||w.snow||w.sand);rainLines.visible=pOn;
   if(pOn){const arr=rainGeo.attributes.position.array,n=Math.round(RAIN_N*(w.rain>1||w.sand?1:.6)),sp=w.snow?.12:w.sand?.25:1;
     rainLines.material.color.setHex(w.snow?0xffffff:w.sand?0xc9a46a:0xaac4d6);rainLines.material.opacity=w.snow?.9:.55;
     for(let i=0;i<RAIN_N;i++){const d=rainDrops[i];if(!d)continue;
@@ -1889,8 +2170,6 @@ function animate(dt,hf){
     }
     if(it.fx&&fxItem(it,dt))continue;
     if(k==='plant'){
-      if(it.type==='hornwort'||it.type==='elodea')g.rotation.z=Math.sin(tAll*.7+m.ph)*.04;
-      if(g.userData.blades)g.userData.blades.forEach(b=>{b.rotation.z=Math.sin(tAll*.8+b.userData.ph)*(isWater(it)?.07:.03);});
       if(it.type==='duckweed'){g.position.x+=Math.sin(tAll*.2+m.ph)*dt*.01;g.position.z+=Math.cos(tAll*.17+m.ph)*dt*.01;g.visible=wt!=null;if(wt!=null)g.position.y=wt;}
       if(isWater(it)&&!C.floating&&Math.random()<it.lastProd*lv*2.2*vis*dt)bubbleAt(g.position.x+rnd(-.08,.08),g.position.y+rnd(.1,1)*(g.userData.top||.2),g.position.z+rnd(-.08,.08),rnd(.008,.016));
       continue;
@@ -1898,7 +2177,10 @@ function animate(dt,hf){
     if(k!=='animal')continue;
     const mv=C.move,p=it.params,u=g.userData,hb=.5+.5*it.health,hab=C.hab,BR=Math.min(.25,(u.br||.05)*(g.scale.x||1))+.006;
     if(it.age!=null)g.scale.setScalar(.45+.55*clamp(it.age/4,0,1));
-    m.prev.copy(m.p);
+    m.prev.copy(m.p);const v0=m.v.length();
+    if(u.swim)u.swim.w-=dt*(2.2+v0*(mv==='swim'?52:90))*(mv==='hop'?1.5:1);
+    if(u.pec)for(const f of u.pec)f.rotation.y=f.userData.s*(.55+.4*Math.sin(tAll*7+m.ph));
+    if(u.legs)for(const l of u.legs)l.rotation.y=l.userData.ry+Math.sin(tAll*(mv==='crab'?16:9)+l.userData.ph)*clamp(v0*14,0,.6);
     // 攻擊：追住目標；俾人攻擊：走快啲
     if(it.chaseT>0){it.chaseT-=dt;if(it.chase&&it.chase.alive&&it.chase.m){m.tgt.copy(it.chase.m.p);m.tt=Math.max(m.tt,.5);m.hd=Math.atan2(it.chase.m.p.z-m.p.z,it.chase.m.p.x-m.p.x);}else it.chaseT=0;}
     let boost=1;if(it.fleeT>0){it.fleeT-=dt;boost*=1.7;}if(it.chaseT>0)boost*=1.6;
@@ -1913,8 +2195,8 @@ function animate(dt,hf){
     if(mv==='swim'){
       m.tt-=dt;if(m.tt<=0||m.p.distanceTo(m.tgt)<.08){if(!(it.type==='clown'&&clownHome(m)))swimTarget(m);m.tt=rnd(2.5,6);}
       if(oc<p.o2Min+.6){m.tgt.y=wt-.07;}
-      steer(m,(it.stress?.14:.24)*hb,dt,1.6);
-      u.tail.rotation.y=Math.sin(tAll*(8+m.v.length()*30)+m.ph)*.45;
+      const fk=fishMind(it,m,dt),bg=.72+.5*Math.max(0,Math.sin(tAll*1.1+m.ph*3)); // 一下快一下慢，似真魚咁滑行
+      steer(m,(it.stress?.14:.24)*hb*bg*fk,dt,fk>1?3.2:1.5);
     } else if(mv==='aqturtle'&&(m.onLand||(lv>.5&&Math.random()<dt*.08&&hasLand()))){
       // 有陸地時：日頭會爬上岸曬背，夜晚落返水
       if(!m.onLand){const q=landPoint();m.tgt.set(q[0],groundY(q[0],q[1])+.006,q[1]);m.onLand=true;m.tt=rnd(8,16);}
@@ -1928,7 +2210,7 @@ function animate(dt,hf){
     } else if(mv==='jelly'||mv==='seahorse'){
       m.tt-=dt;if(m.tt<=0||m.p.distanceTo(m.tgt)<.05){swimTarget(m,.15,.08);m.tt=rnd(5,10);}
       steer(m,(mv==='jelly'?.03:.04)*hb,dt,.8);
-      if(u.bell){const s=1+.18*Math.sin(tAll*3+m.ph);u.bell.scale.set(s,.7/s,s);}
+      if(u.bell){const q=Math.sin(tAll*2.6+m.ph),s=1+.17*q;u.bell.scale.set(s,.7/s,s);m.v.y+=Math.max(0,-q)*dt*.05;u.inner.rotation.z=Math.sin(tAll*.5+m.ph)*.18;}
       if(mv==='seahorse')m.v.y+=Math.sin(tAll*1.5+m.ph)*.004;
     } else if(mv==='swarm'){
       m.tt-=dt;if(m.tt<=0){swimTarget(m,.15,.12);m.tt=rnd(4,8);}
@@ -1944,7 +2226,6 @@ function animate(dt,hf){
       m.tt-=dt;if(m.tt<=0){m.tt=rnd(1,5);m.spd=Math.random()<.3?0:(mv==='crawl'?.02:mv==='crab'?.03:.04);}
       m.hd+=rnd(-1,1)*dt*.8;if(edgeFrac(m.p)>.8)m.hd=Math.atan2(-m.p.z,-m.p.x)+rnd(-.3,.3);
       const s=(m.spd??.02)*hb;m.v.set(Math.cos(m.hd)*s,0,Math.sin(m.hd)*s);
-      if(mv==='pleco')u.tail.rotation.y=Math.sin(tAll*4+m.ph)*.2;
     } else if(mv==='spring'){
       const arr=g.geometry.attributes.position.array,off=u.off;
       off.forEach((o,i)=>{if(Math.random()<dt*.6){o.x+=rnd(-.08,.08);o.z+=rnd(-.08,.08);}if(Math.hypot(o.x,o.z)>.25){o.x*=.9;o.z*=.9;}arr[i*3]=o.x;arr[i*3+1]=Math.abs(Math.sin(tAll*3+i))*.006;arr[i*3+2]=o.z;});
@@ -2005,15 +2286,18 @@ function animate(dt,hf){
   poops.forEach(p=>{if(!p.visible)return;p.userData.age+=dt;const gy=groundY(p.position.x,p.position.z);if(p.position.y>gy+.01)p.position.y-=dt*.08;if(p.userData.age>25)p.visible=false;});
   const want=wt!=null?Math.ceil(c.flake*8):0;let shown=0;
   flakes.forEach(f=>{if(!f.visible)return;shown++;if(shown>want){f.visible=false;return;}if(f.position.y>groundY(f.position.x,f.position.z)+.01){f.position.y-=f.userData.vy*dt;f.rotation.z+=dt;f.position.x+=Math.sin(tAll+f.id)*dt*.02;}});
-  if(S.sel&&S.sel.alive&&S.sel.g&&camF.mode!=='pov'){const it=S.sel,k=CAT[it.type].kind;ring.visible=true;
+  if(S.sel&&S.sel.alive&&S.sel.g&&!camF.mode){const it=S.sel,k=CAT[it.type].kind;ring.visible=true;
     if(k==='animal'){ring.position.copy(it.m.p);ring.scale.setScalar(['amph','aqturtle'].includes(CAT[it.type].move)?.14:.1);}
     else if(k==='microbe'||k==='sub'){ring.position.set(0,J.sTop+.02,0);ring.scale.setScalar(floorR()*.7);}
     else{ring.position.set(it.g.position.x,it.g.position.y+.02,it.g.position.z);ring.scale.setScalar(k==='decor'?.25*it.params.size*J.k:it.type==='duckweed'?.26:.16);}
     ring.material.opacity=.55+.35*Math.sin(tAll*4);} else ring.visible=false;
   if(!ptrs.size&&!S.build){cam.idle+=dt;if(cam.idle>4&&!matchMedia('(prefers-reduced-motion: reduce)').matches)cam.theta+=dt*.06;}
   if(!camTrack(dt))updateCam();
+  envFrame(dt,lv,w);
 }
-function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix();}
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);
+  if(w&&h)camera.setViewOffset(w,h,inset.r/2,(inset.b-inset.t)/2,w,h);camera.updateProjectionMatrix();
+  if(J.maxR&&!camF.mode){const z=clamp(cam.dist/(cam.fit||cam.dist),.4,2.5);fitCam(J.maxR);cam.dist*=z;}} // 畫面大細變咗：重新入鏡，保留用戶放大咗幾多
 new ResizeObserver(resize).observe(canvas);
 
 /* ================= 自己砌缸：地形高度圖 =================
@@ -2066,7 +2350,7 @@ function buildTerraMesh(){
   if(!S.terra)return;
   const Rf=floorR()*.985,pos=[],col=[],idx=[],ring=[],fl=J.floor,c=new THREE.Color(),moss=new THREE.Color(0x4f6b2e),wet=new THREE.Color(0x3e2b1f);
   const vtx=(x,z,y)=>{pos.push(x,y,z);return pos.length/3-1;};
-  const colorAt=(x,z,y,top)=>{const m=top?terraM(x,z):3;c.setHex(TCOL[m]);if(!top)c.multiplyScalar(.75);
+  const colorAt=(x,z,y,top)=>{const m=terraM(x,z)||3;c.setHex(TCOL[m]);if(!top)c.multiplyScalar(.75);
     if(top&&TMATS[m]&&TMATS[m].cls==='soil'&&!TMATS[m].moss&&S.mode==='rain'){const under=J.waterTop!=null&&y<J.waterTop;c.lerp(under?wet:moss,under?.4:clamp(.35+.3*Math.sin(x*9+2*Math.sin(z*7))*Math.cos(z*11+2*Math.sin(x*5)),0,.7));}
     const tm=TMATS[m];if(top&&tm&&tm.cls!=='soil')c.multiplyScalar(.92+.08*Math.sin(x*29+z*17));if(top&&tm&&tm.rough)c.multiplyScalar(1-.18*tm.rough*Math.abs(Math.sin(x*61)*Math.cos(z*53)));if(top&&tm&&tm.moss)c.lerp(moss,.3+.2*Math.sin(x*17+z*9));col.push(c.r,c.g,c.b);};
   if(J.box){const G=40,grid=[];
@@ -2083,7 +2367,7 @@ function buildTerraMesh(){
   const top0=ring.map(k=>{const x=pos[k*3],y=pos[k*3+1],z=pos[k*3+2];const v=vtx(x,z,y);colorAt(x,z,y,false);return v;});
   for(let i=0;i<ring.length;i++){const a=top0[i],b=top0[(i+1)%ring.length],d=bot[i],e=bot[(i+1)%ring.length];idx.push(a,d,b,b,d,e);}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();
-  J.terrMesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));jarG.add(J.terrMesh);
+  J.terrMesh=new THREE.Mesh(geo,mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,grain:1}));shadows(J.terrMesh,false,true);jarG.add(J.terrMesh);
 }
 /* 砌缸工具列 */
 function enterBuild(){
@@ -2124,7 +2408,7 @@ function resetTerra(){S.terra=null;buildJar({keepCam:true});renderAll();save();t
    - GV：畫面上嘅底材高度，groundY 會跟住佢
    - it.fx：由瓶口跌落嚟嘅物件（每件自己計）
    buildJar 冇 keepCam（換瓶、讀檔、換形狀）＝全部即刻到位。 */
-const WV={on:false,wait:0,speed:0,vmax:1,tilt:0,head:0,rig:null};
+const WV={x:.5,z:0,gx:.5,gz:0,ang:0,hit:-9,hitT:0,on:false,wait:0,speed:0,vmax:1,tilt:0,head:0,rig:null};
 let GV=null; // {from,hill,t,dur,wait,col,src,mound}
 const G_AIR=4;
 const fxOn=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2158,23 +2442,43 @@ function stepGrains(dt){
 /* 喺 buildJar 之前叫：由而家見到嘅水位慢慢去到新水位 */
 function waterMove(wait){if(!fxOn())return;if(!WV.on)WV.vmax=1;WV.from=J.waterTop??J.sTop;WV.on=true;WV.wait=wait||0;}
 function waterRig(){ // 水壺＋水柱＋漣漪；抽水就係一條膠喉
-  const k=J.k,g=new THREE.Group(),lip=mouthR()*.5,up=(J.waterGoal??J.sTop)>J.waterTop;g.userData={up,lip};
+  const k=J.k,g=new THREE.Group(),up=(J.waterGoal??J.sTop)>J.waterTop;g.userData={up};
   if(up){
-    const jug=new THREE.Group(),b=new THREE.Group();jug.position.set(lip,0,0);b.position.set(.15*k,-.32*k,0);jug.add(b);
+    const piv=new THREE.Group(),jug=new THREE.Group(),b=new THREE.Group();piv.add(jug);b.position.set(.15*k,-.32*k,0);jug.add(b);
     const V2=(x,y)=>new THREE.Vector2(x*k,y*k);
     b.add(new THREE.Mesh(new THREE.LatheGeometry([V2(0,0),V2(.12,0),V2(.14,.05),V2(.13,.2),V2(.11,.28),V2(.145,.33)],28),new THREE.MeshPhongMaterial({color:0xe4f4fa,transparent:true,opacity:.38,shininess:120,side:THREE.DoubleSide,depthWrite:false})));
     const w=new THREE.Mesh(new THREE.CylinderGeometry(.115*k,.115*k,.22*k,20),new THREE.MeshPhongMaterial({color:0x8fd0e2,transparent:true,opacity:.55,depthWrite:false}));w.position.y=.125*k;b.add(w);
-    const h=new THREE.Mesh(new THREE.TorusGeometry(.075*k,.012*k,8,18,Math.PI),mat(0xc9dde4));h.rotation.z=-Math.PI/2;h.position.set(.135*k,.17*k,0);b.add(h);g.add(jug);
+    const h=new THREE.Mesh(new THREE.TorusGeometry(.075*k,.012*k,8,18,Math.PI),mat(0xc9dde4));h.rotation.z=-Math.PI/2;h.position.set(.135*k,.17*k,0);b.add(h);g.add(piv);
     const s=new THREE.Mesh(new THREE.CylinderGeometry(.03*k,.017*k,1,12,28,true).translate(0,-.5,0),new THREE.MeshBasicMaterial({color:0xd8f3fb,transparent:true,opacity:.6,depthWrite:false}));s.userData.base=s.geometry.attributes.position.array.slice();g.add(s);
     const rings=[0,1,2].map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(.9,1,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));r.rotation.x=-Math.PI/2;g.add(r);return r;});
-    Object.assign(g.userData,{jug,stream:s,rings});
+    Object.assign(g.userData,{piv,jug,stream:s,rings});WV.x=WV.gx;WV.z=WV.gz;WV.ang=Math.atan2(-WV.z,WV.x);
   } else {
     const r=J.box?J.R:rAt(J.H),V=(x,y)=>new THREE.Vector3(x,y,0),c=new THREE.CatmullRomCurve3([V(r*.45,J.sTop+.04*k),V(r*.5,J.H*.6),V(r*.6,J.H+.12*k),V(r+.14*k,J.H+.14*k),V(r+.3*k,J.H*.6),V(r+.32*k,J.H*.15)]);
     g.add(new THREE.Mesh(new THREE.TubeGeometry(c,50,.02*k,8,false),new THREE.MeshPhongMaterial({color:0x7fb7a6,transparent:true,opacity:.75,shininess:80})));
   }
   world.add(g);return g;
 }
-function dropRig(){if(WV.rig){disposeObj(WV.rig);WV.rig=null;}WV.tilt=WV.head=0;}
+/* 倒水位置：WV.gx/gz＝想去嘅位（−1 至 1，瓶口範圍），WV.x/z＝水壺而家嘅位 */
+const jugR=()=>J.box?J.R*.88:rAt(J.H)*.8;
+const jugOn=()=>!!(WV.rig&&WV.rig.userData.up&&WV.on);
+function jugAim(x,z){const R=jugR();x/=R;z/=R;const d=J.box?Math.max(Math.abs(x),Math.abs(z)):Math.hypot(x,z);if(d>1){x/=d;z/=d;}WV.gx=x;WV.gz=z;}
+function jugHit(e){if(!jugOn()||S.build)return false;const r=canvas.getBoundingClientRect(),v=WV.rig.userData.jug.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,-.02*J.k,0)).project(camera);return Math.hypot((v.x+1)/2*r.width+r.left-e.clientX,(1-v.y)/2*r.height+r.top-e.clientY)<62;}
+function jugMove(e){setRay(e);dragPlane.constant=-(J.H+.2*J.k);if(ray.ray.intersectPlane(dragPlane,hitP))jugAim(hitP.x,hitP.z);}
+/* 倒緊水嗰陣撳瓶內：水壺移去嗰度 */
+function jugTap(e){if(!jugOn())return false;setRay(e);dragPlane.constant=-Math.max(J.waterTop,J.sTop);if(!ray.ray.intersectPlane(dragPlane,hitP)||edgeFrac(hitP)>1.7)return false;jugAim(hitP.x,hitP.z);return true;}
+/* 水柱落到邊：地面、石頭頂，或者水面 */
+function solidY(x,z){const top=J.H+.1*J.k;ray.set(new THREE.Vector3(x,top,z),new THREE.Vector3(0,-1,0));const h=ray.intersectObjects(S.items.filter(i=>i.alive&&i.g&&!i.fx&&CAT[i.type].kind==='decor').map(i=>i.g),true)[0];return Math.max(groundY(x,z),h?h.point.y:-9);}
+/* 中途停：見到幾多水就係幾多水。c0＝開始抽水之前嘅水質 */
+function stopWater(){
+  if(!WV.on)return;const up=(J.waterGoal??J.sTop)>J.waterTop,h=J.waterTop-J.sTop,c=S.c,c1=Object.assign({},c),a=WV.c0||{c:{},w:0},keys=['O2','CO2','NH3','NO3','algae','flake','detritus'],full=wLOf(S);
+  if(S.mode==='aqua'){S.fill=clamp(h/(J.full-J.sTop),0,1);S.filled=S.fill>.02;if(!S.filled)S.fill=1;}else S.level=h/(.025*J.k)<.3?0:+(h/(.025*J.k)).toFixed(1);
+  WV.on=false;buildJar({keepChem:true,keepCam:true});
+  const w=wLOf(S),t=full===a.w?1:clamp((w-a.w)/(full-a.w),0,1);keys.forEach(k=>c[k]=(a.c[k]||0)*(1-t)+(c1[k]||0)*t); // 水質：喺開始同最後之間按水量取中間
+  if(w>0&&!(a.w>0||full>0)){keys.forEach(k=>c[k]=0);freshWater(c,w,true);}
+  logEv(up?'停止注水':'停止抽水',up?'Stopped filling':'Stopped draining','muted');renderAll();save();
+}
+const keepWater=()=>{WV.c0={c:Object.assign({},S.c),w:wLOf(S)};};
+function dropRig(){U.uRip.value.z=0;if(WV.rig){disposeObj(WV.rig);WV.rig=null;}WV.tilt=WV.head=0;}
 function showWater(){const b=J.waterBody;if(!b)return;const wt=J.waterTop,on=wt!=null&&wt>J.sTop+1e-3;b.visible=J.waterSurf.visible=on;if(!on)return;
   J.clipTop.constant=wt;J.clipBot.constant=-(GV?groundTop():J.sTop)+1e-3;
   J.waterSurf.position.y=wt;const s=J.box?1:rAt(wt)/rAt(J.waterMesh);J.waterSurf.scale.set(s,s,1);}
@@ -2187,15 +2491,17 @@ function stepWaterLevel(dt){
   if(WV.on&&u.up!==(goal>=J.waterTop)){dropRig();return;} // 倒緊水嗰陣改變主意抽水（或者反過來）：換工具
   WV.tilt=clamp(WV.tilt+(WV.on?1:-1)*dt*(WV.on?1.7:2.2),0,1);
   if(u.up){const ly=J.H+.2*k+(1-ease(WV.tilt))*.32*k;u.jug.position.y=ly;u.jug.rotation.z=ease(WV.tilt)*1.75;
-    const hitY=()=>Math.max(J.waterTop,groundY(u.lip,0)),pouring=WV.on&&WV.tilt>=1;
+    const mv=Math.min(1,dt*6),jr=jugR();WV.x+=(WV.gx-WV.x)*mv;WV.z+=(WV.gz-WV.z)*mv;const lx=WV.x*jr,lz=WV.z*jr;if(Math.hypot(WV.x,WV.z)>.12){let da=Math.atan2(-WV.z,WV.x)-WV.ang;da=Math.atan2(Math.sin(da),Math.cos(da));WV.ang+=da*Math.min(1,dt*4);}
+    u.piv.position.set(lx,0,lz);u.piv.rotation.y=WV.ang;if((WV.hitT-=dt)<=0){WV.hitT=.12;WV.hit=solidY(lx,lz);}
+    const hitY=()=>Math.max(J.waterTop,GV?groundY(lx,lz):WV.hit),pouring=WV.on&&WV.tilt>=1;
     if(pouring)WV.head=Math.min(WV.head+dt*(1.2+WV.head)*2.2*k,ly-hitY());
     const landed=pouring&&WV.head>=ly-hitY()-.02;
-    u.stream.visible=pouring;if(pouring){const w=1+.12*Math.sin(tAll*23);u.stream.position.set(u.lip,ly,0);u.stream.scale.set(w,WV.head,2-w);
+    u.stream.visible=pouring;if(pouring){const w=1+.12*Math.sin(tAll*23);u.stream.position.set(lx,ly,lz);u.stream.scale.set(w,WV.head,2-w);
       const a=u.stream.geometry.attributes.position,b=u.stream.userData.base;for(let i=0;i<b.length;i+=3){const y=b[i+1]*WV.head/k,q=1+.22*Math.sin(y*16+tAll*30)+.12*Math.sin(y*31+tAll*47);a.array[i]=b[i]*q+Math.sin(y*5+tAll*11)*.006*k;a.array[i+2]=b[i+2]*q;}a.needsUpdate=true; // 水柱一路向下流嘅波紋
-      if(Math.random()<dt*22)grain({x:u.lip+rnd(-.03,.03)*k,y:ly-.05*k,z:rnd(-.03,.03)*k,vy:-.4*k,vx:rnd(-.06,.06)*k,vz:rnd(-.06,.06)*k,c:0xe6f8fd,s:rnd(.006,.012)*k});}
-    const wet=landed&&J.waterTop>groundY(u.lip,0)+.01;
-    u.rings.forEach((r,i)=>{const p=(tAll*.9+i/3)%1,m=Math.min(.42*k,mouthR()*.9);r.visible=wet;r.position.set(u.lip,J.waterTop+.004,0);r.scale.setScalar(.03*k+p*m*.8);r.material.opacity=.45*(1-p);});
-    if(landed){if(Math.random()<dt*30)splash(u.lip,hitY(),0,2,.55);moveLevel(goal,dt);}
+      if(Math.random()<dt*22)grain({x:lx+rnd(-.03,.03)*k,y:ly-.05*k,z:lz+rnd(-.03,.03)*k,vy:-.4*k,vx:rnd(-.06,.06)*k,vz:rnd(-.06,.06)*k,c:0xe6f8fd,s:rnd(.006,.012)*k});}
+    const wet=landed&&J.waterTop>=hitY()-.001&&J.waterTop>J.sTop+.01;U.uRip.value.set(lx,lz,wet?1:0,k);
+    u.rings.forEach((r,i)=>{const p=(tAll*.9+i/3)%1,m=Math.min(.42*k,mouthR()*.9);r.visible=wet;r.position.set(lx,J.waterTop+.004,lz);r.scale.setScalar(.03*k+p*m*.8);r.material.opacity=.22*(1-p);});
+    if(landed){if(Math.random()<dt*30)splash(lx,hitY(),lz,2,.55);moveLevel(goal,dt);}
   } else if(WV.tilt>=1)moveLevel(goal,dt);
   showWater();
   if(!WV.on&&WV.tilt<=0)dropRig();
@@ -2220,7 +2526,7 @@ function applyGround(){
 function stepGround(dt){
   if(!GV)return;if(GV.wait>0){GV.wait-=dt;return;}
   const lead=.95,k=J.k,big=GV.type==='gravel'?1.9:1;GV.pre=(GV.pre||0)+dt;
-  if(GV.pre<GV.dur*.95){GV.acc+=dt*190;while(GV.acc>1){GV.acc--;const [x,z]=randIn(J.sTop,.85),c=_gc.setHex(GV.col).multiplyScalar(rnd(1.05,1.6)).getHex();pourGrain(x*rnd(.2,1),z*rnd(.2,1),c,rnd(.011,.019)*big*k);}}
+  if(GV.pre<GV.dur*.95){GV.acc+=dt*190;while(GV.acc>1){GV.acc--;const [x,z]=randIn(J.sTop,.85),c=_gc.setHex(GV.col).multiplyScalar(rnd(.85,1.12)).lerp(_s2.setHex(0xffffff),rnd(.05,.3)).getHex();pourGrain(x*rnd(.2,1),z*rnd(.2,1),c,rnd(.011,.019)*big*k);}}
   if(GV.pre<lead)return;
   GV.t+=dt;const p=clamp(GV.t/GV.dur,0,1);
   if(!GV.mound&&!GV.hill){const pts=[];for(let i=0;i<=14;i++){const r=i/14;pts.push(new THREE.Vector2(r,Math.pow(1-r*r,2)));}GV.mound=new THREE.Mesh(new THREE.LatheGeometry(pts,36),mat(GV.col,{side:THREE.DoubleSide}));world.add(GV.mound);} // 沙先堆起一堆，再散平
@@ -2259,6 +2565,8 @@ function fxItem(it,dt){
   return true;
 }
 function groundColor(){if(S.terra)return 0x9c8a6a;const t=S.items.filter(i=>J.subs[i.uid]).pop();return t?new THREE.Color(CAT[t.type].color).getHex():0xc9d6d8;}
+/* 倒到幾多（0–100%），俾畫面上嘅「停止」列用 */
+function pourState(){if(!WV.on||WV.wait>0)return null;const up=(J.waterGoal??J.sTop)>J.waterTop,full=S.mode==='aqua'?J.full:J.waterGoal??J.sTop+.01;return{up,pct:Math.round(clamp((J.waterTop-J.sTop)/Math.max(.01,full-J.sTop),0,1)*100),cm:Math.max(0,(J.waterTop-J.sTop)/(.025*J.k))};}
 
 /* ---- 對外 ---- */
 /* 載入預設：由空瓶開始，落沙 → 擺石 → 倒水 → 種草 → 放動物，成段大約 8 秒 */
@@ -2339,15 +2647,36 @@ function addFromCatalog(t){
 }
 
 /* ================= 外框 ================= */
-function showTab(t){if(t==='bal'){openBal();return;}curTab=t;if(typeof setSheet==='function'&&isPhone())setSheet(true);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+function showTab(t){if(t==='bal'){openBal();return;}curTab=t;if(typeof panelOff!=='undefined'&&panelOff&&!isPhone())setPanel(true);if(typeof setSheet==='function'&&isPhone())setSheet(true);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['add','jar','env','ana','play'].forEach(k=>$('#pane-'+k).hidden=k!==t);if(t==='jar')renderJarList();if(t==='play')renderPlay();if(t==='ana'&&!$('#anaGo'))renderAnalyze();}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),1900);}
+let toastT;/* act＝[掣名, 做乜]：例如「復原」 */
+function toast(t,act){const el=$('#toast');if(!act&&el.classList.contains('act')&&el.classList.contains('on')&&Date.now()-toastAt<700)return; // 唔好即刻冚咗粒「復原」
+  el.textContent=t;el.classList.toggle('act',!!act);if(act){const b=document.createElement('button');b.textContent=act[0];b.onclick=()=>{el.classList.remove('on');act[1]();};el.append(b);}toastAt=Date.now();
+  el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),act?8000:1900);}
+let toastAt=0,undoSnap=null;
+const keepUndo=()=>{undoSnap=S.items.length||S.filled?{j:S.cur,s:snapshot()}:null;};
+const undoAct=()=>{const u=undoSnap;undoSnap=null;return u?[L('復原','Undo'),()=>{if(u.j!==S.cur)return;restoreSnap(u.s);renderAll();save();toast(L('已復原','Restored'));}]:null;};
+/* ⓘ 說明：點開先見，唔佔版面 */
+function infoPop(btn,html){const el=$('#info');if(el._b===btn&&!el.hidden){el.hidden=true;return;}el._b=btn;el.innerHTML=html;el.hidden=false;
+  const r=btn.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;el.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';el.style.top=(r.top-h-8>8?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+'px';}
+const tip=d=>`<button type="button" class="inf" data-tip="${esc(d)}" aria-label="${L('說明','Info')}">i</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tip],[data-inf]');if(b){e.preventDefault();infoPop(b,b.dataset.inf?speciesInfo(b.dataset.inf):esc(b.dataset.tip));return;}if(!e.target.closest('#info'))$('#info').hidden=true;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#info').hidden=true;});
+document.addEventListener('scroll',()=>{$('#info').hidden=true;},true);
+/* 倒水／抽水進度，同中途停止 */
+let pourWas='';
+function pourUi(){const p=pourState(),el=$('#pourBar'),k=p?(p.up?'u':'d'):'';el.hidden=!p;
+  if(k!==pourWas){pourWas=k;if(!pressing)renderCatList();if(p){$('#pourStop').textContent=L('停止','Stop');$('#pourH').textContent=p.up?L('拖動水壺，或者按瓶內的位置，改變倒水的地方','Drag the jug or tap inside the jar to move the pour'):'';}}
+  if(!p)return;$('#pourT').textContent=(p.up?L('倒水中 ','Pouring '):L('抽水中 ','Draining '))+(S.mode==='aqua'?p.pct+'%':p.cm.toFixed(1)+' cm');$('#pourP').style.width=p.pct+'%';const c=$('#cardLvl');if(c)c.style.width=p.pct+'%';}
+function stopPour(){const p=pourState();if(!p)return;const lv=S.level;stopWater();pourUi();
+  if(p.up)toast(L('已停止，水留在這個位置','Stopped; the water stays at this level'),[L('繼續','Continue'),()=>S.mode==='aqua'?fillWater(true):setLevel(lv)]);else toast(L('已停止抽水','Stopped draining'));}
+$('#pourStop').onclick=stopPour;
 function renderChrome(){
   document.documentElement.lang=LANG==='en'?'en':'zh-Hant';
   $('#brandT').textContent=L('生態瓶實驗室','Eco Jar Lab');$('#brandS').textContent=L('ECO JAR LAB','生態瓶實驗室');
   $('#playBtn').textContent=S.running?L('暫停','Pause'):L('繼續','Play');
-  $('#feedBtn').textContent=L('立即餵食','Feed now');renderAdvSeg();$('#buildHdr').textContent=S.build?L('完成造景','Finish building'):(lockOf('feature','build')?'🔒 ':'')+L('自訂造景','Build');if(typeof renderTaskChip==='function')renderTaskChip();$('#buildHdr').classList.toggle('on',!!S.build);$('#balBtn').textContent=L('一鍵平衡','Auto-balance');$('#shareBtn').textContent=L('🔗 分享這個瓶','🔗 Share this jar');$('#presetBtn').textContent=L('預設組合','Presets');
+  $('#feedBtn').textContent=L('立即餵食','Feed now');renderAdvSeg();$('#buildHdr').textContent=S.build?L('完成造景','Finish building'):(lockOf('feature','build')?'🔒 ':'')+L('自訂造景','Build');if(typeof renderTaskChip==='function')renderTaskChip();$('#buildHdr').classList.toggle('on',!!S.build);$('#balBtn').textContent=L('一鍵平衡','Auto-balance');$('#qBtn').textContent=N({auto:['🎨 畫質：自動','🎨 Graphics: auto'],high:['🎨 畫質：高','🎨 Graphics: high'],low:['🎨 畫質：省電','🎨 Graphics: battery saver']}[Q.mode]);$('#shareBtn').textContent=L('🔗 分享這個瓶','🔗 Share this jar');$('#presetBtn').textContent=L('預設組合','Presets');
   $('#langBtn').textContent=LANG==='en'?'🌐 中文':'🌐 English';$('#moreBtn').setAttribute('aria-label',L('更多','More'));$('#tourBtn').textContent=L('🧭 新手教學','🧭 Quick guide');$('#langBtn').setAttribute('aria-label',L('Switch to English','切換到中文'));
   if(!clearArm)$('#clearBtn').textContent=L('一鍵清空','Empty jar');
   const tabs={add:['加入','Add'],jar:['瓶內','In jar'],bal:['平衡分析','Balance'],env:['環境和天氣','Setup & weather'],ana:['分析水缸','Analyse a tank'],play:['玩法','Play']};
@@ -2355,6 +2684,7 @@ function renderChrome(){
   if(typeof renderDock==='function')renderDock(tabs);
   $('#c').setAttribute('aria-label',L('3D 生態瓶，拖動旋轉，按生物看參數','3D jar: drag to rotate, tap a creature to see its settings'));
 }
+$('#qBtn').onclick=()=>{setQMode({auto:'high',high:'low',low:'auto'}[Q.mode]);renderChrome();toast($('#qBtn').textContent);};
 const SPEEDS=[[1,['1 小時/秒','1 h/s']],[4,['4 小時/秒','4 h/s']],[24,['1 日/秒','1 day/s']]];
 function renderSpeed(){$('#speedSeg').innerHTML=SPEEDS.map(([v,l])=>`<button aria-pressed="${S.speed===v}" data-v="${v}">${N(l)}</button>`).join('');
   $('#speedSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.v;if(S.speed>=24)taskFlag('fast');renderSpeed();});}
@@ -2426,6 +2756,9 @@ function renderCatalog(){
   $('#catBar').querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{catTag=b.dataset.tag;renderCatalog();$('#pane-add').scrollTop=0;});
   renderCatList();
 }
+function speciesInfo(id){const c=CAT[id],chips=[...paramChips(id)];if(LIMIT[id]!=null)chips.push(L(`最多 ${LIMIT[id]}`,`max ${LIMIT[id]}`));
+  if(c.burrow)chips.push(L('要有細沙','needs fine sand'));if(c.root==='mud')chips.push(L('要有泥土','needs mud'));if(c.attacks)chips.push(L('會攻擊其他生物','attacks others'));if(c.preys)chips.push(L('會吃小生物','eats small animals'));if(c.shade)chips.push(L('遮光減藻','shades out algae'));
+  return`<b>${N(c.name)}</b>${c.sci?` <em>${c.sci}</em>`:''}<p>${N(c.desc)}</p><div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;}
 function renderCatList(){
   const m=S.mode,aq=m==='aqua';
   const okMode=c=>(c.m===m||c.m==='both')&&(aq?(c.hab!=='land'&&c.hab!=='amph'&&(!c.w||c.w==='both'||c.w===S.water)):c.w!=='salt');
@@ -2437,45 +2770,49 @@ function renderCatList(){
   const grp=c=>['sub','decor'].includes(c.kind)?'scape':c.kind==='microbe'?'microbe':c.kind==='plant'?(c.hab==='water'?'wplant':'lplant'):(c.hab==='water'?'wanimal':'lanimal');
   const subN=S.items.filter(i=>i.alive&&CAT[i.type].kind==='sub').length;
   const showWater=(catTag==='all'||catTag==='scape')&&!qq;
-  const waterCard=!showWater?'':aq?`<div class="card"><div class="nm"><span class="dot" style="background:#7fc4d6"></span>${L('水','Water')}<em>${S.water==='salt'?L('海水','salt'):L('淡水','fresh')}</em></div>
-      <p>${S.filled?L('已經注滿水。抽乾會令水中生物死亡。','Filled. Draining it kills everything living in the water.'):L('瓶子還沒有水。鋪好底沙和石頭之後才注水；新水還沒有細菌。','No water yet. Add substrate and stones first; fresh water has no bacteria.')}</p>
-      <div class="ctr"><button class="${S.filled?'minus':''} wide" id="waterBtn">${S.filled?L('抽乾','Drain'):L('注水','Fill')}</button></div></div>`
-    :`<div class="card"><div class="nm"><span class="dot" style="background:#7fc4d6"></span>${L('水位','Water level')}<em>${S.level>0?L(`約 ${fx(S.wL)} L 水`,`about ${fx(S.wL)} L`):L('沒有水區','no water')}</em></div>
-      <p>${S.level>0?L(`水位 ${S.level} cm。前面低處是水區，後面土坡是陸地。`,`${S.level} cm deep. The low front is water; the slope at the back is land.`):L('現在是純陸缸。加水位就會變成水陸共生缸，可以養魚。','Land only for now. Raise the water level to make a paludarium with fish.')}</p>
-      <div class="ctr"><button class="minus" id="lvDown" ${S.level>0?'':'disabled'} aria-label="${L('降低水位','Lower water')}">−</button><output>${S.level}</output><button id="lvUp" ${S.level<14?'':'disabled'} aria-label="${L('提高水位','Raise water')}">+</button></div></div>`;
+  const ps=pourState(),lvl=Math.round((ps?ps.pct/100:S.filled?S.fill:0)*100),part=S.filled&&S.fill<.995;
+  const bar=`<i class="lvl"><span id="cardLvl" style="width:${aq?lvl:Math.round(S.level/14*100)}%"></span></i>`,stopB=`<button class="wide stop" id="cardStop">${L('停止','Stop')}</button>`;
+  const waterCard=!showWater?'':aq?`<div class="card water"><div class="nm"><span class="dot" style="background:#7fc4d6"></span>${L('水','Water')}<em>${S.water==='salt'?L('海水','salt'):L('淡水','fresh')}</em></div>
+      ${bar}<p>${ps?(ps.up?L('倒水中，隨時可以停','Pouring; stop any time'):L('抽水中，隨時可以停','Draining; stop any time')):S.filled?(part?L(`現在有 ${lvl}% 水，約 ${fx(S.wL)} L`,`${lvl}% full, about ${fx(S.wL)} L`):L('已經注滿水','Full')):L('先鋪沙、擺石頭，再注水','Lay sand and stones first, then fill')}</p>
+      <div class="ctr">${ps?stopB:`${part?`<button class="wide" id="topBtn">${L('繼續注水','Keep filling')}</button>`:''}<button class="${S.filled?'minus':''} wide" id="waterBtn">${S.filled?L('抽乾','Drain'):L('注水','Fill')}</button>`}</div></div>`
+    :`<div class="card water"><div class="nm"><span class="dot" style="background:#7fc4d6"></span>${L('水位','Water level')}<em>${S.level>0?L(`約 ${fx(S.wL)} L 水`,`about ${fx(S.wL)} L`):L('沒有水區','no water')}</em></div>
+      ${bar}<p>${S.level>0?L(`水位 ${S.level} cm。前面低處是水區，後面土坡是陸地。`,`${S.level} cm deep. The low front is water; the slope at the back is land.`):L('現在是純陸缸。加水位就會變成水陸共生缸，可以養魚。','Land only for now. Raise the water level to make a paludarium with fish.')}</p>
+      <div class="ctr">${ps?stopB:''}<button class="minus" id="lvDown" ${S.level>0?'':'disabled'} aria-label="${L('降低水位','Lower water')}">−</button><output>${S.level}</output><button id="lvUp" ${S.level<14?'':'disabled'} aria-label="${L('提高水位','Raise water')}">+</button></div></div>`;
   const html=groups.map(([gk,t])=>{const list=Object.keys(CAT).filter(id=>match(id)&&grp(CAT[id])===gk);if(!list.length&&!(gk==='scape'&&waterCard))return'';
-    return`<section class="cards"><h3>${N(t)}</h3>${gk==='scape'?waterCard:''}${list.map(id=>{const c=CAT[id];
+    return`<section class="cards"><h3>${N(t)}</h3>${gk==='scape'?waterCard:''}<div class="tiles">${list.map(id=>{const c=CAT[id];
       const lk=lockOf('type',id),n=S.items.filter(i=>i.type===id).length,lim=LIMIT[id],full=!!lk||(lim!=null&&S.items.filter(i=>i.type===id&&i.alive).length>=lim)||(c.kind==='sub'&&subN>=3);
-      const chips=lk?[lockText(lk)]:LITE&&!envAdv?[]:paramChips(id);if(lim!=null)chips.push(L(`最多 ${lim}`,`max ${lim}`));
-      if(!aq&&c.hab==='water'&&c.kind!=='microbe'&&!(S.level>0))chips.push(L('要先加水位','raise the water first'));
-      if(c.burrow)chips.push(L('要有細沙','needs fine sand'));if(c.root==='mud')chips.push(L('要有泥土','needs mud'));if(c.attacks)chips.push(L('會攻擊其他生物','attacks others'));if(c.preys)chips.push(L('會吃小生物','eats small animals'));if(c.shade)chips.push(L('遮光減藻','shades out algae'));
-      return`<div class="card${lk?' locked':''}" data-card="${id}"><div class="nm"><span class="dot" style="background:${c.color}"></span>${N(c.name)}<em>${c.sci}</em></div>
-      <p>${N(c.desc)}</p><div class="ctr"><button class="minus" data-rm="${id}" aria-label="${L('減少','Remove')} ${esc(N(c.name))}" ${n?'':'disabled'}>−</button><output>${n}</output><button data-add="${id}" aria-label="${L('加入','Add')} ${esc(N(c.name))}" ${full?'disabled':''}>+</button></div>
-      <div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>`;}).join('')}</section>`;}).join('');
+      const has=x=>S.items.some(i=>i.alive&&i.type===x)||S.terra&&terraInfo(S.terra).area&&Object.keys(TMATS).some(m=>TMATS[m].cls===x&&terraInfo(S.terra).area[m]);
+      const need=lk?lockText(lk):!aq&&c.hab==='water'&&c.kind!=='microbe'&&!(S.level>0)?L('先加水位','add water first'):c.burrow&&!has('sand')?L('要有細沙','needs fine sand'):c.root==='mud'&&!has('soil')?L('要有泥土','needs mud'):c.attacks?L('會攻擊','attacks'):c.preys?L('會捕食','hunts'):'';
+      return`<div class="card tile${lk?' locked':''}${n?' has':''}" data-card="${id}"><button class="pic" data-add="${id}" aria-label="${L('加入','Add')} ${esc(N(c.name))}" ${full?'disabled':''}>${thumbImg(id)}<i class="plus" aria-hidden="true">+</i></button>
+      <button type="button" class="inf" data-inf="${id}" aria-label="${esc(N(c.name))} ${L('說明','info')}">i</button>
+      <div class="nm">${N(c.name)}</div>${need?`<span class="need">${need}</span>`:''}
+      <div class="ctr"><button class="minus" data-rm="${id}" aria-label="${L('減少','Remove')} ${esc(N(c.name))}" ${n?'':'disabled'}>−</button><output>${n}</output></div></div>`;}).join('')}</div></section>`;}).join('');
   const cl=$('#catList');cl.innerHTML=html||`<div class="empty">${L('沒有符合的項目。','Nothing matches.')}</div>`;
   cl.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFromCatalog(b.dataset.add));
   cl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeOne(b.dataset.rm));
-  const wb=$('#waterBtn');if(wb)wb.onclick=()=>{if(!S.filled||drainOk())fillWater(!S.filled);};
-  const lu=$('#lvUp'),ld=$('#lvDown');if(lu){lu.onclick=()=>setLevel(Math.min(14,S.level+1));ld.onclick=()=>setLevel(Math.max(0,S.level-1));}}
+  const cs=$('#cardStop'),tb=$('#topBtn');if(cs)cs.onclick=stopPour;if(tb)tb.onclick=()=>fillWater(true);const wb=$('#waterBtn');if(wb)wb.onclick=()=>{if(!S.filled||drainOk())fillWater(!S.filled);};
+  const lu=$('#lvUp'),ld=$('#lvDown');if(lu){lu.onclick=()=>setLevel(Math.min(14,Math.floor(S.level)+1));ld.onclick=()=>setLevel(Math.max(0,Math.ceil(S.level)-1));}}
 /* 抽乾會浸唔到水中動物：有動物就要撳兩下 */
 function drainOk(){const n=aliveIn(S,'animal').filter(isWater).length;if(!n||armMode('drain',L(`再按一次確認：${n} 隻水中動物會死`,`Tap again: ${n} water animal${n>1?'s':''} will die`))){modeArm=null;return true;}return false;}
 function fillWater(on){
-  S.filled=on;const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);
+  if(WV.on)stopWater();const had=wLOf(S);keepWater();
+  if(on&&S.filled&&had>0){S.fill=1;waterMove();buildJar({keepCam:true});logEv('繼續注水','Topped up the water','muted');renderAll();save();return;} // 得半缸：補滿，原本嘅水照留
+  S.filled=on;S.fill=1;const c=S.c;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);
   waterMove();buildJar({keepChem:true,keepCam:true});
   if(on){freshWater(c,wLOf(S),true);logEv('注滿了水','Filled with water','muted');}else logEv('抽乾了水','Drained the water','muted');
   renderAll();save();toast(on?L('注滿水。新水還沒有細菌，記得加硝化菌。','Filled. Fresh water has no bacteria yet, so add some.'):L('已抽乾水','Water drained'));
 }
 function setLevel(v){if(v===S.level)return;
   if(S.mode==='rain'&&!(S.level>0)&&v>0){const u=lockOf('feature','palu');if(u){toast(lockText(u));if(curTab==='env')renderEnv();return;}}
-  const before=S.level;S.level=v;waterMove();buildJar({keepCam:true});
+  if(WV.on)stopWater();keepWater();const before=S.level;S.level=v;waterMove();buildJar({keepCam:true});
   if(before===0&&v>0)logEv('加了水區','Added a water area','muted');if(v===0)logEv('抽乾了水區','Drained the water area','muted');
   renderAll();save();}
 function emptyJar(){
-  S.items.forEach(i=>disposeObj(i.g));S.items=[];S.sel=null;S.report=null;
+  keepUndo();WV.c0=null;  S.items.forEach(i=>disposeObj(i.g));S.items=[];S.sel=null;S.report=null;
   S.terra=null;grains.length=0;groundDone();
-  Object.assign(S,{chal:null,filled:false,level:0,feed:0,pump:false,filter:false,heater:false,fan:false,mist:0,heat:false,wc:0,hour:6,day:1,deathN:0});
+  Object.assign(S,{chal:null,filled:false,fill:1,level:0,feed:0,pump:false,filter:false,heater:false,fan:false,mist:0,heat:false,wc:0,hour:6,day:1,deathN:0});
   if(J.waterTop!=null)waterMove();buildJar({keepCam:true});resetChem(S);S.log=[];logEv('已清空瓶子','Emptied the jar','muted');
-  renderAll();save();toast(S.mode==='aqua'?L('已清空，連水都沒有','Emptied: no water, nothing inside'):L('已清空，連泥都沒有','Emptied: no soil, nothing inside'));
+  renderAll();save();toast(S.mode==='aqua'?L('已清空，連水都沒有','Emptied: no water, nothing inside'):L('已清空，連泥都沒有','Emptied: no soil, nothing inside'),undoAct());
 }
 
 /* ================= 瓶內 ================= */
@@ -2495,7 +2832,7 @@ function updateCatCounts(){
   const subN=S.items.filter(i=>i.alive&&CAT[i.type].kind==='sub').length;
   document.querySelectorAll('#catList [data-card]').forEach(card=>{const id=card.dataset.card,c=CAT[id],n=S.items.filter(i=>i.type===id).length,lim=LIMIT[id];
     const full=(lim!=null&&S.items.filter(i=>i.type===id&&i.alive).length>=lim)||(c.kind==='sub'&&subN>=3);
-    card.querySelector('output').textContent=n;card.querySelector('[data-rm]').disabled=!n;card.querySelector('[data-add]').disabled=full||!!lockOf('type',id);});
+    card.querySelector('output').textContent=n;card.classList.toggle('has',!!n);card.querySelector('[data-rm]').disabled=!n;card.querySelector('[data-add]').disabled=full||!!lockOf('type',id);});
 }
 function renderJarList(){
   const el=$('#pane-jar');renderChrome();
@@ -2723,9 +3060,9 @@ function loadPreset(key){
   const p=PRESETS[S.mode][key];camStop();S.items.forEach(i=>disposeObj(i.g));S.items=[];S.sel=null;S.uid=1;S.report=null;
   S.terra=null;S.build=false;
   Object.assign(S,{V:p.V,shape:p.shape,mat:p.mat||'glass',sealed:p.sealed,light:p.light,feed:p.feed,pump:!!p.pump,filter:!!p.filter,heater:!!p.heater,fan:!!p.fan,wc:p.wc||0,mist:p.mist||0,heat:!!p.heat,
-    region:p.region||'hk',real:false,chal:null,deathN:0,water:p.water||'fresh',filled:p.filled!==false,level:p.level||0,hillH:p.hillH??6,log:[],hour:6,day:1});
+    region:p.region||'hk',real:false,chal:null,deathN:0,water:p.water||'fresh',filled:p.filled!==false,fill:1,level:p.level||0,hillH:p.hillH??6,log:[],hour:6,day:1});
   p.items.forEach(([t,n,par])=>{for(let i=0;i<n;i++){const it=makeItem(t,par);it.n=nextN(t);S.items.push(it);}});
-  buildJar({keepChem:true});fxBuildUp();resetChem(S);renderAll();save();toast(L('已載入：','Loaded: ')+N(p.n));
+  buildJar({keepChem:true});WV.c0=null;fxBuildUp();resetChem(S);renderAll();save();toast(L('已載入：','Loaded: ')+N(p.n),undoAct());
 }
 function shapeIcon(k){const sh=SHAPES[k];
   if(sh.box)return`<svg viewBox="0 0 40 50" aria-hidden="true"><rect x="5" y="${46-sh.H/2.7*40}" width="30" height="${sh.H/2.7*40}" rx="1"/></svg>`;
@@ -2741,8 +3078,8 @@ function renderAdvSeg(){document.body.classList.toggle('adv-on',envAdv);const g=
   g.querySelectorAll('[data-adv-top]').forEach(b=>b.onclick=()=>setEnvAdv(b.dataset.advTop==='1'));}
 function renderEnv(){
   const aq=S.mode==='aqua',wL=wLOf(S);
-  const sw=(id,on,t,d)=>`<label class="switch" for="${id}"><span><b>${t}</b><br><span class="lede">${d}</span></span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
-  const sl=(id,l,v,min,max,step,u,h)=>`<div class="field param"><div class="ph"><label for="${id}">${l}</label><output id="o${id}">${v} ${u}</output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><small>${h}</small></div>`;
+  const sw=(id,on,t,d)=>`<label class="switch" for="${id}"><span><b>${t}</b> ${tip(d)}</span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
+  const sl=(id,l,v,min,max,step,u,h)=>`<div class="field param"><div class="ph"><span><label for="${id}">${l}</label> ${tip(h)}</span><output id="o${id}">${v} ${u}</output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`;
   const hasW=aq?S.filled:S.level>0,adv=x=>`<div data-adv>${x}</div>`;
   $('#pane-env').innerHTML=`
    <div class="envmode"><b>${L('顯示設定','Show settings')}</b><div class="seg" role="group" aria-label="${L('顯示設定','Show settings')}"><button data-envm="0" aria-pressed="${!envAdv}">${L('簡易','Simple')}</button><button data-envm="1" aria-pressed="${envAdv}">${L('進階','Advanced')}</button></div><span class="lede">${envAdv?L('顯示全部設定','Showing every setting'):L('只顯示常用設定；形狀、材質、天氣、風扇、換水等等在「進階」','Common settings only; shape, material, weather, fan, water changes and more are under Advanced')}</span></div>
@@ -2801,12 +3138,12 @@ function renderEnv(){
 function renderAll(){if(S.build)renderBuildBar();if(typeof renderOv==='function'){renderOv();renderIssuePop();}if(popIt)renderPop();renderChrome();renderJarSeg();renderModeSeg();renderSpeed();renderCatalog();renderJarList();renderEditor();renderEnv();renderMeters();if(ovOpen.L)renderBalance();}
 
 /* ================= 三個瓶 & 儲存 ================= */
-const SNAP_KEYS=['customRegion','terra','region','real','mode','V','shape','mat','sealed','light','feed','pump','filter','heater','fan','wc','mist','heat','water','filled','level','hillH','breed','wxMode','wx','hour','day','chal','deathN'];
+const SNAP_KEYS=['customRegion','terra','region','real','mode','V','shape','mat','sealed','light','feed','pump','filter','heater','fan','wc','mist','heat','water','filled','fill','level','hillH','breed','wxMode','wx','hour','day','chal','deathN'];
 /* 瓶資料入閘檢查：分享連結同存檔都唔可以信（可以俾人改過，或者寫到一半壞咗）。
    只抄認得嘅欄位，數字、選項唔啱就用預設，所以後面畫 HTML 同模擬都收唔到古怪嘢。加新嘅瓶狀態要喺呢度加規則。 */
 const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 const numIn=(v,def,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):def;
-const SNAP_NUM={V:[1,2000],light:[0,24],feed:[0,10],wc:[0,50],mist:[0,6],level:[0,14],hillH:[0,14],hour:[0,23],day:[1,1e6],deathN:[0,1e6]};
+const SNAP_NUM={V:[1,2000],light:[0,24],feed:[0,10],wc:[0,50],mist:[0,6],level:[0,14],fill:[.02,1],hillH:[0,14],hour:[0,23],day:[1,1e6],deathN:[0,1e6]};
 const SNAP_OPT={region:REGIONS,mode:PRESETS,shape:SHAPES,mat:MATS,wx:WX,wxMode:Object.assign({auto:1},WX),water:{fresh:1,salt:1}};
 const REGION_NUM={t:[-20,50],sw:[0,30],hum:[0,100],light:[0,2],rain:[0,5],fog:[0,5],snow:[0,5]};
 const arr=x=>Array.isArray(x)?x:[],obj=x=>x&&typeof x==='object'?x:{};
@@ -2840,7 +3177,7 @@ function restoreSnap(d){
     if(o.rx!=null){it.rx=o.rx;it.rz=o.rz;}if(o.age!=null)it.age=o.age;if(o.up)it.userPlaced=true;S.items.push(it);});
   buildJar({keepChem:true});resetChem(S);Object.assign(S.c,d.c);S.log=d.log;S.hist=d.hist;
 }
-const blankSnap=i=>({terra:null,name:'',region:'hk',real:false,mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:false,light:12,feed:0,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,water:'fresh',filled:false,level:0,hillH:6,breed:true,wxMode:'auto',wx:'sunny',hour:6,day:1,items:[]});
+const blankSnap=i=>({terra:null,name:'',region:'hk',real:false,mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:false,light:12,feed:0,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,water:'fresh',filled:false,fill:1,level:0,hillH:6,breed:true,wxMode:'auto',wx:'sunny',hour:6,day:1,items:[]});
 function switchJar(i){if(i===S.cur)return;{const lk=jarLock(i);if(lk){toast(lockText(lk));return;}}S.jars[S.cur]=snapshot();S.cur=i;restoreSnap(S.jars[i]||blankSnap(i));renderAll();save();toast(L('轉了去 ','Switched to ')+jarNames()[i]);}
 const KEY='ecojar.v4';
 let saveT,saveFail=false;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const jars=S.jars.slice();jars[S.cur]=snapshot();S.jars=jars;localStorage.setItem(KEY,JSON.stringify({cur:S.cur,jars,ana:S.ana}));saveFail=false;}
@@ -2979,14 +3316,14 @@ function setMode(t){
   if(t==='aqua'){
     const land=life.filter(i=>!isWater(i));
     if(land.length&&!armMode(t,L(`再按一次確認：${land.length} 個陸地生物會浸死`,`Tap again: ${land.length} land creature${land.length>1?'s':''} will drown`)))return;
-    const salt=S.water==='salt';S.mode='aqua';if(!S.filled&&life.some(isWater))S.filled=true;if(S.level>0)S.filled=true;
+    const salt=S.water==='salt';S.mode='aqua';if(!S.filled&&life.some(isWater))S.filled=true;if(S.level>0)S.filled=true;S.fill=1;
     if(salt)S.water='salt';
   } else {
     const wasAqua=S.mode==='aqua',wl=life.filter(isWater);
     if(t==='rain'&&wl.length&&!armMode(t,L(`再按一次確認：${wl.length} 個水中生物會沒有水`,`Tap again: ${wl.length} water creature${wl.length>1?'s':''} will be left dry`)))return;
     if(wasAqua){const a=S.V*.75;S.c.aO2=21*13.3*a;S.c.aCO2=600*a*.0018;S.c.hum=75;S.c.waste=S.c.waste||0;}
     S.mode='rain';
-    if(t==='palu'&&!(S.level>0))S.level=wasAqua&&S.filled?8:5;
+    if(t==='palu'&&!(S.level>0))S.level=wasAqua&&S.filled?clamp(Math.round(8*S.fill),2,8):5;
     if(t==='rain')S.level=0;
   }
   modeArm=null;waterMove();buildJar({keepCam:true});renderAll();save();
@@ -3062,10 +3399,10 @@ $('#presetBtn').onclick=()=>{const real=S.real,all=allPresets();
     <div class="plist" id="presetList">${list()}</div>
     <div class="acts"><button class="btn" data-close>${L('取消','Cancel')}</button></div>`);
   d.classList.add('presetdlg');
-  const bind=()=>{d.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const [m,k]=b.dataset.pp.split('.');d.close();if(S.build)exitBuild();S.mode=m;loadPreset(k);});
+  const bind=()=>{d.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const [m,k]=b.dataset.pp.split('.');d.close();if(S.build)exitBuild();keepUndo();S.mode=m;loadPreset(k);});
     d.querySelectorAll('[data-ptg]').forEach(b=>b.onclick=()=>{presetTag=b.dataset.ptg;$('#presetTags').innerHTML=tags();$('#presetList').innerHTML=list();$('#presetList').scrollTop=0;bind();});};
   bind();d.addEventListener('close',()=>d.classList.remove('presetdlg'),{once:true});};
-function renderOv(){renderCamBar();renderDn();renderOvToggles();renderOvL();renderOvR();fitOverlays();}
+function renderOv(){renderPanelTgl();renderCamBar();renderDn();renderOvToggles();renderOvL();renderOvR();fitOverlays();}
 function renderOvL(){
   const el=$('#ovL');el.hidden=!ovOpen.L;$('#ovLT').textContent=L('平衡分析','Balance');
   $('#ovLX').setAttribute('aria-label',L('收起平衡分析','Close balance'));
@@ -3085,9 +3422,17 @@ function renderOvR(){
     return`<button class="ovrow${S.sel===it?' on':''}" data-u="${it.uid}" title="${esc(t)}"><i class="${c}"></i><span>${esc(label(it))}</span><em>${it.alive?Math.round(it.health*100)+'%':'✕'}</em><span class="mini"><b style="width:${it.health*100}%;background:var(--${c==='bad'?'bad':c==='warn'?'warn':'good'})"></b></span></button>`;}).join(''):`<p class="ovnote">${L('空的','Empty')}</p>`);});
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.uid==b.dataset.u);if(it)select(it,null,b);});
 }
-function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,m=inB&&isPhone()?bb:$('#meters');
-  document.body.classList.toggle('building',inB); // 手機造景時收起其他掣，個瓶擺喺工具列上面
-  st.style.setProperty('--mh',(m.offsetHeight?m.offsetHeight+20:0)+'px'); // 讀數收起時，水缸用晒全高
+/* 量度浮喺畫面上嘅掣，將個瓶擺喺剩低位置嘅正中 */
+let panelOff=pref.get('ecojar.panel')==='0';
+function setPanel(on){panelOff=!on;pref.set('ecojar.panel',on?'1':'0');renderPanelTgl();fitOverlays();}
+function renderPanelTgl(){const b=$('#panelTgl');document.body.classList.toggle('panel-off',panelOff);b.textContent=panelOff?'‹':'›';b.setAttribute('aria-expanded',!panelOff);b.setAttribute('aria-label',panelOff?L('打開面板','Open panel'):L('收起面板','Hide panel'));}
+$('#panelTgl').onclick=()=>setPanel(panelOff);
+function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,ph=isPhone();
+  document.body.classList.toggle('building',inB); // 造景時收起其他掣
+  const R=st.getBoundingClientRect(),hd=ph?0:$('.top').offsetHeight+12,h=e=>e.offsetHeight,bar=h($('#bar')),mt=h($('#meters'));
+  const nx={r:ph||panelOff?0:$('#panel').offsetWidth+12,t:R.height?hd+(ph?h($('.hud'))+14:34):0,b:inB?h(bb)+12:(bar?bar+(ph?12:18):0)+(mt?mt+8:0)};
+  st.style.setProperty('--hh',hd+'px');document.documentElement.style.setProperty('--pw',nx.r+'px');st.style.setProperty('--bh',(inB?h(bb)+12:bar?bar+(ph?14:24):10)+'px');st.style.setProperty('--mh',nx.b+10+'px');
+  if(['r','t','b'].some(k=>Math.abs(nx[k]-inset[k])>2)){Object.assign(inset,nx);resize();}
   for(const s of ['L','R']){const o=$('#ov'+s);if(!o.hidden)st.style.setProperty('--ov'+s+'w',o.offsetWidth+'px');}}
 
 /* ================= 點選位置嘅彈出選單 ================= */
@@ -3102,7 +3447,7 @@ function openPop(it,ev,anchor){
   const pop=$('#pop'),st=$('#stage').getBoundingClientRect();let x,y;
   if(isPhone()&&sheet.open){setSheet(false);resize();}
   popIt=it;pop.hidden=false;renderPop();
-  const w=pop.offsetWidth,h=pop.offsetHeight;
+  const w=pop.offsetWidth,h=pop.offsetHeight,FW=st.width-inset.r,y0=isPhone()?46:inset.t+4;
   if(anchor){const a=anchor.getBoundingClientRect();x=a.left-st.left-w-10;y=a.top-st.top-10;}
   else{
     // 擺喺物件側邊，唔遮住佢：用物件喺畫面上嘅範圍
@@ -3110,10 +3455,10 @@ function openPop(it,ev,anchor){
     if(it.g){const b=new THREE.Box3().setFromObject(it.g),pts=[];if(!b.isEmpty()){for(const X of [b.min.x,b.max.x])for(const Y of [b.min.y,b.max.y])for(const Z of [b.min.z,b.max.z]){const v=new THREE.Vector3(X,Y,Z).project(camera);pts.push([(v.x+1)/2*st.width,(1-v.y)/2*st.height]);}
       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);cx=(Math.min(...xs)+Math.max(...xs))/2;cy=(Math.min(...ys)+Math.max(...ys))/2;rx=(Math.max(...xs)-Math.min(...xs))/2;ry=(Math.max(...ys)-Math.min(...ys))/2;}}
     const right=cx+rx+16,left=cx-rx-16-w;
-    x=right+w<=st.width-8?right:left>=8?left:(cx<st.width/2?st.width-w-8:8);
-    y=cy-h/2;if(x<cx+rx&&x+w>cx-rx){y=cy-ry-h-12;if(y<46)y=cy+ry+12;}
+    x=right+w<=FW-8?right:left>=8?left:(cx<FW/2?FW-w-8:8);
+    y=cy-h/2;if(x<cx+rx&&x+w>cx-rx){y=cy-ry-h-12;if(y<y0)y=cy+ry+12;}
   }
-  pop.style.left=clamp(x,8,st.width-w-8)+'px';pop.style.top=clamp(y,46,Math.max(46,st.height-h-8))+'px';
+  pop.style.left=clamp(x,8,Math.max(8,FW-w-8))+'px';pop.style.top=clamp(y,y0,Math.max(y0,st.height-h-inset.b))+'px';
 }
 function makeDraggable(box,handle){if(!handle)return;handle.classList.add('draghandle');
   handle.onpointerdown=e=>{if(e.target.closest('button'))return;e.preventDefault();handle.setPointerCapture(e.pointerId);
@@ -3317,7 +3662,7 @@ const TOUR=[
   {sel:['#stage'],t:['這個就是你的瓶','This is your jar'],d:['單指拖動可以轉動瓶子，兩指可以縮放；按一隻生物可以查看資料、換顏色，或者用牠的第一視角觀看。','Drag to turn it and pinch to zoom. Tap a creature to see its details, change its colour or see through its eyes.']},
   {only:'full',sel:['#status'],t:['瓶子狀況如何','How is the jar doing?'],d:['綠色＝穩定，黃色＝要留意，紅色＝危險。按它查看有什麼問題，很多問題按一下就能處理。','Green is stable, amber needs watching, red is danger. Tap it to see the problems; many have a one-tap fix.']},
   {only:'full',sel:['#meters'],t:['水質和空氣','Water and air'],d:['溶氧、氨、溫度等等會隨時間變。讀數條變紅就要處理。','Oxygen, ammonia, temperature and more change over time. A red bar needs attention.']},
-  {only:'lite',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['動手打造','Build it up'],d:['在「加入」按 + 倒入細沙、擺石頭，再按「注水」看著水慢慢升起，最後種水草、放魚蝦。','Under Add, tap + to pour in sand and drop in stones, tap Fill and watch the water rise, then add plants, fish and shrimp.']},
+  {only:'lite',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['動手打造','Build it up'],d:['在「加入」按圖片倒入細沙、擺石頭，再按「注水」看著水慢慢升起（隨時可以停止，也可以拖動水壺），最後種水草、放魚蝦。','Under Add, tap a picture to pour in sand and drop in stones, tap Fill and watch the water rise (stop any time, or drag the jug), then add plants, fish and shrimp.']},
   {only:'lite',sel:['#presetBtn'],t:['想快一點？','In a hurry?'],d:['選一個預設組合，整個瓶會在你眼前一步步砌好。','Pick a preset and watch a whole jar being put together.']},
   {only:'full',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['加入生物和造景','Add life and scenery'],d:['由細沙、石頭開始，再加水草、細菌，最後才加魚蝦。卡片上寫著每種生物需要什麼。','Start with sand and stones, then plants and bacteria, and add fish and shrimp last. Each card shows what it needs.']},
   {sel:['#balBtn'],t:['一鍵平衡','Auto-balance'],d:[`不知道怎麼調？按「一鍵平衡」，它會試算未來幾天，加水草、調整光照和餵食，盡量保住每一隻生物。${LITE?'這個按鈕變紅，就是有生物不舒服。':''}`,(LITE?'When this button turns red, something is unwell. ':'')+'Not sure what to change? Auto-balance simulates the next few days and adjusts plants, light and food to keep everything alive.']},
@@ -3647,11 +3992,11 @@ document.addEventListener('pointerdown',e=>{pressing=!!e.target.closest('button'
 for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{pressing=false;},true);
 addEventListener('blur',()=>{pressing=false;});
 function frame(t){
-  const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;
-  if(S.running){acc+=dt*S.speed;let n=0;while(acc>=1&&n<60){step(S);acc-=1;n++;}}
+  const raw=(t-last)/1000,dt=Math.min(.1,Math.max(0,raw));last=t;qTick(raw);thumbTick(); // 倒緊水嗰陣時間暫停，生物唔會因為未夠水而死
+  if(S.running&&!WV.on){acc+=dt*S.speed;let n=0;while(acc>=1&&n<60){step(S);acc-=1;n++;}}
   animate(dt,S.hour+(S.running?acc:0));
   renderer.render(scene,camera);
-  if(!pressing&&t-lastUI>250){lastUI=t;renderMeters();fitOverlays();
+  if(!pressing&&t-lastUI>250){lastUI=t;renderMeters();fitOverlays();pourUi();
     if(dirtyList&&!editing()){renderJarList();updateCatCounts();if(S.sel&&!S.items.includes(S.sel)){S.sel=null;}renderOvR();}else updateJarLive();
     if(popIt)updatePop();
     if(ovOpen.L&&t-lastBal>2500&&!document.activeElement?.closest?.('#pane-bal')&&!($('#repBox')&&$('#repBox').matches(':hover'))){lastBal=t;renderBalance();}}

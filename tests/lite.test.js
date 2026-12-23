@@ -37,6 +37,17 @@ const small=T=>T.J.H*.02;
     if(T.fxBusy()||J.waterTop!==J.waterGoal||S.wL!==wL||S.items.some(i=>i.g&&(!i.g.visible&&!(i.type==='duckweed')||!Number.isFinite(i.g.position.y))))bad.push(m+'.'+k);}
   ok(!bad.length,'每個預設逐步砌好，13 秒內全部到位'+(bad.length?'：'+bad.join(', '):''));
   T.loadPreset(Object.keys(T.PRESETS[S.mode])[0]);run(T,1);T.switchJar(1);ok(!T.fxBusy()&&J.waterTop===J.waterGoal,'轉瓶：動畫即刻停，唔會帶去另一個瓶');}
+/* 中途停、調位、復原 */
+{const T=lite(),{S,J,WV}=T,D=T.w.document;S.mode='aqua';T.addItem('sand',null,true);run(T,4);T.fillWater(true);const full=S.wL,o2=S.c.O2/full;run(T,.3);T.jugAim(-J.R,J.R*.2);run(T,3);
+  ok(Math.abs(WV.x+1)<.1&&Math.hypot(WV.gx,WV.gz)<=1.42,'水壺行去指定位置，唔會出瓶口');T.pourUi();ok(!D.querySelector('#pourBar').hidden&&D.querySelector('#cardStop'),'倒水中：畫面同卡片都有「停止」');
+  const top=J.waterTop;D.querySelector('#pourStop').onclick();ok(!WV.on&&S.filled&&S.fill>.05&&S.fill<.95&&Math.abs(J.waterTop-top)<small(T),'停止：水留喺嗰個高度（'+Math.round(S.fill*100)+'%）');
+  ok(Math.abs(S.wL-full*S.fill)<1e-6&&Math.abs(S.c.O2/S.wL-o2)<1e-6&&D.querySelector('#pourBar').hidden,'水量同水質按比例計');
+  const f=S.fill,snap=T.snapshot();T.restoreSnap(T.cleanSnap(JSON.parse(JSON.stringify(snap))));ok(Math.abs(S.fill-f)<1e-6&&Math.abs(J.waterTop-top)<small(T),'儲存再打開：仲係半瓶水');
+  const o=S.c.O2;S.c.NO3=9;D.querySelector('#topBtn').onclick();ok(S.fill===1&&Math.abs(S.c.NO3-9-.5*(S.wL-full*f))<1e-6&&S.c.O2>=o,'繼續注水：原本嘅水質冇清走，只係加新水');run(T,.6);T.stopPour();ok(S.fill<.6&&S.c.NO3>=9&&S.c.NO3<9+.5*full,'補水中途再停：原本嘅水質都仲喺度');T.fillWater(true);run(T,14);ok(J.waterTop===J.waterGoal&&Math.abs(S.wL-full)<1e-6,'補滿');
+  T.addItem('guppy',null,true);run(T,4);const c=JSON.stringify(S.c),w=S.wL;S.c.NO3=20;T.fillWater(false);run(T,2);T.stopPour();ok(S.filled&&S.fill>.05&&S.fill<.98&&S.items.some(i=>i.type==='guppy'&&i.alive)&&Math.abs(S.c.NO3/S.wL-20/w)<1e-6,'抽水中途停：魚冇事，水質濃度不變');
+  const n=S.items.length,fl=S.fill;T.emptyJar();D.querySelector('#toast button').onclick();ok(S.items.length===n&&Math.abs(S.fill-fl)<1e-6,'一鍵清空之後可以「復原」');}
+{const T=lite(),{S,J}=T;S.mode='rain';T.loadPreset(Object.entries(T.PRESETS.rain).find(([,p])=>p.level>0)[0]);run(T,13);const l0=S.level;T.setLevel(l0+4);run(T,2.2);T.stopPour();ok(S.level>=l0&&S.level<l0+4&&Math.abs(J.waterTop-J.waterGoal)<1e-9,'水陸缸加水中途停：水位 '+l0+' → '+S.level+' cm');}
+{const T=lite(),D=T.w.document;ok(D.querySelectorAll('#catList .tile .pic img').length>20&&D.querySelector('[data-inf="guppy"],[data-inf="shrimp"]'),'目錄用圖片，每張有 ⓘ');const q=D.querySelector('#qBtn');const a=q.textContent;q.onclick();ok(q.textContent!==a&&T.w.localStorage.getItem('ecojar.q'),'畫質可以揀');}
 {const T=lite(),S=T.S,b=()=>T.w.document.querySelector('#waterBtn').onclick();S.mode='aqua';T.loadPreset('eco');b();const kept=S.filled;b();ok(kept&&!S.filled,'有動物時抽水要撳兩下');}
 {const T=lite();T.w.matchMedia=q=>({matches:/reduced-motion/.test(q),addEventListener(){}});T.fillWater(true);T.addItem('stone',null,true);ok(T.J.waterTop===T.J.waterGoal&&!T.fxBusy(),'系統設定咗減少動態：即刻到位');}
 {const T=lite();let calls=0;T.w.Storage.prototype.setItem=()=>{calls++;throw new Error('full');};T.addItem('sand',null,false);

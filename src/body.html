@@ -4,27 +4,30 @@
     <div class="jars" id="jarSeg" role="group" aria-label="Jars"></div>
     <div class="seg mode" id="modeSeg" role="group" aria-label="Mode"></div>
     <button class="btn" id="presetBtn"></button>
-    <div class="clock"><b id="clkDay"></b><b id="clkTime"></b><span id="lightTag" class="tag"></span></div>
     <div class="ctrls">
-      <div class="grp time"><button class="btn primary" id="playBtn"></button><div class="seg" id="speedSeg" role="group" aria-label="Speed"></div></div>
-      <div class="grp adv"><div class="seg" id="advSeg" role="group"></div><button class="btn magic" id="balBtn"></button></div>
-      <div class="grp bld"><button class="btn build" id="buildHdr"></button></div>
-      <div class="grp more"><button class="btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu" hidden><button role="menuitem" id="shareBtn"></button><button role="menuitem" id="langBtn"></button><button role="menuitem" id="tourBtn"></button></div></div>
+      <div class="grp adv"><div class="seg" id="advSeg" role="group"></div></div>
+      <div class="grp more"><button class="btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu" hidden><button role="menuitem" id="shareBtn"></button><button role="menuitem" id="langBtn"></button><button role="menuitem" id="tourBtn"></button><button role="menuitem" id="qBtn"></button></div></div>
     </div>
   </header>
   <div class="main">
     <section class="stage" id="stage">
       <canvas id="c"></canvas>
       <div class="hud"><div class="hud-l"><button class="pill click" id="status" aria-haspopup="dialog"><i></i><span></span></button><div class="pill wx" id="wxPill"></div><button class="tglbtn" id="dnBtn"></button><button class="pill click taskchip" id="taskChip" hidden></button></div>
-        <div class="hud-r"><div class="hud-rr"><button class="feedbtn" id="feedBtn"></button><button class="clearbtn" id="clearBtn"></button></div><span class="hint" id="hint"></span></div></div>
+        <div class="hud-r"><span class="hint" id="hint"></span></div></div>
       <div class="ov ovL" id="ovL" hidden><div class="ovhead"><h4 id="ovLT"></h4><button class="x" id="ovLX" aria-label="Close">×</button></div><div class="ovbody" id="pane-bal"></div></div><div class="ov ovR" id="ovR" hidden></div>
       <button class="edge edgeL" id="edgeL"></button><button class="edge edgeR" id="edgeR"></button>
       <div class="cambar" id="camBar" hidden></div>
       <div class="pop" id="pop" hidden></div><div class="pop issues" id="issuePop" hidden></div>
       <div class="meters" id="meters"></div>
+      <div class="pourbar" id="pourBar" role="status" hidden><div><b id="pourT"></b><i class="lvl"><span id="pourP"></span></i><small id="pourH"></small></div><button class="btn stop" id="pourStop"></button></div>
+      <div class="bar" id="bar">
+        <div class="grp time"><button class="btn primary" id="playBtn"></button><div class="seg" id="speedSeg" role="group" aria-label="Speed"></div><div class="clock"><b id="clkDay"></b><b id="clkTime"></b><span id="lightTag" class="tag"></span></div></div>
+        <div class="grp act"><button class="btn feedbtn" id="feedBtn"></button><button class="btn clearbtn" id="clearBtn"></button><button class="btn magic" id="balBtn"></button><button class="btn build" id="buildHdr"></button></div>
+      </div>
       <div class="buildbar" id="buildBar" hidden></div>
     </section>
     <aside class="panel" id="panel">
+      <button class="ptgl" id="panelTgl"></button>
       <div class="grab" id="grab" role="button" tabindex="0"><span></span></div>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="add" aria-selected="true"></button>
@@ -42,7 +45,8 @@
   </div>
   <nav class="dock" id="dock" role="tablist" aria-label="Panels"></nav>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="infopop" id="info" role="tooltip" hidden></div>
 <div class="tour" id="tour" hidden><div class="tour-block"></div><div class="tour-hl" id="tourHl" hidden></div><div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-live="polite"></div></div>
 <dialog class="dlg" id="dlg"></dialog>
 <dialog class="dlg cel-dlg" id="celDlg" aria-label="Unlocked"></dialog>

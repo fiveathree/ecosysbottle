@@ -16,11 +16,11 @@ document.addEventListener('pointerdown',e=>{pressing=!!e.target.closest('button'
 for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>{pressing=false;},true);
 addEventListener('blur',()=>{pressing=false;});
 function frame(t){
-  const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;
-  if(S.running){acc+=dt*S.speed;let n=0;while(acc>=1&&n<60){step(S);acc-=1;n++;}}
+  const raw=(t-last)/1000,dt=Math.min(.1,Math.max(0,raw));last=t;qTick(raw);thumbTick(); // 倒緊水嗰陣時間暫停，生物唔會因為未夠水而死
+  if(S.running&&!WV.on){acc+=dt*S.speed;let n=0;while(acc>=1&&n<60){step(S);acc-=1;n++;}}
   animate(dt,S.hour+(S.running?acc:0));
   renderer.render(scene,camera);
-  if(!pressing&&t-lastUI>250){lastUI=t;renderMeters();fitOverlays();
+  if(!pressing&&t-lastUI>250){lastUI=t;renderMeters();fitOverlays();pourUi();
     if(dirtyList&&!editing()){renderJarList();updateCatCounts();if(S.sel&&!S.items.includes(S.sel)){S.sel=null;}renderOvR();}else updateJarLive();
     if(popIt)updatePop();
     if(ovOpen.L&&t-lastBal>2500&&!document.activeElement?.closest?.('#pane-bal')&&!($('#repBox')&&$('#repBox').matches(':hover'))){lastBal=t;renderBalance();}}

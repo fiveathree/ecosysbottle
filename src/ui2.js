@@ -9,14 +9,14 @@ function setMode(t){
   if(t==='aqua'){
     const land=life.filter(i=>!isWater(i));
     if(land.length&&!armMode(t,L(`再按一次確認：${land.length} 個陸地生物會浸死`,`Tap again: ${land.length} land creature${land.length>1?'s':''} will drown`)))return;
-    const salt=S.water==='salt';S.mode='aqua';if(!S.filled&&life.some(isWater))S.filled=true;if(S.level>0)S.filled=true;
+    const salt=S.water==='salt';S.mode='aqua';if(!S.filled&&life.some(isWater))S.filled=true;if(S.level>0)S.filled=true;S.fill=1;
     if(salt)S.water='salt';
   } else {
     const wasAqua=S.mode==='aqua',wl=life.filter(isWater);
     if(t==='rain'&&wl.length&&!armMode(t,L(`再按一次確認：${wl.length} 個水中生物會沒有水`,`Tap again: ${wl.length} water creature${wl.length>1?'s':''} will be left dry`)))return;
     if(wasAqua){const a=S.V*.75;S.c.aO2=21*13.3*a;S.c.aCO2=600*a*.0018;S.c.hum=75;S.c.waste=S.c.waste||0;}
     S.mode='rain';
-    if(t==='palu'&&!(S.level>0))S.level=wasAqua&&S.filled?8:5;
+    if(t==='palu'&&!(S.level>0))S.level=wasAqua&&S.filled?clamp(Math.round(8*S.fill),2,8):5;
     if(t==='rain')S.level=0;
   }
   modeArm=null;waterMove();buildJar({keepCam:true});renderAll();save();
@@ -92,10 +92,10 @@ $('#presetBtn').onclick=()=>{const real=S.real,all=allPresets();
     <div class="plist" id="presetList">${list()}</div>
     <div class="acts"><button class="btn" data-close>${L('取消','Cancel')}</button></div>`);
   d.classList.add('presetdlg');
-  const bind=()=>{d.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const [m,k]=b.dataset.pp.split('.');d.close();if(S.build)exitBuild();S.mode=m;loadPreset(k);});
+  const bind=()=>{d.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const [m,k]=b.dataset.pp.split('.');d.close();if(S.build)exitBuild();keepUndo();S.mode=m;loadPreset(k);});
     d.querySelectorAll('[data-ptg]').forEach(b=>b.onclick=()=>{presetTag=b.dataset.ptg;$('#presetTags').innerHTML=tags();$('#presetList').innerHTML=list();$('#presetList').scrollTop=0;bind();});};
   bind();d.addEventListener('close',()=>d.classList.remove('presetdlg'),{once:true});};
-function renderOv(){renderCamBar();renderDn();renderOvToggles();renderOvL();renderOvR();fitOverlays();}
+function renderOv(){renderPanelTgl();renderCamBar();renderDn();renderOvToggles();renderOvL();renderOvR();fitOverlays();}
 function renderOvL(){
   const el=$('#ovL');el.hidden=!ovOpen.L;$('#ovLT').textContent=L('平衡分析','Balance');
   $('#ovLX').setAttribute('aria-label',L('收起平衡分析','Close balance'));
@@ -115,9 +115,17 @@ function renderOvR(){
     return`<button class="ovrow${S.sel===it?' on':''}" data-u="${it.uid}" title="${esc(t)}"><i class="${c}"></i><span>${esc(label(it))}</span><em>${it.alive?Math.round(it.health*100)+'%':'✕'}</em><span class="mini"><b style="width:${it.health*100}%;background:var(--${c==='bad'?'bad':c==='warn'?'warn':'good'})"></b></span></button>`;}).join(''):`<p class="ovnote">${L('空的','Empty')}</p>`);});
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.uid==b.dataset.u);if(it)select(it,null,b);});
 }
-function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,m=inB&&isPhone()?bb:$('#meters');
-  document.body.classList.toggle('building',inB); // 手機造景時收起其他掣，個瓶擺喺工具列上面
-  st.style.setProperty('--mh',(m.offsetHeight?m.offsetHeight+20:0)+'px'); // 讀數收起時，水缸用晒全高
+/* 量度浮喺畫面上嘅掣，將個瓶擺喺剩低位置嘅正中 */
+let panelOff=pref.get('ecojar.panel')==='0';
+function setPanel(on){panelOff=!on;pref.set('ecojar.panel',on?'1':'0');renderPanelTgl();fitOverlays();}
+function renderPanelTgl(){const b=$('#panelTgl');document.body.classList.toggle('panel-off',panelOff);b.textContent=panelOff?'‹':'›';b.setAttribute('aria-expanded',!panelOff);b.setAttribute('aria-label',panelOff?L('打開面板','Open panel'):L('收起面板','Hide panel'));}
+$('#panelTgl').onclick=()=>setPanel(panelOff);
+function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,ph=isPhone();
+  document.body.classList.toggle('building',inB); // 造景時收起其他掣
+  const R=st.getBoundingClientRect(),hd=ph?0:$('.top').offsetHeight+12,h=e=>e.offsetHeight,bar=h($('#bar')),mt=h($('#meters'));
+  const nx={r:ph||panelOff?0:$('#panel').offsetWidth+12,t:R.height?hd+(ph?h($('.hud'))+14:34):0,b:inB?h(bb)+12:(bar?bar+(ph?12:18):0)+(mt?mt+8:0)};
+  st.style.setProperty('--hh',hd+'px');document.documentElement.style.setProperty('--pw',nx.r+'px');st.style.setProperty('--bh',(inB?h(bb)+12:bar?bar+(ph?14:24):10)+'px');st.style.setProperty('--mh',nx.b+10+'px');
+  if(['r','t','b'].some(k=>Math.abs(nx[k]-inset[k])>2)){Object.assign(inset,nx);resize();}
   for(const s of ['L','R']){const o=$('#ov'+s);if(!o.hidden)st.style.setProperty('--ov'+s+'w',o.offsetWidth+'px');}}
 
 /* ================= 點選位置嘅彈出選單 ================= */
@@ -132,7 +140,7 @@ function openPop(it,ev,anchor){
   const pop=$('#pop'),st=$('#stage').getBoundingClientRect();let x,y;
   if(isPhone()&&sheet.open){setSheet(false);resize();}
   popIt=it;pop.hidden=false;renderPop();
-  const w=pop.offsetWidth,h=pop.offsetHeight;
+  const w=pop.offsetWidth,h=pop.offsetHeight,FW=st.width-inset.r,y0=isPhone()?46:inset.t+4;
   if(anchor){const a=anchor.getBoundingClientRect();x=a.left-st.left-w-10;y=a.top-st.top-10;}
   else{
     // 擺喺物件側邊，唔遮住佢：用物件喺畫面上嘅範圍
@@ -140,10 +148,10 @@ function openPop(it,ev,anchor){
     if(it.g){const b=new THREE.Box3().setFromObject(it.g),pts=[];if(!b.isEmpty()){for(const X of [b.min.x,b.max.x])for(const Y of [b.min.y,b.max.y])for(const Z of [b.min.z,b.max.z]){const v=new THREE.Vector3(X,Y,Z).project(camera);pts.push([(v.x+1)/2*st.width,(1-v.y)/2*st.height]);}
       const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);cx=(Math.min(...xs)+Math.max(...xs))/2;cy=(Math.min(...ys)+Math.max(...ys))/2;rx=(Math.max(...xs)-Math.min(...xs))/2;ry=(Math.max(...ys)-Math.min(...ys))/2;}}
     const right=cx+rx+16,left=cx-rx-16-w;
-    x=right+w<=st.width-8?right:left>=8?left:(cx<st.width/2?st.width-w-8:8);
-    y=cy-h/2;if(x<cx+rx&&x+w>cx-rx){y=cy-ry-h-12;if(y<46)y=cy+ry+12;}
+    x=right+w<=FW-8?right:left>=8?left:(cx<FW/2?FW-w-8:8);
+    y=cy-h/2;if(x<cx+rx&&x+w>cx-rx){y=cy-ry-h-12;if(y<y0)y=cy+ry+12;}
   }
-  pop.style.left=clamp(x,8,st.width-w-8)+'px';pop.style.top=clamp(y,46,Math.max(46,st.height-h-8))+'px';
+  pop.style.left=clamp(x,8,Math.max(8,FW-w-8))+'px';pop.style.top=clamp(y,y0,Math.max(y0,st.height-h-inset.b))+'px';
 }
 function makeDraggable(box,handle){if(!handle)return;handle.classList.add('draghandle');
   handle.onpointerdown=e=>{if(e.target.closest('button'))return;e.preventDefault();handle.setPointerCapture(e.pointerId);
@@ -347,7 +355,7 @@ const TOUR=[
   {sel:['#stage'],t:['這個就是你的瓶','This is your jar'],d:['單指拖動可以轉動瓶子，兩指可以縮放；按一隻生物可以查看資料、換顏色，或者用牠的第一視角觀看。','Drag to turn it and pinch to zoom. Tap a creature to see its details, change its colour or see through its eyes.']},
   {only:'full',sel:['#status'],t:['瓶子狀況如何','How is the jar doing?'],d:['綠色＝穩定，黃色＝要留意，紅色＝危險。按它查看有什麼問題，很多問題按一下就能處理。','Green is stable, amber needs watching, red is danger. Tap it to see the problems; many have a one-tap fix.']},
   {only:'full',sel:['#meters'],t:['水質和空氣','Water and air'],d:['溶氧、氨、溫度等等會隨時間變。讀數條變紅就要處理。','Oxygen, ammonia, temperature and more change over time. A red bar needs attention.']},
-  {only:'lite',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['動手打造','Build it up'],d:['在「加入」按 + 倒入細沙、擺石頭，再按「注水」看著水慢慢升起，最後種水草、放魚蝦。','Under Add, tap + to pour in sand and drop in stones, tap Fill and watch the water rise, then add plants, fish and shrimp.']},
+  {only:'lite',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['動手打造','Build it up'],d:['在「加入」按圖片倒入細沙、擺石頭，再按「注水」看著水慢慢升起（隨時可以停止，也可以拖動水壺），最後種水草、放魚蝦。','Under Add, tap a picture to pour in sand and drop in stones, tap Fill and watch the water rise (stop any time, or drag the jug), then add plants, fish and shrimp.']},
   {only:'lite',sel:['#presetBtn'],t:['想快一點？','In a hurry?'],d:['選一個預設組合，整個瓶會在你眼前一步步砌好。','Pick a preset and watch a whole jar being put together.']},
   {only:'full',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['加入生物和造景','Add life and scenery'],d:['由細沙、石頭開始，再加水草、細菌，最後才加魚蝦。卡片上寫著每種生物需要什麼。','Start with sand and stones, then plants and bacteria, and add fish and shrimp last. Each card shows what it needs.']},
   {sel:['#balBtn'],t:['一鍵平衡','Auto-balance'],d:[`不知道怎麼調？按「一鍵平衡」，它會試算未來幾天，加水草、調整光照和餵食，盡量保住每一隻生物。${LITE?'這個按鈕變紅，就是有生物不舒服。':''}`,(LITE?'When this button turns red, something is unwell. ':'')+'Not sure what to change? Auto-balance simulates the next few days and adjusts plants, light and food to keep everything alive.']},
