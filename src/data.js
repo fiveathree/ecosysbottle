@@ -253,7 +253,7 @@ function typicalWx(r){const w=regionOf({region:r}).w;return Object.entries(w).fi
 const PRESETS={
   aqua:{
     eco:{n:['密封生態瓶','Sealed eco jar'],d:['4L 梅森罐密封：細沙、石頭、金魚藻、莫絲、苦草、米蝦、石田螺、硝化菌，不用餵。','4 L sealed mason jar with sand, stones, hornwort, moss, vallisneria, shrimp, snails and bacteria. No feeding.'],
-      V:4,shape:'jar',sealed:true,light:12,feed:0,items:[['sand',1],['stone',1],['hornwort',1],['moss',1],['vallis',1],['shrimp',3],['snail',1],['nitri',1]]},
+      V:4,shape:'jar',sealed:true,light:12,feed:0,items:[['sand',1],['stone',1],['hornwort',2],['moss',1],['vallis',1],['shrimp',3],['snail',1],['nitri',1]]},
     tank:{n:['開口小魚缸','Open fish tank'],d:['10L 方缸，有氧氣泵、過濾和加熱棒，碎石、假山、假橋、孔雀魚 4 條。','10 L box tank with pump, filter and heater, gravel, rock mountain, bridge and 4 guppies.'],
       V:10,shape:'box',sealed:false,light:10,feed:5,pump:true,filter:true,heater:true,items:[['gravel',1],['rockmtn',1],['bridge',1],['hornwort',2],['vallis',2],['duckweed',1],['guppy',4],['snail',1],['nitri',1],['decomp',1]]},
     sea:{n:['海馬小海缸','Seahorse reef'],d:['20L 海水方缸：厚細沙、假山上面的軟珊瑚、海草、海葡萄、海馬、花園鰻和寄居蟹，有過濾和加熱棒。','20 L salt-water box tank with deep sand, a leather coral on the rock mountain, seagrass, sea grapes, seahorses, garden eels and hermit crabs; filter and heater.'],

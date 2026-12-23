@@ -56,7 +56,7 @@ function latheBand(y0,y1,scale,phi0,phiL){
   return new THREE.LatheGeometry(out,phiL?16:72,phi0||0,phiL||Math.PI*2);
 }
 function resetWaterIfNew(oldWL){
-  const nw=S.wL,c=S.c;if(!c||c.O2==null||nw===oldWL)return;
+  const nw=S.wL,c=S.c;if(!c||c.O2==null||nw===oldWL)return;c.Nt=0;
   if(nw<=0){['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);return;}
   if(oldWL<=0){['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]=0);freshWater(c,nw,true);return;}
   if(nw>oldWL)freshWater(c,nw-oldWL,false);else{const r=nw/oldWL;['O2','CO2','NH3','NO3','algae','flake','detritus'].forEach(k=>c[k]*=r);}
@@ -754,7 +754,7 @@ function animate(dt,hf){
       steer(m,(m.zz?Math.min(.1,m.p.distanceTo(m.tgt)*.6):m.eatT>0?.02:.1)*hb,dt,1);
     } else if(mv==='jelly'||mv==='seahorse'){
       m.tt-=dt;if(!m.zz&&!m.cw&&(m.tt<=0||m.p.distanceTo(m.tgt)<.05)){swimTarget(m,.15,.08);m.tt=rnd(5,10);}
-      steer(m,m.zz?Math.min(.06,m.p.distanceTo(m.tgt)*.6):(m.cw?m.cs?.12:.01:mv==='jelly'?.03:.04)*hb,dt,.8);
+      steer(m,m.zz?Math.min(.08,m.p.distanceTo(m.tgt)*.8):(m.cw?m.cs?.12:.01:mv==='jelly'?.03:.04)*hb,dt,.8);
       if(u.bell){m.bp=(m.bp??m.ph)+dt*(m.zz?1:2.6);const q=Math.sin(m.bp),s=1+(m.zz?.09:.17)*q;u.bell.scale.set(s,.7/s,s);if(!m.zz)m.v.y+=Math.max(0,-q)*dt*.05;u.inner.rotation.z=Math.sin(tAll*.5+m.ph)*.18;}
       if(mv==='seahorse'&&!m.zz)m.v.y+=Math.sin(tAll*1.5+m.ph)*.004;
     } else if(mv==='swarm'){

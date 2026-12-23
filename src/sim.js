@@ -69,7 +69,7 @@ function step(st){
   // 餵食：水中動物食飼料，陸上動物食昆蟲
   if(st.hour===st.feedHour&&st.feed>0){
     const fl=landFeed(st),fw=st.feed-fl;
-    if(fw>0){if(wL>0){c.flake+=fw;if(!st.trial)feedFx(fw);}else c.waste+=fw*(st.mode==='rain'?1:0);}
+    if(fw>0){if(wL>0){c.flake+=fw;if(c.Nt>0)c.Nt+=fw*.1;if(!st.trial)feedFx(fw);}else c.waste+=fw*(st.mode==='rain'?1:0);}
     if(fl>0)c.feed+=fl;if(!st.trial&&st.speed<=4)mealTime(2.5); // 自動餵食；時間行得太快就唔好成日食住
   }
   const W=stepWater(st,c,wL,light,lm,q,E,w);
@@ -100,6 +100,15 @@ function step(st){
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function hurt(it,dh,st){it.health=clamp(it.health+dh,0,1);if(it.health<=0)die(it,it.stress||'weak',st);}
+/* 密封瓶冇嘢入冇嘢出：
+   氧＝硝化用咗嘅氧，植物食返硝酸鹽嗰陣會還返出嚟；開口瓶同空氣交換快，唔使計
+   氮＝總量 c.Nt 不變。水中、藻、殘渣加埋少過總量，即係存咗喺水草同底沙，慢慢放返出嚟；多過就俾佢哋吸返 */
+const NO3_O2=3.4;
+function sealedN(st,c,wL){
+  if(!st.sealed||st.mode!=='aqua'){c.Nt=0;return;}
+  const pool=c.NH3+c.NO3+.01*c.algae+.1*(c.detritus+c.flake);if(!(c.Nt>0))c.Nt=Math.max(pool,1.5*wL);
+  c.NO3=Math.max(0,c.NO3+(c.Nt-pool)*.02);
+}
 function stepWater(st,c,wL,light,lm,q,E,w){
   const plants=st.items.filter(i=>i.alive&&isWater(i)&&CAT[i.type].kind==='plant'),animals=st.items.filter(i=>i.alive&&isWater(i)&&CAT[i.type].kind==='animal'),mic=st.items.filter(i=>i.alive&&isWater(i)&&CAT[i.type].kind==='microbe');
   if(wL<=0){
@@ -117,7 +126,7 @@ function stepWater(st,c,wL,light,lm,q,E,w){
     if(lm>0){
       const prod=p.o2Prod*h*co2f*lm,kept=C.floating?.5:C.airO2?.35:1;
       c.O2+=prod*kept;c.CO2=Math.max(0,c.CO2-prod*1.375);o2p+=prod*kept;it.lastProd=prod*kept;
-      let need=p.uptake*h;const a=Math.min(c.NH3,need);c.NH3-=a;need-=a;const b=Math.min(c.NO3,need);c.NO3-=b;need-=b;
+      let need=p.uptake*h;const a=Math.min(c.NH3,need);c.NH3-=a;need-=a;const b=Math.min(c.NO3,need);c.NO3-=b;need-=b;if(st.sealed)c.O2+=b*NO3_O2;
       it.nShort=need>p.uptake*h*.7?it.nShort+1:Math.max(0,it.nShort-2);
     } else it.lastProd=0;
     let dh=.003;it.stress='';
@@ -162,7 +171,7 @@ function stepWater(st,c,wL,light,lm,q,E,w){
   if(lm>0){
     // 藻類 = 水中藻（跟現有藻量增長）+ 表面生物膜（石頭、底沙、玻璃上面一直有，俾蝦螺刮嚟食，唔會俾食清光）
     const no3c=c.NO3/wL,bio=.07*E.surf*Math.pow(wL,2/3)*lm*(1-shade*.5)*(.4+.6*no3c/(no3c+.3));let g=(.04*c.algae+.01)*(no3c/(no3c+1.5))*Math.max(0,1-c.algae/60)*co2f*lm*(1-shade)+bio*Math.max(0,1-c.algae/60);
-    g=Math.max(0,Math.min(g,c.NO3/.01));c.algae+=g;c.NO3-=g*.01;c.O2+=g*.6;c.CO2=Math.max(0,c.CO2-g*.8);o2p+=g*.6;grown=g;
+    g=Math.max(0,Math.min(g,c.NO3/.01));c.algae+=g;c.NO3-=g*.01;if(st.sealed)c.O2+=g*.01*NO3_O2;c.O2+=g*.6;c.CO2=Math.max(0,c.CO2-g*.8);o2p+=g*.6;grown=g;
   }
   useO2(.003*c.algae);
   const ad=c.algae*.004;c.algae-=ad;c.detritus+=ad;
@@ -172,7 +181,8 @@ function stepWater(st,c,wL,light,lm,q,E,w){
   c.O2+=(sv*wL-c.O2)*k;c.CO2+=(.6*wL-c.CO2)*k;
   if(st.pump){const kp=st.mode==='aqua'&&st.sealed?.04:.15;c.O2+=(sv*wL-c.O2)*kp;c.CO2+=(.6*wL-c.CO2)*kp;}
   if(!st.sealed&&w.rain){const f=.01*w.rain*op;c.NH3*=1-f;c.NO3*=1-f;}
-  if(st.wc>0&&st.day%7===0&&st.hour===10){const f=st.wc/100;c.NH3*=1-f;c.NO3*=1-f;c.detritus*=1-f*.5;c.algae*=1-f*.3;if(!st.trial)logEv(`換了 ${st.wc}% 水`,`Changed ${st.wc}% of the water`,'muted');}
+  if(st.wc>0&&st.day%7===0&&st.hour===10){const f=st.wc/100;c.Nt=0;c.NH3*=1-f;c.NO3*=1-f;c.detritus*=1-f*.5;c.algae*=1-f*.3;if(!st.trial)logEv(`換了 ${st.wc}% 水`,`Changed ${st.wc}% of the water`,'muted');}
+  sealedN(st,c,wL);
   c.O2=clamp(c.O2,0,sv*1.7*wL);for(const key of ['CO2','NH3','NO3','algae','flake','detritus'])c[key]=Math.max(0,c[key]);
   return{o2p,o2u,grown};
 }
@@ -265,10 +275,11 @@ function lifeStep(st){
     const x=it.life/Y;if(x>.75)it.health=Math.min(it.health,1-(x-.75)*1.6);
     if(x>.85&&Math.random()<89*(x-.85)/Y/24){die(it,'old',st);continue;} // 大約 0.9 至 1.15 倍壽命之間離世
     if(it.ill){it.ill++;const bad=it.stress||it.satiety<.2;
-      if(bad||it.health>.5)it.health-=.008;if(it.health<=0){die(it,'sick',st);continue;}
+      if(bad?it.ill>144:it.health>.5)it.health-=.006; // 環境差本身已經傷身，病唔好即刻疊上去；拖過 6 日先會病死
+      if(it.health<=0){die(it,'sick',st);continue;}
       if(!bad&&it.ill>72)cure(it);} // 環境好，約 3 日自己好返
     else if(it.imm>0)it.imm-=1/24;
-    else if(Math.random()<(it.stress||it.health<.6?8:1)*(x>.75?3:1)/2160+.002*(ill[it.type]||0)){it.ill=1;
+    else if(Math.random()<(it.stress||it.health<.6?4:1)*(x>.75?3:1)/2160+.002*(ill[it.type]||0)){it.ill=1;
       if(!st.trial){logEv(`${label(it)} 生病了`,`${label(it)} fell ill`,'warn');if(st.speed<=4)toast(L(`${label(it)} 生病了`,`${label(it)} is ill`),[L('治療','Treat'),()=>treat(it)]);}}
   }}
 function cure(it){it.ill=0;it.imm=20;}
@@ -298,8 +309,9 @@ function breedStep(st){
     if(!heir&&flakeFed(t)&&flakeNeed+p.food*(lit+wait)>flakeSupply)continue;
     if(!heir&&isWater(list[0])&&!flakeFed(t)&&waterNeed+p.food*(lit+wait)>stock)continue;
     const adults=list.filter(i=>(i.age==null||i.age>=4)&&i.health>(heir?.6:.8)&&i.satiety>(heir?.4:.9)&&!i.stress&&!i.ill&&!i.preg);
+    if(isWater(list[0])&&Math.min(...st.hist.slice(-24).map(h=>h.wo2))<p.o2Min+.8)continue; // 夜晚氧氣緊張就唔生，免得一齊缺氧
     const cs=carrierSex(t),A=adults.filter(i=>sexOf(i)===cs),B=adults.filter(i=>sexOf(i)!==cs);if(!A.length||!B.length)continue;
-    if(Math.random()<Math.min(A.length,B.length)/(p.breedDays*24)){ // 求偶成功：懷 24 小時先生
+    if(Math.random()<Math.min(A.length,B.length)*(heir?3:1)/(p.breedDays*24)){ // 青黃不接時密啲生，免得絕種。求偶成功：懷 24 小時先生
       const a=A[Math.random()*A.length|0],b=B[Math.random()*B.length|0];a.preg=24;a.dadV=b.params.v;total+=lit;
       if(!st.trial&&st.speed<=4)court(a,b);}
   }

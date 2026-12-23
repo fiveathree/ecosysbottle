@@ -38,6 +38,10 @@ for(const mode of Object.keys(T.PRESETS))for(const key of Object.keys(T.PRESETS[
 {const bad=[];for(const [m,k,t] of [['aqua','shrimp','shrimp'],['aqua','medaka','medaka'],['aqua','stream','minnow']]){setup(m,k);const st=T.trialState(null);for(let h=0;h<150*24;h++)T.step(st);const n=st.items.filter(i=>i.alive&&i.type===t).length;if(n<2)bad.push(k+' 剩 '+n);if(!st.deaths.some(d=>d.why==='old'))bad.push(k+' 冇老死');}
   ok(!bad.length,'150 日：老一代離世，下一代接得上，唔會絕種'+(bad.length?' '+bad.join(', '):''));}
 
+{const bad=[];for(let r=0;r<3;r++){setup('aqua','eco');const st=T.S,all=new Set(st.items);st.speed=24;for(let h=0;h<365*24;h++){T.step(st);st.items.forEach(i=>all.add(i));} // 行真瓶，天氣先會變（試算固定多雲，試唔到連日陰天）
+    const n=st.items.filter(i=>i.alive&&i.type==='shrimp').length,w=[...new Set([...all].filter(i=>!i.alive&&i.why!=='old').map(i=>i.type+'('+i.why+')'))];if(n<2||w.length)bad.push('蝦剩 '+n+' '+w.join('、'));}
+  ok(!bad.length,'密封生態瓶撐到一年：水草冇死，蝦一代接一代'+(bad.length?' '+bad.join('; '):''));}
+
 console.log('\n2. 一鍵平衡唔會令預設變差');
 for(const [mode,key] of [['aqua','eco'],['aqua','tank'],['aqua','bad'],['rain','palu'],['rain','forest']]){
   setup(mode,key);let err=null;try{T.autoBalance();}catch(e){err=e;}
