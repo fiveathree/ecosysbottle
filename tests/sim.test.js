@@ -129,7 +129,18 @@ async function regressions(){
   for(const [key,feed,more] of [['shrimp',0],['sea',2],['moon',1],['betta',.5],['jelly',1],['eco',0,7]]){setup('aqua',key);S.feed=feed;for(let i=0;i<(more||0);i++)T.addItem('shrimp',null,true);
     ok(T.budgets().some(b=>b.cls==='bad'),'aqua.'+key+' 餵 '+feed+' 份'+(more?'再加 '+more+' 隻蝦':'')+'：有紅色警告');}
 
-  console.log('\n11. 撳緊掣嗰刻唔重畫');
+  console.log('\n11. 手機版：面板、彈窗、造景唔會互相遮住');
+  {const U=boot('',{},true),D=U.w.document,cls=D.body.classList,q=s=>D.querySelector(s);makeSetup(U)('aqua','eco');
+    U.showTab('add');ok(cls.contains('sheet-open'),'揀分頁會拉起面板');
+    q('#status').onclick();ok(!cls.contains('sheet-open')&&!q('#issuePop').hidden,'開問題視窗會收起面板');
+    U.showTab('env');ok(cls.contains('sheet-open')&&q('#issuePop').hidden,'拉起面板會收起問題視窗');
+    U.openBal();ok(!cls.contains('sheet-open')&&!q('#ovL').hidden,'開平衡分析會收起面板');
+    U.showTab('jar');U.select(U.S.items.find(i=>i.type==='shrimp'),null,q('#edgeR'));ok(!cls.contains('sheet-open')&&!q('#pop').hidden,'開生物視窗會收起面板');
+    U.showTab('add');ok(q('#pop').hidden,'拉起面板會收起生物視窗');
+    U.enterBuild();ok(!cls.contains('sheet-open')&&cls.contains('building'),'造景時收起面板同其他掣');
+    U.exitBuild();ok(!cls.contains('building'),'完成造景後掣返晒嚟');}
+
+  console.log('\n12. 撳緊掣嗰刻唔重畫');
   {const U=boot(),D=U.w.document;makeSetup(U)('aqua','eco');U.renderOvR();const r=D.querySelector('#ovR [data-u]');
     ok(!!r,'右欄有清單');if(r){r.focus();const u=r.dataset.u;U.renderOvR();ok(D.activeElement.dataset&&D.activeElement.dataset.u===u,'重畫之後鍵盤焦點仲喺同一行');
       r.isConnected;const x=D.querySelector('#ovR [data-u]');x.dispatchEvent(new U.w.Event('pointerdown',{bubbles:true}));U.frame&&U.frame(5000);ok(!!U.frame&&x.isConnected,'撳住嗰陣行唔會換走');

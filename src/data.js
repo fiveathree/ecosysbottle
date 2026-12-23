@@ -263,7 +263,7 @@ const PRESETS={
   },
   rain:{
     palu:{n:['水陸共生缸','Paludarium'],d:['20L 方缸，水區有氧氣泵和過濾：後面是泥土坡和植物，前面是水區，有青鱂魚、米蝦和水草，陸地有箭毒蛙。','20 L box tank with an air pump and filter in the water: a soil slope with plants and dart frogs at the back, and a water area at the front with medaka, shrimp and water plants.'],
-      V:20,shape:'box',sealed:false,light:12,feed:5.5,mist:2,level:8,hillH:10,filter:true,pump:true,
+      V:20,shape:'box',sealed:false,light:12,feed:6,mist:2,level:8,hillH:10,filter:true,pump:true,
       items:[['soil',1,{depth:4}],['driftwood',1,{x:-.3,z:-.45}],['stone',1,{x:.45,z:.5}],['fern',1],['pothos',1],['cmoss',1],['hornwort',2],['vallis',1],['javafern',1],['medaka',4],['shrimp',4],['frog',2],['isopod',1],['springtail',1],['soilmic',1],['nitri',1]]},
     forest:{n:['雨林生態瓶','Rainforest jar'],d:['6L 密封圓柱瓶：泥土、沉木、苔蘚、腎蕨、網紋草、鳳梨、箭毒蛙和清道夫。','6 L sealed cylinder with soil, driftwood, moss, fern, fittonia, bromeliad, a dart frog and cleanup crew.'],
       V:6,shape:'cyl',sealed:true,light:12,feed:1.5,mist:1,level:0,hillH:6,items:[['soil',1],['driftwood',1],['cmoss',1],['fern',1],['fittonia',1],['bromeliad',1],['frog',1],['isopod',1],['springtail',1],['soilmic',1]]},

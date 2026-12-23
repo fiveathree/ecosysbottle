@@ -66,9 +66,7 @@ function step(st){
   const q=clamp(1+.04*(c.T-25),.5,1.6);
   // 餵食：水中動物食飼料，陸上動物食昆蟲
   if(st.hour===st.feedHour&&st.feed>0){
-    let nW=0,nL=0;for(const it of aliveIn(st,'animal')){const d=CAT[it.type].diet;if(isWater(it)&&d.flake)nW+=it.params.food;if(!isWater(it)&&d.feed)nL+=it.params.food;}
-    // 水陸缸：陸地動物（昆蟲）先分夠佢哋需要，剩低先落水俾魚；唔會因為魚生多咗，蛙就冇得食
-    const fl=st.mode==='aqua'?0:nW>0?Math.min(st.feed,nL*1.1):st.feed,fw=st.feed-fl;
+    const fl=landFeed(st),fw=st.feed-fl;
     if(fw>0){if(wL>0){c.flake+=fw;if(!st.trial)feedFx(fw);}else c.waste+=fw*(st.mode==='rain'?1:0);}
     if(fl>0)c.feed+=fl;
   }
@@ -252,6 +250,11 @@ function predation(st){
 const breedCap=st=>{const f=st.sealed?.6:1;return{each:clamp(Math.round(2+st.V*1.2*f),4,12),total:Math.round(6+st.V*2*f)};}; // 密封瓶冇新鮮空氣，養得少啲
 // 主要食飼料嘅水中動物（魚）：每日飼料夠多一窩先生，免得生到餓死（蝦螺主要刮藻，唔計）
 const flakeFed=t=>{const d=CAT[t].diet;return CAT[t].hab==='water'&&d.flake>0&&d.flake>=Math.max(...Object.values(d));};
+/* 每日飼料有幾多落陸地，其餘落水；派飼料同平衡分析共用，先唔會講兩樣嘢。
+   水陸缸：陸地動物（昆蟲）先分夠佢哋需要，剩低先落水俾魚；唔會因為魚生多咗，蛙就冇得食 */
+function landFeed(st){if(st.mode==='aqua')return 0;
+  let nW=0,nL=0;for(const it of aliveIn(st,'animal')){const d=CAT[it.type].diet;if(isWater(it)&&d.flake)nW+=it.params.food;if(!isWater(it)&&d.feed)nL+=it.params.food;}
+  return nW>0?Math.min(st.feed,nL*1.1):st.feed;}
 function breedStep(st){const cap=breedCap(st);
   const types={};for(const it of aliveIn(st,'animal'))(types[it.type]=types[it.type]||[]).push(it);
   const an=aliveIn(st,'animal'),landNeed=an.filter(i=>!isWater(i)&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);

@@ -447,3 +447,41 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .dlg.presetdlg{width:min(460px,calc(100vw - 32px))}
 .presetdlg .plist{height:min(52vh,430px);max-height:none;align-content:start}
 .presetdlg .ptagdlg{flex:none;margin-top:8px;flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+/* ---- 手機版面：成頁啱啱好一個畫面，唔使捲 ----
+   頂部 4 行細掣，水缸食晒中間；面板拉起時頂部縮到 2 行，水缸縮去面板上面，所以永遠見到個瓶。 */
+@media (max-width:700px){
+  html,body{overscroll-behavior:none}
+  .app{--sheet:50vh;--safe-b:env(safe-area-inset-bottom,0px);height:100vh;min-height:480px;gap:8px;padding:8px 10px calc(64px + var(--safe-b))}
+  @supports (height:100dvh){.app{height:100dvh;--sheet:50dvh}}
+  .top{gap:6px}
+  .ctrls{display:contents}
+  .brand{order:1}.brand small{display:none}.brand h1{font-size:17px;white-space:nowrap}
+  .jars{order:2;flex:1 1 calc(100% - 170px);flex-wrap:nowrap;justify-content:flex-end}
+  .jars button{padding:5px 8px;min-width:0}
+  .grp.more{order:3}
+  .seg.mode{order:4;flex:1 1 200px}.seg.mode button{flex:1;padding:6px 8px;white-space:nowrap}
+  #presetBtn{order:5;flex:0 1 auto}
+  .grp.time{order:6;flex:1 1 200px}#speedSeg{flex:1}#speedSeg button{flex:1;padding:6px 4px;white-space:nowrap}
+  .clock{order:7;margin:0;flex:none;flex-direction:column;align-items:flex-end;gap:0;line-height:1.25}.clock b{font-size:12px}.clock .tag{display:none}
+  .grp.adv{order:8;flex:2 1 auto}#advSeg button,.grp.adv .btn{white-space:nowrap}.grp.adv .btn{flex:1}
+  .grp.bld{order:9;flex:1 1 auto}.grp.bld .btn{flex:1;white-space:nowrap}
+  .top .btn{padding:6px 10px;min-height:34px}
+  .main{flex:1;min-height:0}
+  .stage{flex:1;height:auto;min-height:0}
+  .stage>canvas{touch-action:none}
+  .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;left:6px;right:6px;bottom:6px}
+  .meter{padding:3px 6px;border-radius:8px}.meter .l{font-size:10.5px}.meter .v{font-size:13px;white-space:nowrap}
+  .hud{flex-wrap:wrap;justify-content:flex-start;gap:6px}.hud-l{display:contents}
+  .hud-r{order:1;margin-left:auto}#wxPill{order:2}#dnBtn{order:3}#taskChip{order:4}
+  .panel{height:var(--sheet)}
+  body.sheet-open .app{padding-bottom:calc(64px + var(--sheet) + var(--safe-b))}
+  body.sheet-open .stage>canvas{height:100%}
+  body.sheet-open :is(.seg.mode,#presetBtn,.grp.adv,.grp.bld,.meters,.ov,.edge,#dnBtn,#taskChip,#clearBtn){display:none}
+  body.sheet-open .hud-r{order:5}
+  body.building .app{padding-bottom:calc(8px + var(--safe-b))}
+  body.building :is(.seg.mode,#presetBtn,.grp.time,.clock,.grp.adv,.grp.bld,.hud,.ov,.edge,.dock,.bb-head){display:none}
+  .buildbar{padding:8px;gap:6px;left:6px;right:6px;bottom:6px}
+  .bb-row{gap:6px}.bb-row .bb-sl{min-width:92px}.bb-row .btn{padding:6px 9px}
+  body.building .toast{bottom:auto;top:56px}
+  .bb-tools.mats{flex-wrap:nowrap;max-height:none}.bb-tools.mats button{flex:none}
+}

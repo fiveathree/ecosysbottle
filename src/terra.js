@@ -67,13 +67,13 @@ function buildTerraMesh(){
 }
 /* 砌缸工具列 */
 function enterBuild(){
-  camStop();
+  camStop();if(isPhone())setSheet(false);
   if(!S.terra){initTerra();buildJar({keepCam:true});}
   S._wasRunning=S.running;S.running=false;S.buildDay=true;$('#playBtn').classList.remove('primary');renderChrome();
   S.build=true;closePop();issueOpen=false;renderIssuePop();buildTool='paint';paintMat=S.mode==='rain'?3:(S.water==='salt'?5:1);
   renderChrome();  renderBuildBar();toast(L('一指／左鍵：造景（同一位置多按幾下會疊高）；兩指或右鍵：轉視角；捏合或滾輪：縮放。','One finger or left click builds (tap the same spot to stack higher); two fingers or right-drag rotates; pinch or scroll zooms.'));
 }
-function exitBuild(){S.build=false;setTimeout(renderChrome,0);S.running=S._wasRunning!==false;$('#playBtn').classList.toggle('primary',S.running);$('#buildBar').hidden=true;$('#meters').hidden=false;buildJar({keepCam:true});renderAll();save();toast(L('完成了','Build saved'));if(S.terra)unlock('builder');}
+function exitBuild(){S.build=false;setTimeout(renderChrome,0);S.running=S._wasRunning!==false;$('#playBtn').classList.toggle('primary',S.running);$('#buildBar').hidden=true;$('#meters').hidden=false;fitOverlays();buildJar({keepCam:true});renderAll();save();toast(L('完成了','Build saved'));if(S.terra)unlock('builder');}
 function renderBuildBar(){
   const b=$('#buildBar');b.hidden=!S.build;$('#meters').hidden=!!S.build;if(!S.build)return;
   const lvl=S.mode==='rain'?`<label class="bb-sl">${L('水位','Water')} <output id="bbLvO">${S.level} cm</output><input type="range" id="bbLv" min="0" max="14" step="1" value="${S.level}"></label>`:'';
@@ -92,5 +92,7 @@ function renderBuildBar(){
   $('#bbFlat').onclick=()=>{const T=S.terra;const avg=T.h.reduce((a,b)=>a+b,0)/T.h.length;T.h=T.h.map(()=>+avg.toFixed(1));delete T._info;buildJar({keepCam:true});};
   $('#bbReset').onclick=()=>{exitBuild();resetTerra();};
   $('#bbDone').onclick=exitBuild;
+  const ms=b.querySelector('.mats'),on=ms.querySelector('[aria-pressed="true"]');if(on)ms.scrollLeft=on.offsetLeft-ms.offsetLeft-60; // 手機版材質係橫向一行，揀完唔好跳返開頭
+  fitOverlays();
 }
 function resetTerra(){S.terra=null;buildJar({keepCam:true});renderAll();save();toast(L('已還原為一層層的底材','Back to simple substrate layers'));}

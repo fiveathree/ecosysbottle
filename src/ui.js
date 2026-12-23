@@ -323,8 +323,8 @@ function budgets(fc=forecast(72)){
     P.forEach(it=>{const p=it.params;o2In+=p.o2Prod*it.health*L24*lm*(CAT[it.type].floating?.5:CAT[it.type].airO2?.35:1);const r=p.resp*Math.max(.3,it.health)*q;o2Out+=r*24;hr+=r;});
     A.forEach(it=>{const p=it.params;o2Out+=p.resp*q*24;hr+=p.resp*q;wIn+=p.wasteAmt*24/p.wasteEvery;need+=p.food;});
     amph.forEach(it=>{wIn+=it.params.wasteAmt*.1*24/it.params.wasteEvery;});
-    const flakeEat=A.reduce((s,it)=>s+(CAT[it.type].diet.flake?it.params.food:0),0),landEat=alive.filter(i=>!isWater(i)&&CAT[i.type].kind==='animal'&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
-    const feedW=aq?S.feed:(flakeEat+landEat>0?S.feed*flakeEat/(flakeEat+landEat):0);
+    const flakeEat=A.reduce((s,it)=>s+(CAT[it.type].diet.flake?it.params.food:0),0);
+    const feedW=S.feed-landFeed(S);
     wIn+=Math.max(0,feedW-flakeEat)*.1;
     const cap=alive.filter(i=>i.type==='nitri').reduce((s,i)=>s+i.params.cap*24*i.health*E.surf,0)+(S.filter?.012*wL*24:0);
     const upt=P.reduce((s,i)=>s+i.params.uptake*i.health*L24,0);
@@ -362,8 +362,8 @@ function budgets(fc=forecast(72)){
       const damp=c.hum>80; // 濕度 80% 以下唔會生霉（stepLand），排泄物堆積只係要留意
       out.push(bud(rate(r2)==='bad'&&!damp?'warn':rate(r2),L('陸地 · 排泄物（每日）','Land · droppings per day'),fx(r2,2)+'×',pairRow(L('產生','Made'),wIn,m2,'var(--warn)',L('份',''))+pairRow(L('分解','Broken down'),cap,m2,'var(--leaf)',L('份','')),
         r2>=1.2?L('分解者處理得切。','Decomposers keep up.'):!damp?L('排泄物會慢慢堆積；現在夠乾，不會生霉。加鼠婦或者土壤菌群就能清理。','Droppings will slowly pile up; it is dry enough not to mould. Isopods or soil microbes would clear them.'):L('排泄物會堆積、生霉：加土壤菌群、鼠婦或者泥土。','Droppings will pile up and mould: add soil microbes, isopods or soil.')));}
-    if(need>0){const fl=S.feed*(()=>{const fw=alive.filter(i=>isWater(i)&&CAT[i.type].kind==='animal'&&CAT[i.type].diet.flake).reduce((s,i)=>s+i.params.food,0);return need/(need+fw||1);})(),r3=fl/need,m3=Math.max(need,fl,.1);
-      out.push(bud(rate(r3),L('陸地 · 食物（每日）','Land · food per day'),fx(r3,2)+'×',pairRow(L('需要','Needed'),need,m3,'var(--muted)',L('份',''))+pairRow(L('餵食','Fed'),fl,m3,'var(--accent)',L('份','')),r3>=1.2?L('夠吃。','Enough food.'):r3>=.8?L('勉強夠。','Barely enough.'):L('不夠吃，增加每日餵食。','Not enough: feed more.')));}
+    if(need>0){const fl=landFeed(S),r3=fl/need,m3=Math.max(need,fl,.1);
+      out.push(bud(rate(r3,1.05),L('陸地 · 食物（每日）','Land · food per day'),fx(r3,2)+'×',pairRow(L('需要','Needed'),need,m3,'var(--muted)',L('份',''))+pairRow(L('餵食','Fed'),fl,m3,'var(--accent)',L('份','')),r3>=1.05?L('夠吃。','Enough food.'):r3>=.8?L('勉強夠。','Barely enough.'):L('不夠吃，增加每日餵食。','Not enough: feed more.')));}
     const hr2=rangeOf('hum',A);if(hr2){const ok=c.hum>=hr2[0]&&c.hum<=hr2[1],bad=hr2[0]>hr2[1];
       out.push(bud(bad?'bad':ok?'good':'warn',L('濕度','Humidity'),`${fx(c.hum,0)}%`,rangeRow(L('舒適','Comfort'),hr2[0],hr2[1],c.hum,0,100,'%'),
         bad?L('動物之間沒有共同適合的濕度，例如守宮怕太濕、箭毒蛙要很濕。','No humidity suits every animal; a gecko dislikes damp but a dart frog needs it.'):ok?L('濕度適合。','Humidity is right.'):c.hum<hr2[0]?L('太乾：加噴霧、密封或者加水位。','Too dry: mist more, seal it or add water.'):L('太濕：打開網蓋、減噴霧或者開加熱燈。','Too humid: open the lid, mist less or use the heat lamp.')));}

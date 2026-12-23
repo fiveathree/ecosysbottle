@@ -454,6 +454,44 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .dlg.presetdlg{width:min(460px,calc(100vw - 32px))}
 .presetdlg .plist{height:min(52vh,430px);max-height:none;align-content:start}
 .presetdlg .ptagdlg{flex:none;margin-top:8px;flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+/* ---- 手機版面：成頁啱啱好一個畫面，唔使捲 ----
+   頂部 4 行細掣，水缸食晒中間；面板拉起時頂部縮到 2 行，水缸縮去面板上面，所以永遠見到個瓶。 */
+@media (max-width:700px){
+  html,body{overscroll-behavior:none}
+  .app{--sheet:50vh;--safe-b:env(safe-area-inset-bottom,0px);height:100vh;min-height:480px;gap:8px;padding:8px 10px calc(64px + var(--safe-b))}
+  @supports (height:100dvh){.app{height:100dvh;--sheet:50dvh}}
+  .top{gap:6px}
+  .ctrls{display:contents}
+  .brand{order:1}.brand small{display:none}.brand h1{font-size:17px;white-space:nowrap}
+  .jars{order:2;flex:1 1 calc(100% - 170px);flex-wrap:nowrap;justify-content:flex-end}
+  .jars button{padding:5px 8px;min-width:0}
+  .grp.more{order:3}
+  .seg.mode{order:4;flex:1 1 200px}.seg.mode button{flex:1;padding:6px 8px;white-space:nowrap}
+  #presetBtn{order:5;flex:0 1 auto}
+  .grp.time{order:6;flex:1 1 200px}#speedSeg{flex:1}#speedSeg button{flex:1;padding:6px 4px;white-space:nowrap}
+  .clock{order:7;margin:0;flex:none;flex-direction:column;align-items:flex-end;gap:0;line-height:1.25}.clock b{font-size:12px}.clock .tag{display:none}
+  .grp.adv{order:8;flex:2 1 auto}#advSeg button,.grp.adv .btn{white-space:nowrap}.grp.adv .btn{flex:1}
+  .grp.bld{order:9;flex:1 1 auto}.grp.bld .btn{flex:1;white-space:nowrap}
+  .top .btn{padding:6px 10px;min-height:34px}
+  .main{flex:1;min-height:0}
+  .stage{flex:1;height:auto;min-height:0}
+  .stage>canvas{touch-action:none}
+  .meters{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;left:6px;right:6px;bottom:6px}
+  .meter{padding:3px 6px;border-radius:8px}.meter .l{font-size:10.5px}.meter .v{font-size:13px;white-space:nowrap}
+  .hud{flex-wrap:wrap;justify-content:flex-start;gap:6px}.hud-l{display:contents}
+  .hud-r{order:1;margin-left:auto}#wxPill{order:2}#dnBtn{order:3}#taskChip{order:4}
+  .panel{height:var(--sheet)}
+  body.sheet-open .app{padding-bottom:calc(64px + var(--sheet) + var(--safe-b))}
+  body.sheet-open .stage>canvas{height:100%}
+  body.sheet-open :is(.seg.mode,#presetBtn,.grp.adv,.grp.bld,.meters,.ov,.edge,#dnBtn,#taskChip,#clearBtn){display:none}
+  body.sheet-open .hud-r{order:5}
+  body.building .app{padding-bottom:calc(8px + var(--safe-b))}
+  body.building :is(.seg.mode,#presetBtn,.grp.time,.clock,.grp.adv,.grp.bld,.hud,.ov,.edge,.dock,.bb-head){display:none}
+  .buildbar{padding:8px;gap:6px;left:6px;right:6px;bottom:6px}
+  .bb-row{gap:6px}.bb-row .bb-sl{min-width:92px}.bb-row .btn{padding:6px 9px}
+  body.building .toast{bottom:auto;top:56px}
+  .bb-tools.mats{flex-wrap:nowrap;max-height:none}.bb-tools.mats button{flex:none}
+}
 </style>
 <div class="app">
   <header class="top">
@@ -463,9 +501,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <button class="btn" id="presetBtn"></button>
     <div class="clock"><b id="clkDay"></b><b id="clkTime"></b><span id="lightTag" class="tag"></span></div>
     <div class="ctrls">
-      <div class="grp"><button class="btn primary" id="playBtn"></button><div class="seg" id="speedSeg" role="group" aria-label="Speed"></div></div>
-      <div class="grp"><div class="seg" id="advSeg" role="group"></div><button class="btn magic" id="balBtn"></button></div>
-      <div class="grp"><button class="btn build" id="buildHdr"></button></div>
+      <div class="grp time"><button class="btn primary" id="playBtn"></button><div class="seg" id="speedSeg" role="group" aria-label="Speed"></div></div>
+      <div class="grp adv"><div class="seg" id="advSeg" role="group"></div><button class="btn magic" id="balBtn"></button></div>
+      <div class="grp bld"><button class="btn build" id="buildHdr"></button></div>
       <div class="grp more"><button class="btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu" hidden><button role="menuitem" id="shareBtn"></button><button role="menuitem" id="langBtn"></button><button role="menuitem" id="tourBtn"></button></div></div>
     </div>
   </header>
@@ -771,7 +809,7 @@ const PRESETS={
   },
   rain:{
     palu:{n:['水陸共生缸','Paludarium'],d:['20L 方缸，水區有氧氣泵和過濾：後面是泥土坡和植物，前面是水區，有青鱂魚、米蝦和水草，陸地有箭毒蛙。','20 L box tank with an air pump and filter in the water: a soil slope with plants and dart frogs at the back, and a water area at the front with medaka, shrimp and water plants.'],
-      V:20,shape:'box',sealed:false,light:12,feed:5.5,mist:2,level:8,hillH:10,filter:true,pump:true,
+      V:20,shape:'box',sealed:false,light:12,feed:6,mist:2,level:8,hillH:10,filter:true,pump:true,
       items:[['soil',1,{depth:4}],['driftwood',1,{x:-.3,z:-.45}],['stone',1,{x:.45,z:.5}],['fern',1],['pothos',1],['cmoss',1],['hornwort',2],['vallis',1],['javafern',1],['medaka',4],['shrimp',4],['frog',2],['isopod',1],['springtail',1],['soilmic',1],['nitri',1]]},
     forest:{n:['雨林生態瓶','Rainforest jar'],d:['6L 密封圓柱瓶：泥土、沉木、苔蘚、腎蕨、網紋草、鳳梨、箭毒蛙和清道夫。','6 L sealed cylinder with soil, driftwood, moss, fern, fittonia, bromeliad, a dart frog and cleanup crew.'],
       V:6,shape:'cyl',sealed:true,light:12,feed:1.5,mist:1,level:0,hillH:6,items:[['soil',1],['driftwood',1],['cmoss',1],['fern',1],['fittonia',1],['bromeliad',1],['frog',1],['isopod',1],['springtail',1],['soilmic',1]]},
@@ -878,9 +916,7 @@ function step(st){
   const q=clamp(1+.04*(c.T-25),.5,1.6);
   // 餵食：水中動物食飼料，陸上動物食昆蟲
   if(st.hour===st.feedHour&&st.feed>0){
-    let nW=0,nL=0;for(const it of aliveIn(st,'animal')){const d=CAT[it.type].diet;if(isWater(it)&&d.flake)nW+=it.params.food;if(!isWater(it)&&d.feed)nL+=it.params.food;}
-    // 水陸缸：陸地動物（昆蟲）先分夠佢哋需要，剩低先落水俾魚；唔會因為魚生多咗，蛙就冇得食
-    const fl=st.mode==='aqua'?0:nW>0?Math.min(st.feed,nL*1.1):st.feed,fw=st.feed-fl;
+    const fl=landFeed(st),fw=st.feed-fl;
     if(fw>0){if(wL>0){c.flake+=fw;if(!st.trial)feedFx(fw);}else c.waste+=fw*(st.mode==='rain'?1:0);}
     if(fl>0)c.feed+=fl;
   }
@@ -1064,6 +1100,11 @@ function predation(st){
 const breedCap=st=>{const f=st.sealed?.6:1;return{each:clamp(Math.round(2+st.V*1.2*f),4,12),total:Math.round(6+st.V*2*f)};}; // 密封瓶冇新鮮空氣，養得少啲
 // 主要食飼料嘅水中動物（魚）：每日飼料夠多一窩先生，免得生到餓死（蝦螺主要刮藻，唔計）
 const flakeFed=t=>{const d=CAT[t].diet;return CAT[t].hab==='water'&&d.flake>0&&d.flake>=Math.max(...Object.values(d));};
+/* 每日飼料有幾多落陸地，其餘落水；派飼料同平衡分析共用，先唔會講兩樣嘢。
+   水陸缸：陸地動物（昆蟲）先分夠佢哋需要，剩低先落水俾魚；唔會因為魚生多咗，蛙就冇得食 */
+function landFeed(st){if(st.mode==='aqua')return 0;
+  let nW=0,nL=0;for(const it of aliveIn(st,'animal')){const d=CAT[it.type].diet;if(isWater(it)&&d.flake)nW+=it.params.food;if(!isWater(it)&&d.feed)nL+=it.params.food;}
+  return nW>0?Math.min(st.feed,nL*1.1):st.feed;}
 function breedStep(st){const cap=breedCap(st);
   const types={};for(const it of aliveIn(st,'animal'))(types[it.type]=types[it.type]||[]).push(it);
   const an=aliveIn(st,'animal'),landNeed=an.filter(i=>!isWater(i)&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
@@ -1748,7 +1789,7 @@ canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);
   if(ptrs.size===1){const it=hitItem(e,draggable);drag=it?{it,moved:false}:null;}else drag=null;
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);mid0={x:(a.x+b.x)/2,y:(a.y+b.y)/2};}});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-/* 觸控：canvas 係 touch-action:pan-y，單指上下掃會捲成版；砌缸、兩隻手指、或者拖緊裝飾／植物先鎖住唔俾捲 */
+/* 觸控：平板直向嘅 canvas 係 touch-action:pan-y，單指上下掃會捲成版（手機版成頁唔使捲，所以係 none）；砌缸、兩隻手指、或者拖緊裝飾／植物先鎖住唔俾捲 */
 canvas.addEventListener('touchstart',e=>{const t=e.touches[0];if(S.build||e.touches.length>1||(t&&hitItem(t,draggable)))e.preventDefault();},{passive:false});
 canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;
   if(painting&&ptrs.size===1){paintEv(e);p.x=e.clientX;p.y=e.clientY;cam.idle=0;return;}
@@ -2023,13 +2064,13 @@ function buildTerraMesh(){
 }
 /* 砌缸工具列 */
 function enterBuild(){
-  camStop();
+  camStop();if(isPhone())setSheet(false);
   if(!S.terra){initTerra();buildJar({keepCam:true});}
   S._wasRunning=S.running;S.running=false;S.buildDay=true;$('#playBtn').classList.remove('primary');renderChrome();
   S.build=true;closePop();issueOpen=false;renderIssuePop();buildTool='paint';paintMat=S.mode==='rain'?3:(S.water==='salt'?5:1);
   renderChrome();  renderBuildBar();toast(L('一指／左鍵：造景（同一位置多按幾下會疊高）；兩指或右鍵：轉視角；捏合或滾輪：縮放。','One finger or left click builds (tap the same spot to stack higher); two fingers or right-drag rotates; pinch or scroll zooms.'));
 }
-function exitBuild(){S.build=false;setTimeout(renderChrome,0);S.running=S._wasRunning!==false;$('#playBtn').classList.toggle('primary',S.running);$('#buildBar').hidden=true;$('#meters').hidden=false;buildJar({keepCam:true});renderAll();save();toast(L('完成了','Build saved'));if(S.terra)unlock('builder');}
+function exitBuild(){S.build=false;setTimeout(renderChrome,0);S.running=S._wasRunning!==false;$('#playBtn').classList.toggle('primary',S.running);$('#buildBar').hidden=true;$('#meters').hidden=false;fitOverlays();buildJar({keepCam:true});renderAll();save();toast(L('完成了','Build saved'));if(S.terra)unlock('builder');}
 function renderBuildBar(){
   const b=$('#buildBar');b.hidden=!S.build;$('#meters').hidden=!!S.build;if(!S.build)return;
   const lvl=S.mode==='rain'?`<label class="bb-sl">${L('水位','Water')} <output id="bbLvO">${S.level} cm</output><input type="range" id="bbLv" min="0" max="14" step="1" value="${S.level}"></label>`:'';
@@ -2048,6 +2089,8 @@ function renderBuildBar(){
   $('#bbFlat').onclick=()=>{const T=S.terra;const avg=T.h.reduce((a,b)=>a+b,0)/T.h.length;T.h=T.h.map(()=>+avg.toFixed(1));delete T._info;buildJar({keepCam:true});};
   $('#bbReset').onclick=()=>{exitBuild();resetTerra();};
   $('#bbDone').onclick=exitBuild;
+  const ms=b.querySelector('.mats'),on=ms.querySelector('[aria-pressed="true"]');if(on)ms.scrollLeft=on.offsetLeft-ms.offsetLeft-60; // 手機版材質係橫向一行，揀完唔好跳返開頭
+  fitOverlays();
 }
 function resetTerra(){S.terra=null;buildJar({keepCam:true});renderAll();save();toast(L('已還原為一層層的底材','Back to simple substrate layers'));}
 
@@ -2376,8 +2419,8 @@ function budgets(fc=forecast(72)){
     P.forEach(it=>{const p=it.params;o2In+=p.o2Prod*it.health*L24*lm*(CAT[it.type].floating?.5:CAT[it.type].airO2?.35:1);const r=p.resp*Math.max(.3,it.health)*q;o2Out+=r*24;hr+=r;});
     A.forEach(it=>{const p=it.params;o2Out+=p.resp*q*24;hr+=p.resp*q;wIn+=p.wasteAmt*24/p.wasteEvery;need+=p.food;});
     amph.forEach(it=>{wIn+=it.params.wasteAmt*.1*24/it.params.wasteEvery;});
-    const flakeEat=A.reduce((s,it)=>s+(CAT[it.type].diet.flake?it.params.food:0),0),landEat=alive.filter(i=>!isWater(i)&&CAT[i.type].kind==='animal'&&CAT[i.type].diet.feed).reduce((s,i)=>s+i.params.food,0);
-    const feedW=aq?S.feed:(flakeEat+landEat>0?S.feed*flakeEat/(flakeEat+landEat):0);
+    const flakeEat=A.reduce((s,it)=>s+(CAT[it.type].diet.flake?it.params.food:0),0);
+    const feedW=S.feed-landFeed(S);
     wIn+=Math.max(0,feedW-flakeEat)*.1;
     const cap=alive.filter(i=>i.type==='nitri').reduce((s,i)=>s+i.params.cap*24*i.health*E.surf,0)+(S.filter?.012*wL*24:0);
     const upt=P.reduce((s,i)=>s+i.params.uptake*i.health*L24,0);
@@ -2415,8 +2458,8 @@ function budgets(fc=forecast(72)){
       const damp=c.hum>80; // 濕度 80% 以下唔會生霉（stepLand），排泄物堆積只係要留意
       out.push(bud(rate(r2)==='bad'&&!damp?'warn':rate(r2),L('陸地 · 排泄物（每日）','Land · droppings per day'),fx(r2,2)+'×',pairRow(L('產生','Made'),wIn,m2,'var(--warn)',L('份',''))+pairRow(L('分解','Broken down'),cap,m2,'var(--leaf)',L('份','')),
         r2>=1.2?L('分解者處理得切。','Decomposers keep up.'):!damp?L('排泄物會慢慢堆積；現在夠乾，不會生霉。加鼠婦或者土壤菌群就能清理。','Droppings will slowly pile up; it is dry enough not to mould. Isopods or soil microbes would clear them.'):L('排泄物會堆積、生霉：加土壤菌群、鼠婦或者泥土。','Droppings will pile up and mould: add soil microbes, isopods or soil.')));}
-    if(need>0){const fl=S.feed*(()=>{const fw=alive.filter(i=>isWater(i)&&CAT[i.type].kind==='animal'&&CAT[i.type].diet.flake).reduce((s,i)=>s+i.params.food,0);return need/(need+fw||1);})(),r3=fl/need,m3=Math.max(need,fl,.1);
-      out.push(bud(rate(r3),L('陸地 · 食物（每日）','Land · food per day'),fx(r3,2)+'×',pairRow(L('需要','Needed'),need,m3,'var(--muted)',L('份',''))+pairRow(L('餵食','Fed'),fl,m3,'var(--accent)',L('份','')),r3>=1.2?L('夠吃。','Enough food.'):r3>=.8?L('勉強夠。','Barely enough.'):L('不夠吃，增加每日餵食。','Not enough: feed more.')));}
+    if(need>0){const fl=landFeed(S),r3=fl/need,m3=Math.max(need,fl,.1);
+      out.push(bud(rate(r3,1.05),L('陸地 · 食物（每日）','Land · food per day'),fx(r3,2)+'×',pairRow(L('需要','Needed'),need,m3,'var(--muted)',L('份',''))+pairRow(L('餵食','Fed'),fl,m3,'var(--accent)',L('份','')),r3>=1.05?L('夠吃。','Enough food.'):r3>=.8?L('勉強夠。','Barely enough.'):L('不夠吃，增加每日餵食。','Not enough: feed more.')));}
     const hr2=rangeOf('hum',A);if(hr2){const ok=c.hum>=hr2[0]&&c.hum<=hr2[1],bad=hr2[0]>hr2[1];
       out.push(bud(bad?'bad':ok?'good':'warn',L('濕度','Humidity'),`${fx(c.hum,0)}%`,rangeRow(L('舒適','Comfort'),hr2[0],hr2[1],c.hum,0,100,'%'),
         bad?L('動物之間沒有共同適合的濕度，例如守宮怕太濕、箭毒蛙要很濕。','No humidity suits every animal; a gecko dislikes damp but a dart frog needs it.'):ok?L('濕度適合。','Humidity is right.'):c.hum<hr2[0]?L('太乾：加噴霧、密封或者加水位。','Too dry: mist more, seal it or add water.'):L('太濕：打開網蓋、減噴霧或者開加熱燈。','Too humid: open the lid, mist less or use the heat lamp.')));}
@@ -2756,7 +2799,7 @@ function renderModeSeg(){$('#modeSeg').innerHTML=[['aqua',['水族','Aquatic']],
 
 /* ================= 疊加清單（左：平衡；右：生物） ================= */
 let ovOpen={L:innerWidth>=920,R:innerWidth>=920};
-{const o=pref.json('ecojar.ov');if(o)ovOpen=o;}
+{const o=pref.json('ecojar.ov');if(o&&innerWidth>700)ovOpen=o;} // 手機開頁時一律收起，先見到個瓶
 function renderOvToggles(){
   const eL=$('#edgeL'),eR=$('#edgeR');eL.textContent=ovOpen.L?'‹':'›';eR.textContent=ovOpen.R?'›':'‹';
   eL.classList.toggle('open',!!ovOpen.L);eR.classList.toggle('open',!!ovOpen.R);
@@ -2774,7 +2817,8 @@ const sheet={open:false,full:false};
 function renderDock(tabs){const d=$('#dock');if(!d)return;const short={add:['加入','Add'],jar:['瓶內','In jar'],env:['環境','Setup'],ana:['分析','Analyse'],play:['玩法','Play']};
   d.innerHTML=Object.keys(short).map(k=>`<button role="tab" data-dock="${k}" aria-selected="${sheet.open&&curTab===k}"><i aria-hidden="true">${DOCK_ICON[k]}</i><span>${N(short[k])}${k==='jar'?` ${S.items.filter(i=>i.alive).length}`:''}</span></button>`).join('');
   d.querySelectorAll('[data-dock]').forEach(b=>b.onclick=()=>{const k=b.dataset.dock;if(sheet.open&&curTab===k){setSheet(false);return;}showTab(k);});}
-function setSheet(open,full){const p=$('#panel');sheet.open=open;if(full!=null)sheet.full=full;if(!open)sheet.full=false;
+function setSheet(open,full){const p=$('#panel');if(open&&isPhone()){closePop();if(issueOpen){issueOpen=false;renderIssuePop();}} // 面板拉起時水缸得返上半截，彈窗放唔落
+  sheet.open=open;if(full!=null)sheet.full=full;if(!open)sheet.full=false;
   p.classList.toggle('open',open);p.classList.toggle('full',sheet.full);p.style.height='';document.body.classList.toggle('sheet-open',open);
   $('#grab').setAttribute('aria-label',open?(sheet.full?L('縮細面板','Shrink panel'):L('拉大面板','Expand panel')):L('打開面板','Open panel'));
   document.querySelectorAll('#dock [data-dock]').forEach(b=>b.setAttribute('aria-selected',open&&curTab===b.dataset.dock));}
@@ -2828,7 +2872,7 @@ function renderOvL(){
   const el=$('#ovL');el.hidden=!ovOpen.L;$('#ovLT').textContent=L('平衡分析','Balance');
   $('#ovLX').setAttribute('aria-label',L('收起平衡分析','Close balance'));
 }
-function openBal(){setOv('L',true);$('#ovL').scrollTop=0;}
+function openBal(){if(isPhone())setSheet(false);setOv('L',true);$('#ovL').scrollTop=0;}
 $('#ovLX').onclick=()=>setOv('L',false);
 /* 定時重畫之後，鍵盤焦點留返喺同一粒掣 */
 function keepFocus(el,draw){const i=[...el.querySelectorAll('button')].indexOf(document.activeElement);draw();const b=i<0?null:el.querySelectorAll('button')[i];if(b)b.focus({preventScroll:true});}
@@ -2839,7 +2883,9 @@ function renderOvR(){
     return`<button class="ovrow${S.sel===it?' on':''}" data-u="${it.uid}" title="${esc(t)}"><i class="${c}"></i><span>${esc(label(it))}</span><em>${it.alive?Math.round(it.health*100)+'%':'✕'}</em><span class="mini"><b style="width:${it.health*100}%;background:var(--${c==='bad'?'bad':c==='warn'?'warn':'good'})"></b></span></button>`;}).join(''):`<p class="ovnote">${L('空的','Empty')}</p>`);});
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.uid==b.dataset.u);if(it)select(it,null,b);});
 }
-function fitOverlays(){const m=$('#meters'),st=$('#stage');if(m)st.style.setProperty('--mh',(m.offsetHeight+20)+'px');
+function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,m=inB&&isPhone()?bb:$('#meters');
+  document.body.classList.toggle('building',inB); // 手機造景時收起其他掣，個瓶擺喺工具列上面
+  st.style.setProperty('--mh',(m.offsetHeight+20)+'px');
   for(const s of ['L','R']){const o=$('#ov'+s);if(!o.hidden)st.style.setProperty('--ov'+s+'w',o.offsetWidth+'px');}}
 
 /* ================= 點選位置嘅彈出選單 ================= */
@@ -2852,6 +2898,7 @@ function select(it,ev,anchor){
 }
 function openPop(it,ev,anchor){
   const pop=$('#pop'),st=$('#stage').getBoundingClientRect();let x,y;
+  if(isPhone()&&sheet.open){setSheet(false);resize();}
   popIt=it;pop.hidden=false;renderPop();
   const w=pop.offsetWidth,h=pop.offsetHeight;
   if(anchor){const a=anchor.getBoundingClientRect();x=a.left-st.left-w-10;y=a.top-st.top-10;}
@@ -2959,7 +3006,7 @@ const METER_TIP={wo2:['溶氧低於 3 mg/L 魚會辛苦。','Below 3 mg/L fish s
   ao2:['空氣裡面氧氣不夠。','The air is short of oxygen.'],co2:['空氣不流通，二氧化碳累積。','Stale air is building up CO₂.'],waste:['排泄物堆積。','Droppings are piling up.'],mould:['太濕又多排泄物，開始生霉。','Damp and waste are breeding mould.'],
   hum:['濕度不適合瓶裡面的動物。','Humidity does not suit the animals.'],T:['溫度不適合瓶裡面的動物。','Temperature does not suit the animals.']};
 let issueOpen=false;
-$('#status').onclick=()=>{issueOpen=!issueOpen;renderIssuePop();};
+$('#status').onclick=()=>{issueOpen=!issueOpen;if(issueOpen&&isPhone())setSheet(false);renderIssuePop();};
 function renderIssuePop(){
   const pop=$('#issuePop');if(!issueOpen){pop.hidden=true;return;}
   const list=liveIssues();pop.hidden=false;

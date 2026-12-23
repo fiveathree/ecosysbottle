@@ -27,7 +27,7 @@ function renderModeSeg(){$('#modeSeg').innerHTML=[['aqua',['水族','Aquatic']],
 
 /* ================= 疊加清單（左：平衡；右：生物） ================= */
 let ovOpen={L:innerWidth>=920,R:innerWidth>=920};
-{const o=pref.json('ecojar.ov');if(o)ovOpen=o;}
+{const o=pref.json('ecojar.ov');if(o&&innerWidth>700)ovOpen=o;} // 手機開頁時一律收起，先見到個瓶
 function renderOvToggles(){
   const eL=$('#edgeL'),eR=$('#edgeR');eL.textContent=ovOpen.L?'‹':'›';eR.textContent=ovOpen.R?'›':'‹';
   eL.classList.toggle('open',!!ovOpen.L);eR.classList.toggle('open',!!ovOpen.R);
@@ -45,7 +45,8 @@ const sheet={open:false,full:false};
 function renderDock(tabs){const d=$('#dock');if(!d)return;const short={add:['加入','Add'],jar:['瓶內','In jar'],env:['環境','Setup'],ana:['分析','Analyse'],play:['玩法','Play']};
   d.innerHTML=Object.keys(short).map(k=>`<button role="tab" data-dock="${k}" aria-selected="${sheet.open&&curTab===k}"><i aria-hidden="true">${DOCK_ICON[k]}</i><span>${N(short[k])}${k==='jar'?` ${S.items.filter(i=>i.alive).length}`:''}</span></button>`).join('');
   d.querySelectorAll('[data-dock]').forEach(b=>b.onclick=()=>{const k=b.dataset.dock;if(sheet.open&&curTab===k){setSheet(false);return;}showTab(k);});}
-function setSheet(open,full){const p=$('#panel');sheet.open=open;if(full!=null)sheet.full=full;if(!open)sheet.full=false;
+function setSheet(open,full){const p=$('#panel');if(open&&isPhone()){closePop();if(issueOpen){issueOpen=false;renderIssuePop();}} // 面板拉起時水缸得返上半截，彈窗放唔落
+  sheet.open=open;if(full!=null)sheet.full=full;if(!open)sheet.full=false;
   p.classList.toggle('open',open);p.classList.toggle('full',sheet.full);p.style.height='';document.body.classList.toggle('sheet-open',open);
   $('#grab').setAttribute('aria-label',open?(sheet.full?L('縮細面板','Shrink panel'):L('拉大面板','Expand panel')):L('打開面板','Open panel'));
   document.querySelectorAll('#dock [data-dock]').forEach(b=>b.setAttribute('aria-selected',open&&curTab===b.dataset.dock));}
@@ -99,7 +100,7 @@ function renderOvL(){
   const el=$('#ovL');el.hidden=!ovOpen.L;$('#ovLT').textContent=L('平衡分析','Balance');
   $('#ovLX').setAttribute('aria-label',L('收起平衡分析','Close balance'));
 }
-function openBal(){setOv('L',true);$('#ovL').scrollTop=0;}
+function openBal(){if(isPhone())setSheet(false);setOv('L',true);$('#ovL').scrollTop=0;}
 $('#ovLX').onclick=()=>setOv('L',false);
 /* 定時重畫之後，鍵盤焦點留返喺同一粒掣 */
 function keepFocus(el,draw){const i=[...el.querySelectorAll('button')].indexOf(document.activeElement);draw();const b=i<0?null:el.querySelectorAll('button')[i];if(b)b.focus({preventScroll:true});}
@@ -110,7 +111,9 @@ function renderOvR(){
     return`<button class="ovrow${S.sel===it?' on':''}" data-u="${it.uid}" title="${esc(t)}"><i class="${c}"></i><span>${esc(label(it))}</span><em>${it.alive?Math.round(it.health*100)+'%':'✕'}</em><span class="mini"><b style="width:${it.health*100}%;background:var(--${c==='bad'?'bad':c==='warn'?'warn':'good'})"></b></span></button>`;}).join(''):`<p class="ovnote">${L('空的','Empty')}</p>`);});
   el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.uid==b.dataset.u);if(it)select(it,null,b);});
 }
-function fitOverlays(){const m=$('#meters'),st=$('#stage');if(m)st.style.setProperty('--mh',(m.offsetHeight+20)+'px');
+function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,m=inB&&isPhone()?bb:$('#meters');
+  document.body.classList.toggle('building',inB); // 手機造景時收起其他掣，個瓶擺喺工具列上面
+  st.style.setProperty('--mh',(m.offsetHeight+20)+'px');
   for(const s of ['L','R']){const o=$('#ov'+s);if(!o.hidden)st.style.setProperty('--ov'+s+'w',o.offsetWidth+'px');}}
 
 /* ================= 點選位置嘅彈出選單 ================= */
@@ -123,6 +126,7 @@ function select(it,ev,anchor){
 }
 function openPop(it,ev,anchor){
   const pop=$('#pop'),st=$('#stage').getBoundingClientRect();let x,y;
+  if(isPhone()&&sheet.open){setSheet(false);resize();}
   popIt=it;pop.hidden=false;renderPop();
   const w=pop.offsetWidth,h=pop.offsetHeight;
   if(anchor){const a=anchor.getBoundingClientRect();x=a.left-st.left-w-10;y=a.top-st.top-10;}
@@ -230,7 +234,7 @@ const METER_TIP={wo2:['溶氧低於 3 mg/L 魚會辛苦。','Below 3 mg/L fish s
   ao2:['空氣裡面氧氣不夠。','The air is short of oxygen.'],co2:['空氣不流通，二氧化碳累積。','Stale air is building up CO₂.'],waste:['排泄物堆積。','Droppings are piling up.'],mould:['太濕又多排泄物，開始生霉。','Damp and waste are breeding mould.'],
   hum:['濕度不適合瓶裡面的動物。','Humidity does not suit the animals.'],T:['溫度不適合瓶裡面的動物。','Temperature does not suit the animals.']};
 let issueOpen=false;
-$('#status').onclick=()=>{issueOpen=!issueOpen;renderIssuePop();};
+$('#status').onclick=()=>{issueOpen=!issueOpen;if(issueOpen&&isPhone())setSheet(false);renderIssuePop();};
 function renderIssuePop(){
   const pop=$('#issuePop');if(!issueOpen){pop.hidden=true;return;}
   const list=liveIssues();pop.hidden=false;
