@@ -446,8 +446,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 @media (max-width:700px){.hud-l{flex:1;min-width:0}.pill.wx{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}.hud-r{flex:none}}
 
 /* 預設組合：固定大細，揀標籤時唔會跳 */
-.dlg.presetdlg{width:min(460px,calc(100vw - 32px))}
-.presetdlg .plist{height:min(52vh,430px);max-height:none;align-content:start}
+.dlg.presetdlg{width:min(460px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:hidden}
+@supports (height:100dvh){.dlg.presetdlg{max-height:calc(100dvh - 32px)}}
+.dlg.presetdlg[open]{display:flex;flex-direction:column} /* 同開新瓶視窗一樣：淨係清單捲 */
+.presetdlg>:not(.plist){flex:none}
+.presetdlg .plist{flex:0 1 min(52vh,430px);min-height:0;max-height:none;overscroll-behavior:contain;align-content:start}
+.presetdlg .plist>*{flex:none}
 .presetdlg .ptagdlg{flex:none;margin-top:8px;flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
 /* ---- 簡潔版（data.js 嘅 LITE）：鎖、任務、成就、診斷收埋，冇刪 ---- */
 .lite :is(#status,#taskChip,.ov,.edge,.tabs [data-tab="ana"],.tabs [data-tab="play"],#repX){display:none!important}
@@ -557,8 +561,11 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .top .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 /* 開新瓶 */
 .setupdlg .lede{margin:0 0 12px}
-.dlg.setupdlg{width:min(600px,calc(100vw - 24px))}
-#setupBody{height:min(580px,calc(100vh - 200px));overflow-y:auto;padding-right:6px}#setupBody h3{margin:14px 0 8px}#setupBody h3:first-child{margin-top:0}
+.dlg.setupdlg{width:min(600px,calc(100vw - 24px));height:min(730px,calc(100vh - 32px));max-height:none;overflow:hidden}
+@supports (height:100dvh){.dlg.setupdlg{height:min(730px,calc(100dvh - 32px))}}
+.dlg.setupdlg[open]{display:flex;flex-direction:column} /* 視窗本身唔捲，淨係中間嗰段捲；手機網址列會食走高度，所以用 dvh */
+.setupdlg>:not(#setupBody){flex:none}
+#setupBody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}#setupBody h3{margin:14px 0 8px}#setupBody h3:first-child{margin-top:0}
 .setupdlg .opts{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
 @media (min-width:701px){.toast{bottom:auto;top:108px;left:calc((100% - var(--pw,0px))/2)}}
 @media (min-width:701px) and (max-width:1120px){.top{flex-wrap:wrap}.brand{display:none}.bar .grp.time .tag{display:none}}
