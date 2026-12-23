@@ -63,6 +63,13 @@ const small=T=>T.J.H*.02;
 {const T=lite(),D=T.w.document,P=T.w.HTMLElement.prototype; // jsdom 冇排版，畀佢一個假闊度
   Object.defineProperty(P,'clientWidth',{get:()=>300,configurable:true});P.getBoundingClientRect=function(){return this.matches('[data-tag]')?{left:100,right:150,top:0,bottom:20,width:50,height:20}:{left:0,right:300,top:0,bottom:20,width:300,height:20};};
   D.querySelector('#tagRow').scrollLeft=120;[...D.querySelectorAll('[data-tag]')].pop().click();const a=D.querySelector('#tagRow');T.showTab('env');T.showTab('add');ok(a.scrollLeft===120&&a.querySelector('[aria-pressed="true"]')===a.lastElementChild,'揀標籤：標籤列留喺原位，唔會跳返開頭');}
+{const T=lite(),{S}=T,D=T.w.document,bad=[],seen={}; // 動物做緊乜
+  for(const m of Object.keys(T.PRESETS))for(const k of Object.keys(T.PRESETS[m])){S.mode=m;T.loadPreset(k);run(T,14);for(let i=0;i<30;i++){run(T,1);for(const it of S.items){const d=T.doingOf(it),an=T.CAT[it.type].kind==='animal'&&it.alive;if(!!d!==an)bad.push(it.type+':'+d);if(d)(seen[it.type]=seen[it.type]||new Set()).add(d);}}}
+  ok(!bad.length,'每種動物隨時都講到做緊乜，植物同石頭唔會有'+(bad.length?'：'+[...new Set(bad)].join(', '):''));
+  if(process.env.SHOW)for(const k in seen)console.log('   ',k,[...seen[k]].join('、'));
+  ok([...seen.guppy||[]].length>1&&[...seen.snail||[]].length>1,'做嘅嘢會變');
+  S.mode='aqua';T.loadPreset('eco');run(T,14);const f=S.items.find(i=>i.alive&&T.CAT[i.type].kind==='animal');T.select(f,{clientX:0,clientY:0});ok(D.querySelector('#pop .doing').textContent===T.doingOf(f),'撳動物：彈窗寫住做緊乜');
+  const ate=new Set();for(let i=0;i<3;i++)T.addItem('guppy',null,true);run(T,10);D.querySelector('#feedBtn').onclick();run(T,20,()=>S.items.forEach(i=>ate.add(T.doingOf(i))));ok(ate.has('進食中')&&ate.has('游向飼料'),'撳「立即餵食」：魚游過去，寫「進食中」');}
 {const T=lite(),S=T.S,b=()=>T.w.document.querySelector('#waterBtn').onclick();S.mode='aqua';T.loadPreset('eco');b();const kept=S.filled;b();ok(kept&&!S.filled,'有動物時抽水要撳兩下');}
 {const T=lite();T.w.matchMedia=q=>({matches:/reduced-motion/.test(q),addEventListener(){}});T.fillWater(true);T.addItem('stone',null,true);ok(T.J.waterTop===T.J.waterGoal&&!T.fxBusy(),'系統設定咗減少動態：即刻到位');}
 {const T=lite();let calls=0;T.w.Storage.prototype.setItem=()=>{calls++;throw new Error('full');};T.addItem('sand',null,false);

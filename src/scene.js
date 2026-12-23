@@ -491,10 +491,41 @@ function swimTarget(m,lo,hi){const p=waterPoint(.06);if(!p){m.tgt.copy(m.p);retu
 const SWIMMERS=['swim','swarm','jelly','seahorse','aqturtle'],BOTTOM=['crawl','pleco','crab'];
 /* 小魚嘅「主意」：有飼料就衝去食；同類會結伴。回傳速度倍數 */
 function fishMind(it,m,dt){
-  let best=null,bd=.9*J.k;if(it.satiety<.98||m.eat>0)for(const f of flakes)if(f.visible){const d=f.position.distanceTo(m.p);if(d<bd){bd=d;best=f;}}
-  if(best){m.tgt.copy(best.position);m.tt=.6;if(bd<.05){best.visible=false;m.eat=1;}return 1.9;}m.eat=0;
-  if(['minnow','medaka','guppy'].includes(it.type)&&Math.random()<dt*.5){const mates=S.items.filter(o=>o!==it&&o.alive&&o.type===it.type&&o.m&&!o.fx);if(mates.length){const q=mates[mates.length*Math.random()|0].m;m.tgt.copy(q.tgt).add(new THREE.Vector3(rnd(-.14,.14),rnd(-.08,.08),rnd(-.14,.14)));clampIn(m.tgt,.85);if(J.waterTop!=null)m.tgt.y=clamp(m.tgt.y,groundY(m.tgt.x,m.tgt.z)+.05,J.waterTop-.06);m.tt=rnd(2,4);}}
+  let best=null,bd=.9*J.k;for(const f of flakes)if(f.visible){const d=f.position.distanceTo(m.p);if(d<bd){bd=d;best=f;}}
+  if(best){m.tgt.copy(best.position);m.tt=.6;m.go=.5;m.idle=0;if(bd<.05){best.visible=false;m.eat=1;m.eatT=2.5;}return 1.9;}m.eat=0;
+  if(['minnow','medaka','guppy'].includes(it.type)&&!(m.idle>0)&&Math.random()<dt*(m.lv<.3?.05:.2)){const mates=S.items.filter(o=>o!==it&&o.alive&&o.type===it.type&&o.m&&!o.fx);if(mates.length){const q=mates[mates.length*Math.random()|0].m;m.tgt.copy(q.tgt).add(new THREE.Vector3(rnd(-.14,.14),rnd(-.08,.08),rnd(-.14,.14)));clampIn(m.tgt,.85);if(J.waterTop!=null)m.tgt.y=clamp(m.tgt.y,groundY(m.tgt.x,m.tgt.z)+.05,J.waterTop-.06);m.tt=rnd(2,4);m.mate=m.tt;}}
   return 1;}
+/* 動物而家做緊乜：由真實動作狀態判斷，唔係隨機寫字 */
+function doingNow(it){
+  const C=CAT[it.type],m=it.m,mv=C.move,wt=J.waterTop,wL=wLOf(S);
+  if(it.fx)return L('剛放進瓶裡','Just arriving');
+  if(C.hab==='water'&&wt==null)return L('沒有水，躺著等水','Stranded, waiting for water');
+  if(it.chaseT>0)return L('追趕中','Chasing');if(it.fleeT>0)return L('逃跑中','Fleeing');
+  if(m.eatT>0)return L('進食中','Eating');if(m.go>0)return L('游向飼料','Heading for food');
+  const night=m.lv<.3,still=m.v.length()<.012,near=m.p.distanceTo(m.tgt)<.07,rest=night?L('睡覺中','Sleeping'):L('發呆中','Daydreaming'),swim=L('游水中','Swimming'),graze=m.ate&&m.graze;
+  switch(mv){
+    case'eel':return m.hop?L('躲進沙裡','Hiding in the sand'):L('探出身子，隨水擺動','Swaying out of its burrow');
+    case'swim':if(S.c.O2/Math.max(.01,wL)<it.params.o2Min+.6)return L('浮上水面透氣','Gasping at the surface');
+      if(m.idle>0)return rest;if(it.type==='clown'&&m.home)return L('在海葵附近游','Swimming by its anemone');
+      return m.mate>0?L('和同伴一起游','Swimming with friends'):swim;
+    case'aqturtle':return!m.onLand?swim:near?L('在岸上曬背','Basking on land'):L('爬上岸','Climbing ashore');
+    case'jelly':return L('漂浮中','Drifting');
+    case'seahorse':return L('慢慢游動','Swimming slowly');
+    case'swarm':return L('成群游動','Swimming in a swarm');
+    case'hop':return m.spd>.05&&m.p.distanceTo(m.tgt)>.04?swim:m.ate?L('撿東西吃','Picking at food'):rest;
+    case'crawl':case'pleco':case'crab':case'walk':
+      if(m.spd===0)return graze?L('進食中','Eating'):rest;
+      return mv==='walk'?L('散步中','Strolling'):mv==='pleco'?L('貼著底部游','Cruising along the bottom'):L('爬行中','Crawling');
+    case'colony':return m.ate?L('分頭找東西吃','Foraging'):L('四處爬行','Wandering about');
+    case'spring':return L('跳來跳去','Hopping about');
+    case'amph':if(inWater(m.p.x,m.p.z,.02))return near||still?L('泡水中','Soaking'):swim;
+      return near||still?(night?L('睡覺中','Sleeping'):L('在岸上休息','Resting on land')):L('在岸上走動','Walking on land');
+    case'climb':{const wall=m.p.y>groundY(m.p.x,m.p.z)+.08;if(m.spd<.03||near)return wall?L('貼在高處休息','Resting up high'):L('發呆中','Daydreaming');return wall?L('攀爬中','Climbing'):L('散步中','Strolling');}
+    case'frog':return m.hop>0?L('跳躍中','Hopping'):rest;}
+  return'';}
+/* 每句最少停留 1.2 秒，免得啲字閃來閃去 */
+function doingOf(it){const m=it.m;if(CAT[it.type].kind!=='animal'||!it.alive||!it.g||!m)return'';
+  if(!m.say||m.say.l!==LANG||tAll-m.say.t>1.2){const s=doingNow(it);if(!m.say||m.say.s!==s)m.say={s,t:tAll,l:LANG};}return m.say.s;}
 function animate(dt,hf){
   if(terraDirty){terraDirty=false;buildTerraMesh();}if(S.build)cam.idle=0;
   tAll+=dt;const lv=S.build?(S.buildDay?1:0):viewLight==='day'?1:viewLight==='night'?0:lightLevel(hf),w=S.build?WX.sunny:(WX[S.wx]||WX.cloudy),c=S.c,wL=wLOf(S);
@@ -544,7 +575,7 @@ function animate(dt,hf){
     if(k!=='animal')continue;
     const mv=C.move,p=it.params,u=g.userData,hb=.5+.5*it.health,hab=C.hab,BR=Math.min(.25,(u.br||.05)*(g.scale.x||1))+.006;
     if(it.age!=null)g.scale.setScalar(.45+.55*clamp(it.age/4,0,1));
-    m.prev.copy(m.p);const v0=m.v.length();
+    m.prev.copy(m.p);const v0=m.v.length();m.lv=lv;for(const k of ['eatT','go','mate','idle'])if(m[k]>0)m[k]-=dt;
     if(u.swim)u.swim.w-=dt*(2.2+v0*(mv==='swim'?52:90))*(mv==='hop'?1.5:1);
     if(u.pec)for(const f of u.pec)f.rotation.y=f.userData.s*(.55+.4*Math.sin(tAll*7+m.ph));
     if(u.legs)for(const l of u.legs)l.rotation.y=l.userData.ry+Math.sin(tAll*(mv==='crab'?16:9)+l.userData.ph)*clamp(v0*14,0,.6);
@@ -560,10 +591,10 @@ function animate(dt,hf){
       m.p.y=groundY(m.p.x,m.p.z);g.position.copy(m.p);continue;
     }
     if(mv==='swim'){
-      m.tt-=dt;if(m.tt<=0||m.p.distanceTo(m.tgt)<.08){if(!(it.type==='clown'&&clownHome(m)))swimTarget(m);m.tt=rnd(2.5,6);}
-      if(oc<p.o2Min+.6){m.tgt.y=wt-.07;}
+      m.tt-=dt;if(m.tt<=0||m.p.distanceTo(m.tgt)<.08){m.home=it.type==='clown'&&clownHome(m);if(!m.home)swimTarget(m);m.tt=rnd(2.5,6);if(Math.random()<(lv<.3?.6:.2))m.tt+=m.idle=rnd(2.5,5);} // 游一陣停一停，夜晚停得耐啲
+      if(oc<p.o2Min+.6){m.tgt.y=wt-.07;m.idle=0;}if(boost>1)m.idle=0;
       const fk=fishMind(it,m,dt),bg=.72+.5*Math.max(0,Math.sin(tAll*1.1+m.ph*3)); // 一下快一下慢，似真魚咁滑行
-      steer(m,(it.stress?.14:.24)*hb*bg*fk,dt,fk>1?3.2:1.5);
+      steer(m,(it.stress?.14:.24)*hb*bg*fk*(m.idle>0?.08:1),dt,fk>1?3.2:1.5);
     } else if(mv==='aqturtle'&&(m.onLand||(lv>.5&&Math.random()<dt*.08&&hasLand()))){
       // 有陸地時：日頭會爬上岸曬背，夜晚落返水
       if(!m.onLand){const q=landPoint();m.tgt.set(q[0],groundY(q[0],q[1])+.006,q[1]);m.onLand=true;m.tt=rnd(8,16);}
@@ -590,9 +621,9 @@ function animate(dt,hf){
       m.spd=Math.max(.015,m.spd*(1-dt*1.4));
       const d=m.tgt.clone().sub(m.p),l=d.length();if(l>.02)d.multiplyScalar(m.spd/l);else d.set(0,-.02,0);m.v.lerp(d,Math.min(1,dt*3));
     } else if(BOTTOM.includes(mv)||mv==='walk'){
-      m.tt-=dt;if(m.tt<=0){m.tt=rnd(1,5);m.spd=Math.random()<.3?0:(mv==='crawl'?.02:mv==='crab'?.03:.04);}
+      m.tt-=dt;if(m.tt<=0){m.tt=rnd(1.5,5);m.graze=Math.random()<.65;m.spd=Math.random()<.4?0:(mv==='crawl'?.02:mv==='crab'?.03:.04);}
       m.hd+=rnd(-1,1)*dt*.8;if(edgeFrac(m.p)>.8)m.hd=Math.atan2(-m.p.z,-m.p.x)+rnd(-.3,.3);
-      const s=(m.spd??.02)*hb;m.v.set(Math.cos(m.hd)*s,0,Math.sin(m.hd)*s);
+      if(m.eatT>0)m.spd=0;const s=(m.spd??.02)*hb;m.v.set(Math.cos(m.hd)*s,0,Math.sin(m.hd)*s);
     } else if(mv==='spring'){
       const arr=g.geometry.attributes.position.array,off=u.off;
       off.forEach((o,i)=>{if(Math.random()<dt*.6){o.x+=rnd(-.08,.08);o.z+=rnd(-.08,.08);}if(Math.hypot(o.x,o.z)>.25){o.x*=.9;o.z*=.9;}arr[i*3]=o.x;arr[i*3+1]=Math.abs(Math.sin(tAll*3+i))*.006;arr[i*3+2]=o.z;});

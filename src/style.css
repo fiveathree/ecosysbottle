@@ -259,6 +259,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .rotpad .rotreset{grid-column:1/-1;width:auto;font-size:12px}
 .draghandle{cursor:move;touch-action:none;user-select:none}
 .draghandle::after{content:'⠿';color:var(--muted);font-size:12px;margin-left:4px}
+.doing{font-size:15px;font-weight:700;color:var(--accent);margin:2px 0 4px;line-height:1.35}
 .kv2{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12px;color:var(--muted)}
 .kv2 b{color:var(--ink)}
 .fixes{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}

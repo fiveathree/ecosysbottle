@@ -103,6 +103,7 @@ $('#playBtn').onclick=()=>{S.running=!S.running;$('#playBtn').classList.toggle('
 $('#feedBtn').onclick=()=>{if(!aliveIn(S,'animal').length){toast(L('還沒有動物，餵食只會弄髒水','No animals yet; food would only foul the water'));return;}taskFlag('feed');const n=Math.max(1,S.feed),wL=wLOf(S);
   if(S.mode==='aqua'){if(!wL){toast(L('未注水，無法餵食','No water to feed into'));return;}S.c.flake+=n;feedFx(n);}
   else{const hasW=wL>0&&S.items.some(i=>i.alive&&isWater(i)&&CAT[i.type].kind==='animal');if(hasW){S.c.flake+=n/2;S.c.feed+=n/2;feedFx(n/2);}else S.c.feed+=n;}
+  for(const i of S.items){const C=CAT[i.type];if(i.alive&&i.m&&C.move!=='swim'&&(C.diet?.feed||C.diet?.flake))i.m.eatT=6;} // 識追飼料嘅小魚食到先算（fishMind）
   toast(L(`餵了 ${n} 份`,`Fed ${n} portion${n>1?'s':''}`));};
 $('#buildHdr').onclick=()=>{if(!S.build){const u=lockOf('feature','build');if(u){toast(lockText(u));return;}}if(S.build)exitBuild();else enterBuild();renderChrome();};
 $('#balBtn').onclick=()=>{toast(L('正在計算最平衡的設定…','Working out the most balanced setup…'));setTimeout(autoBalance,30);};
@@ -276,7 +277,7 @@ function updateTiles(){const rank={bad:2,warn:1},worst={};
   document.querySelectorAll('#catList [data-card]').forEach(card=>{const e=card.querySelector('.need'),w=worst[card.dataset.card],deco=w&&CAT[card.dataset.card].kind==='decor',t=w&&!deco?w[0]:e.dataset.need,c='need'+(w&&!deco?' st '+(w[1]||'good'):'');if(e.textContent!==t)e.textContent=t;if(e.className!==c)e.className=c;});}
 function updateJarLive(){
   if(!catOpen)updateTiles();
-  for(const it of S.items){const st=$('#st-'+it.uid);if(!st)continue;const [t,c]=statusOf(it);st.textContent=t;st.className=c;
+  for(const it of S.items){const st=$('#st-'+it.uid);if(!st)continue;const [t,c]=statusOf(it),d=doingOf(it);st.textContent=d?`${d} · ${t}`:t;st.className=c;
     const hb=$('#hb-'+it.uid);if(hb){hb.className='hbar'+(it.health<.35?' bad':it.health<.7?' warn':'');hb.firstChild.style.width=(it.health*100)+'%';}}
   const it=S.sel;if(!it)return;
   const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v;};

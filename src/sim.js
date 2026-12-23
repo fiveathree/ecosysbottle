@@ -233,7 +233,7 @@ function eat(it,c){
   let need=per*(1+2*(1-it.satiety)),got=0;
   for(const [pool,w] of Object.entries(CAT[it.type].diet).sort((a,b)=>b[1]-a[1])){
     if(need<=1e-9)break;const take=Math.min(c[pool]||0,need/w);c[pool]-=take;got+=take*w;need-=take*w;}
-  it.satiety=clamp(it.satiety+(got/per-1)/36,0,1);
+  it.satiety=clamp(it.satiety+(got/per-1)/36,0,1);if(it.m)it.m.ate=got>per*.2;
 }
 function predation(st){
   for(const it of aliveIn(st,'animal')){const C=CAT[it.type];if(!C.attacks)continue;
@@ -245,7 +245,7 @@ function predation(st){
   }
   for(const it of aliveIn(st,'animal')){const C=CAT[it.type];if(!C.preys||it.satiety>.6||Math.random()>.03)continue;
     const prey=st.items.filter(i=>i.alive&&C.preys.includes(i.type));if(!prey.length)continue;
-    const v=prey[Math.floor(Math.random()*prey.length)];die(v,'eaten',st,st.trial?'':label(it));it.satiety=Math.min(1,it.satiety+.5);}
+    const v=prey[Math.floor(Math.random()*prey.length)];die(v,'eaten',st,st.trial?'':label(it));it.satiety=Math.min(1,it.satiety+.5);if(it.m)it.m.eatT=6;}
 }
 // 繁殖上限跟瓶大細：細瓶養唔到咁多，免得生到冇嘢食、冇氧
 const breedCap=st=>{const f=st.sealed?.6:1;return{each:clamp(Math.round(2+st.V*1.2*f),4,12),total:Math.round(6+st.V*2*f)};}; // 密封瓶冇新鮮空氣，養得少啲
