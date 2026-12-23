@@ -98,7 +98,7 @@ async function regressions(){
       items:[...o.items.map(i=>Object.assign({},i,{name:E,n:E,health:E,satiety:E,age:E,rx:E,params:Object.fromEntries(Object.keys(i.params).map(k=>[k,E]))})),{type:'constructor',params:{}},{type:'shrimp'},null]});
     const U=boot(link(evil));await wait(300);const D=U.w.document,go=D.querySelector('#cpyGo');
     ok(!!go&&!D.querySelector('.pwn'),'匯入視窗冇俾人注入');
-    if(go){go.onclick();U.S.sel=U.S.items.find(i=>i.type==='shrimp');for(const t of ['add','jar','env','ana','play'])D.querySelector('.tabs [data-tab="'+t+'"]').click();U.renderBalance();for(let h=0;h<30;h++)U.step(U.S);U.renderBalance();U.renderOvR();}
+    if(go){go.onclick();U.S.sel=U.S.items.find(i=>i.type==='shrimp');for(const t of ['add','jar','env','ana','play'])U.showTab(t);U.renderBalance();for(let h=0;h<30;h++)U.step(U.S);U.renderBalance();U.renderOvR();}
     ok(!D.querySelector('.pwn')&&Number.isFinite(U.S.V)&&Object.values(U.S.c).every(Number.isFinite),'複製之後全部分頁都冇注入，數值正常');
     ok(U.S.items.length>0&&U.S.items.every(i=>i.type!=='constructor'),'唔存在嘅生物會剔走');}
   {let bad=[];for(const m in T.PRESETS)for(const k in T.PRESETS[m]){setup(m,k);const a=T.snapshot(),b=T.cleanSnap&&T.cleanSnap(JSON.parse(JSON.stringify(a)));if(JSON.stringify(a.items)!==JSON.stringify(b&&b.items)||['V','light','feed','level','region','water','mat','shape'].some(x=>a[x]!==b[x]))bad.push(m+'.'+k);}

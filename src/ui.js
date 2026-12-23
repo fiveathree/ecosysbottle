@@ -1,10 +1,9 @@
 /* ================= 分頁標籤 ================= */
-const paneTag={jar:'all',env:'all',ana:'all'};
+const paneTag={env:'all',ana:'all'};
 const ENV_TAGS=[['all',['全部','All']],['place',['地區天氣','Region & weather']],['jar',['瓶子','Jar']],['water',['水和設備','Water & equipment']],['care',['光照餵食','Light & care']],['preset',['預設','Presets']]];
-const JAR_TAGS=[['all',['全部','All']],['scape',['造景','Hardscape']],['plant',['植物','Plants']],['animal',['動物','Animals']],['microbe',['微生物','Microbes']],...(LITE?[]:[['stress',['受壓','Stressed']]]),['baby',['BB','Young']]];
 const ANA_TAGS=[['all',['全部','All']],['basic',['基本資料','Basics']],['equip',['設備','Equipment']],['species',['生物','Species']],['test',['實測','Tests']],['obs',['觀察','Observations']]];
 function paneTagBar(p,tags){return`<div class="tagrow ptags" data-pane="${p}" role="group" aria-label="${L('篩選','Filter')}">${tags.map(([k,n])=>`<button data-ptag="${k}" aria-pressed="${paneTag[p]===k}">${N(n)}</button>`).join('')}</div>`;}
-function bindPaneTags(p,root,onChange){const bar=root.querySelector(`[data-pane="${p}"]`);if(!bar)return;dragScroll(bar);
+function bindPaneTags(p,root,onChange){const bar=root.querySelector(`[data-pane="${p}"]`);if(!bar)return;dragScroll(bar,p);
   const apply=()=>{bar.querySelectorAll('[data-ptag]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ptag===paneTag[p]));
     if(onChange)onChange();else root.querySelectorAll('[data-sec]').forEach(el=>{el.hidden=paneTag[p]!=='all'&&!el.dataset.sec.split(' ').includes(paneTag[p]);});};
   bar.querySelectorAll('[data-ptag]').forEach(b=>b.onclick=()=>{paneTag[p]=b.dataset.ptag;apply();root.scrollTop=0;});if(!onChange)apply();}
@@ -20,7 +19,7 @@ function bindCustomRegion(){
 }
 
 /* ================= 生物增減 ================= */
-let dirtyList=false,curTab='add';
+let dirtyList=false,curTab='add',catOpen=null,catTop=0; // catOpen＝「加入／瓶內」而家打開緊邊種嘅詳情
 function addItem(type,params,silent){
   const it=makeItem(type,params);it.n=nextN(type);S.items.push(it);
   if(CAT[type].kind==='sub'){groundDone();const from=J.sTop,hill=J.terrain;if(J.waterTop!=null)waterMove();buildJar({keepCam:true});groundMove(type,from,J.terrain&&!hill);}
@@ -50,9 +49,13 @@ function addFromCatalog(t){
 }
 
 /* ================= 外框 ================= */
-function showTab(t){if(t==='bal'){openBal();return;}curTab=t;if(typeof panelOff!=='undefined'&&panelOff&&!isPhone())setPanel(true);if(typeof setSheet==='function'&&isPhone())setSheet(true);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  ['add','jar','env','ana','play'].forEach(k=>$('#pane-'+k).hidden=k!==t);if(t==='jar')renderJarList();if(t==='play')renderPlay();if(t==='ana'&&!$('#anaGo'))renderAnalyze();}
+/* 「瓶內」已經併入「加入」：jar＝目錄揀咗「瓶內」標籤 */
+function showTab(t){if(t==='bal'){openBal();return;}if(t==='jar'){t='add';catOpen=null;catTag='in';renderCatalog();renderJarList();}curTab=t;
+  $('#panel').classList.toggle('env',t==='env');$('#envBtn').setAttribute('aria-pressed',t==='env');if(typeof panelOff!=='undefined'&&panelOff&&!isPhone())setPanel(true);if(typeof setSheet==='function'&&isPhone())setSheet(true);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ['add','env','ana','play'].forEach(k=>$('#pane-'+k).hidden=k!==t);if(t==='play')renderPlay();if(t==='ana'&&!$('#anaGo'))renderAnalyze();
+  $('#pane-'+t).querySelectorAll('.tagrow[data-pos]').forEach(holdTags);}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#envBtn').onclick=()=>showTab(curTab==='env'&&!panelOff?'add':'env');$('#envX').onclick=()=>{showTab('add');if(isPhone())setSheet(false);};
 let toastT;/* act＝[掣名, 做乜]：例如「復原」 */
 function toast(t,act){const el=$('#toast');if(!act&&el.classList.contains('act')&&el.classList.contains('on')&&Date.now()-toastAt<700)return; // 唔好即刻冚咗粒「復原」
   el.textContent=t;el.classList.toggle('act',!!act);if(act){const b=document.createElement('button');b.textContent=act[0];b.onclick=()=>{el.classList.remove('on');act[1]();};el.append(b);}toastAt=Date.now();
@@ -64,7 +67,7 @@ const undoAct=()=>{const u=undoSnap;undoSnap=null;return u?[L('復原','Undo'),(
 function infoPop(btn,html){const el=$('#info');if(el._b===btn&&!el.hidden){el.hidden=true;return;}el._b=btn;el.innerHTML=html;el.hidden=false;
   const r=btn.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;el.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';el.style.top=(r.top-h-8>8?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+'px';}
 const tip=d=>`<button type="button" class="inf" data-tip="${esc(d)}" aria-label="${L('說明','Info')}">i</button>`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tip],[data-inf]');if(b){e.preventDefault();infoPop(b,b.dataset.inf?speciesInfo(b.dataset.inf):esc(b.dataset.tip));return;}if(!e.target.closest('#info'))$('#info').hidden=true;});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tip]');if(b){e.preventDefault();infoPop(b,esc(b.dataset.tip));return;}if(!e.target.closest('#info'))$('#info').hidden=true;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#info').hidden=true;});
 document.addEventListener('scroll',()=>{$('#info').hidden=true;},true);
 /* 倒水／抽水進度，同中途停止 */
@@ -79,11 +82,11 @@ function renderChrome(){
   document.documentElement.lang=LANG==='en'?'en':'zh-Hant';
   $('#brandT').textContent=L('生態瓶實驗室','Eco Jar Lab');$('#brandS').textContent=L('ECO JAR LAB','生態瓶實驗室');
   $('#playBtn').textContent=S.running?L('暫停','Pause'):L('繼續','Play');
-  $('#feedBtn').textContent=L('立即餵食','Feed now');renderAdvSeg();$('#buildHdr').textContent=S.build?L('完成造景','Finish building'):(lockOf('feature','build')?'🔒 ':'')+L('自訂造景','Build');if(typeof renderTaskChip==='function')renderTaskChip();$('#buildHdr').classList.toggle('on',!!S.build);$('#balBtn').textContent=L('一鍵平衡','Auto-balance');$('#qBtn').textContent=N({auto:['🎨 畫質：自動','🎨 Graphics: auto'],high:['🎨 畫質：高','🎨 Graphics: high'],low:['🎨 畫質：省電','🎨 Graphics: battery saver']}[Q.mode]);$('#shareBtn').textContent=L('🔗 分享這個瓶','🔗 Share this jar');$('#presetBtn').textContent=L('預設組合','Presets');
+  $('#feedBtn').textContent=L('立即餵食','Feed now');renderAdvSeg();$('#buildHdr').textContent=S.build?L('完成造景','Finish building'):(lockOf('feature','build')?'🔒 ':'')+L('自訂造景','Build');if(typeof renderTaskChip==='function')renderTaskChip();$('#buildHdr').classList.toggle('on',!!S.build);$('#balBtn').textContent=L('一鍵平衡','Auto-balance');$('#qBtn').textContent=N({auto:['🎨 畫質：自動','🎨 Graphics: auto'],high:['🎨 畫質：高','🎨 Graphics: high'],low:['🎨 畫質：省電','🎨 Graphics: battery saver']}[Q.mode]);$('#shareBtn').textContent=L('🔗 分享這個瓶','🔗 Share this jar');$('#presetBtn').textContent=L('預設組合','Presets');$('#envBtn').textContent=L('環境和天氣','Setup & weather');$('#envHead').firstChild.textContent=L('環境和天氣','Setup & weather');$('#envX').setAttribute('aria-label',L('關閉','Close'));
   $('#langBtn').textContent=LANG==='en'?'🌐 中文':'🌐 English';$('#moreBtn').setAttribute('aria-label',L('更多','More'));$('#tourBtn').textContent=L('🧭 新手教學','🧭 Quick guide');$('#langBtn').setAttribute('aria-label',L('Switch to English','切換到中文'));
   if(!clearArm)$('#clearBtn').textContent=L('一鍵清空','Empty jar');
-  const tabs={add:['加入','Add'],jar:['瓶內','In jar'],bal:['平衡分析','Balance'],env:['環境和天氣','Setup & weather'],ana:['分析水缸','Analyse a tank'],play:['玩法','Play']};
-  document.querySelectorAll('.tabs button').forEach(b=>{b.textContent=N(tabs[b.dataset.tab])+(b.dataset.tab==='jar'?` (${S.items.filter(i=>i.alive).length})`:'');});
+  const tabs={add:['加入／瓶內','Add / In jar'],bal:['平衡分析','Balance'],ana:['分析水缸','Analyse a tank'],play:['玩法','Play']};
+  document.querySelectorAll('.tabs button').forEach(b=>{b.textContent=N(tabs[b.dataset.tab])+(b.dataset.tab==='add'?` (${S.items.filter(i=>i.alive).length})`:'');});
   if(typeof renderDock==='function')renderDock(tabs);
   $('#c').setAttribute('aria-label',L('3D 生態瓶，拖動旋轉，按生物看參數','3D jar: drag to rotate, tap a creature to see its settings'));
 }
@@ -120,10 +123,12 @@ function paramChips(type){const c=CAT[type],p=c.params,g=c.g;
   if(g==='sub')return[L(`厚 ${p.depth} cm`,`${p.depth} cm thick`)];
   if(g==='decor')return[c.rock?L('細菌附著 +20%','+20% bacteria surface'):L('純裝飾','decorative')];
   return[];}
-let catTag='all',catQ='',tagScroll=0;
-const tagList=avail=>['all',...Object.keys(TAGS).filter(t=>t!=='all'&&avail.has(t))];
+let catTag='all',catQ='';
+const tagPos={}; // 每條標籤列捲到邊：列重畫、搬位、或者分頁收起過之後都要放返原位
+const inTag=()=>L('瓶內','In jar')+' '+S.items.filter(i=>i.alive).length;
+const tagList=avail=>['all','in',...Object.keys(TAGS).filter(t=>t!=='all'&&avail.has(t))];
 /* 標籤列左右拖：滑鼠拖（捉住指標，拖出範圍都得）、滾輪橫向捲、電腦有 ‹ › 箭咀；手指照用原生捲動 */
-function dragScroll(el){let sx=0,sl=0,down=false,moved=false,pid=null;
+function dragScroll(el,key){let sx=0,sl=0,down=false,moved=false,pid=null;
   el.onpointerdown=e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=el.scrollLeft;pid=e.pointerId;};
   el.onpointermove=e=>{if(!down)return;const d=e.clientX-sx;
     if(!moved&&Math.abs(d)>3){moved=true;try{el.setPointerCapture(pid);}catch(err){}el.style.scrollBehavior='auto';el.classList.add('dragging');}
@@ -133,7 +138,12 @@ function dragScroll(el){let sx=0,sl=0,down=false,moved=false,pid=null;
   el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
   el.addEventListener('wheel',e=>{if(el.scrollWidth<=el.clientWidth+1)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;
     e.preventDefault();el.style.scrollBehavior='auto';el.scrollLeft+=d;el.style.scrollBehavior='';},{passive:false});
-  tagArrows(el);}
+  tagArrows(el); // 會搬動條列，瀏覽器會將捲動歸零，所以一定要喺呢句之後先放返原位
+  el.dataset.pos=key;holdTags(el);el.addEventListener('scroll',()=>{if(el.clientWidth)tagPos[key]=el.scrollLeft;},{passive:true});
+  /* 揀咗半遮住嘅標籤：捲到成粒見到 */
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!el.clientWidth)return;const a=el.getBoundingClientRect(),r=b.getBoundingClientRect(),d=r.left<a.left+30?r.left-a.left-30:r.right>a.right-30?r.right-a.right+30:0;
+    if(d){el.style.scrollBehavior='auto';el.scrollLeft+=d;el.style.scrollBehavior='';}tagPos[key]=el.scrollLeft;},true);}
+function holdTags(el){el.style.scrollBehavior='auto';el.scrollLeft=tagPos[el.dataset.pos]||0;el.style.scrollBehavior='';}
 function tagArrows(el){if(!matchMedia('(hover:hover) and (pointer:fine)').matches||!el.parentNode||el.parentNode.classList.contains('tagwrap'))return;
   const w=document.createElement('div');w.className='tagwrap'+(el.classList.contains('ptags')?' ptagwrap':'');el.parentNode.insertBefore(w,el);
   const mk=(dir,t)=>{const b=document.createElement('button');b.type='button';b.className='tagarr '+(dir<0?'l':'r');b.textContent=dir<0?'‹':'›';b.setAttribute('aria-label',t);
@@ -149,30 +159,30 @@ function renderCatalog(){
   const okMode=c=>(c.m===m||c.m==='both')&&(aq?(c.hab!=='land'&&c.hab!=='amph'&&(!c.w||c.w==='both'||c.w===S.water)):c.w!=='salt');
   const ids=Object.keys(CAT).filter(id=>okMode(CAT[id]));
   const avail=new Set();ids.forEach(id=>tagsOf(id).forEach(t=>avail.add(t)));
-  if(catTag!=='all'&&!avail.has(catTag))catTag='all';
+  if(!['all','in'].includes(catTag)&&!avail.has(catTag))catTag='all';
   const pa=$('#pane-add');
-  if(!$('#catBar')){pa.innerHTML=`<div class="catbar" id="catBar"></div><div id="catList" class="catlist"></div>`;}
+  if(!$('#catBar')){pa.innerHTML=`<div class="catbar" id="catBar"></div><div id="catList" class="catlist"></div><div id="jarlist"></div>`;}
   $('#catBar').innerHTML=`<input type="search" id="catQ" class="txt" placeholder="${L('搜尋名稱，例如 蝦、fern','Search, e.g. shrimp, 蝦')}" value="${esc(catQ)}">
-    <div class="tagrow" id="tagRow" role="group" aria-label="${L('篩選，可以左右拖','Filters, drag sideways')}">${tagList(avail).map(t=>`<button data-tag="${t}" aria-pressed="${catTag===t}">${N(TAGS[t])}</button>`).join('')}</div>`;
-  const row=$('#tagRow');row.scrollLeft=tagScroll;row.onscroll=()=>{tagScroll=row.scrollLeft;};dragScroll(row);
+    <div class="tagrow" id="tagRow" role="group" aria-label="${L('篩選，可以左右拖','Filters, drag sideways')}">${tagList(avail).map(t=>`<button data-tag="${t}" aria-pressed="${catTag===t}">${t==='in'?inTag():N(TAGS[t])}</button>`).join('')}</div>`;
+  dragScroll($('#tagRow'),'add');
   const q=$('#catQ');q.oninput=()=>{catQ=q.value;renderCatList();};
   $('#catBar').querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{catTag=b.dataset.tag;renderCatalog();$('#pane-add').scrollTop=0;});
   renderCatList();
 }
 function speciesInfo(id){const c=CAT[id],chips=[...paramChips(id)];if(LIMIT[id]!=null)chips.push(L(`最多 ${LIMIT[id]}`,`max ${LIMIT[id]}`));
   if(c.burrow)chips.push(L('要有細沙','needs fine sand'));if(c.root==='mud')chips.push(L('要有泥土','needs mud'));if(c.attacks)chips.push(L('會攻擊其他生物','attacks others'));if(c.preys)chips.push(L('會吃小生物','eats small animals'));if(c.shade)chips.push(L('遮光減藻','shades out algae'));
-  return`<b>${N(c.name)}</b>${c.sci?` <em>${c.sci}</em>`:''}<p>${N(c.desc)}</p><div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;}
+  return`<p>${N(c.desc)}</p><div class="chips">${chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;}
 function renderCatList(){
   const m=S.mode,aq=m==='aqua';
   const okMode=c=>(c.m===m||c.m==='both')&&(aq?(c.hab!=='land'&&c.hab!=='amph'&&(!c.w||c.w==='both'||c.w===S.water)):c.w!=='salt');
   const qq=catQ.trim().toLowerCase();
-  const match=id=>{const c=CAT[id];if(!okMode(c))return false;if(catTag!=='all'&&!tagsOf(id).includes(catTag))return false;
+  const inJar=catTag==='in',match=id=>{const c=CAT[id];if(inJar){if(!S.items.some(i=>i.type===id))return false;}else if(!okMode(c)||catTag!=='all'&&!tagsOf(id).includes(catTag))return false;
     if(qq&&!(c.name.join(' ')+' '+c.sci+' '+id).toLowerCase().includes(qq))return false;return true;};
-  const groups=aq?[['scape',['造景','Hardscape']],['wplant',['水草','Water plants']],['wanimal',['動物','Animals']],['microbe',['微生物','Microbes']]]
+  const groups=aq&&!inJar?[['scape',['造景','Hardscape']],['wplant',['水草','Water plants']],['wanimal',['動物','Animals']],['microbe',['微生物','Microbes']]]
     :[['scape',['造景','Hardscape']],['lplant',['陸地植物','Land plants']],['wplant',['水區水草','Water plants']],['lanimal',['陸地和兩棲動物','Land & amphibians']],['wanimal',['水中動物','Water animals']],['microbe',['微生物','Microbes']]];
   const grp=c=>['sub','decor'].includes(c.kind)?'scape':c.kind==='microbe'?'microbe':c.kind==='plant'?(c.hab==='water'?'wplant':'lplant'):(c.hab==='water'?'wanimal':'lanimal');
   const subN=S.items.filter(i=>i.alive&&CAT[i.type].kind==='sub').length;
-  const showWater=(catTag==='all'||catTag==='scape')&&!qq;
+  const showWater=['all','in','scape'].includes(catTag)&&!qq;
   const ps=pourState(),lvl=Math.round((ps?ps.pct/100:S.filled?S.fill:0)*100),part=S.filled&&S.fill<.995;
   const bar=`<i class="lvl"><span id="cardLvl" style="width:${aq?lvl:Math.round(S.level/14*100)}%"></span></i>`,stopB=`<button class="wide stop" id="cardStop">${L('停止','Stop')}</button>`;
   const waterCard=!showWater?'':aq?`<div class="card water"><div class="nm"><span class="dot" style="background:#7fc4d6"></span>${L('水','Water')}<em>${S.water==='salt'?L('海水','salt'):L('淡水','fresh')}</em></div>
@@ -186,12 +196,12 @@ function renderCatList(){
       const lk=lockOf('type',id),n=S.items.filter(i=>i.type===id).length,lim=LIMIT[id],full=!!lk||(lim!=null&&S.items.filter(i=>i.type===id&&i.alive).length>=lim)||(c.kind==='sub'&&subN>=3);
       const has=x=>S.items.some(i=>i.alive&&i.type===x)||S.terra&&terraInfo(S.terra).area&&Object.keys(TMATS).some(m=>TMATS[m].cls===x&&terraInfo(S.terra).area[m]);
       const need=lk?lockText(lk):!aq&&c.hab==='water'&&c.kind!=='microbe'&&!(S.level>0)?L('先加水位','add water first'):c.burrow&&!has('sand')?L('要有細沙','needs fine sand'):c.root==='mud'&&!has('soil')?L('要有泥土','needs mud'):c.attacks?L('會攻擊','attacks'):c.preys?L('會捕食','hunts'):'';
-      return`<div class="card tile${lk?' locked':''}${n?' has':''}" data-card="${id}"><button class="pic" data-add="${id}" aria-label="${L('加入','Add')} ${esc(N(c.name))}" ${full?'disabled':''}>${thumbImg(id)}<i class="plus" aria-hidden="true">+</i></button>
-      <button type="button" class="inf" data-inf="${id}" aria-label="${esc(N(c.name))} ${L('說明','info')}">i</button>
-      <div class="nm">${N(c.name)}</div>${need?`<span class="need">${need}</span>`:''}
+      return`<div class="card tile${lk?' locked':''}${n?' has':''}" data-card="${id}"><div class="picw"><button class="pic" data-open="${id}" aria-label="${esc(N(c.name))}${L('：查看狀態和說明',': status and details')}">${thumbImg(id)}</button><button class="plus" data-add="${id}" aria-label="${L('加入','Add')} ${esc(N(c.name))}" ${full?'disabled':''}>+</button></div>
+      <div class="nm">${N(c.name)}</div><span class="need" data-need="${esc(need)}">${need}</span>
       <div class="ctr"><button class="minus" data-rm="${id}" aria-label="${L('減少','Remove')} ${esc(N(c.name))}" ${n?'':'disabled'}>−</button><output>${n}</output></div></div>`;}).join('')}</div></section>`;}).join('');
   const cl=$('#catList');cl.innerHTML=html||`<div class="empty">${L('沒有符合的項目。','Nothing matches.')}</div>`;
   cl.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addFromCatalog(b.dataset.add));
+  cl.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openDetail(b.dataset.open));updateTiles();
   cl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeOne(b.dataset.rm));
   const cs=$('#cardStop'),tb=$('#topBtn');if(cs)cs.onclick=stopPour;if(tb)tb.onclick=()=>fillWater(true);const wb=$('#waterBtn');if(wb)wb.onclick=()=>{if(!S.filled||drainOk())fillWater(!S.filled);};
   const lu=$('#lvUp'),ld=$('#lvDown');if(lu){lu.onclick=()=>setLevel(Math.min(14,Math.floor(S.level)+1));ld.onclick=()=>setLevel(Math.max(0,Math.ceil(S.level)-1));}}
@@ -233,26 +243,39 @@ function statusOf(it){
 function refreshLists(){renderJarList();updateCatCounts();}
 function updateCatCounts(){
   const subN=S.items.filter(i=>i.alive&&CAT[i.type].kind==='sub').length;
+  const it=$('[data-tag="in"]');if(it)it.textContent=inTag();
   document.querySelectorAll('#catList [data-card]').forEach(card=>{const id=card.dataset.card,c=CAT[id],n=S.items.filter(i=>i.type===id).length,lim=LIMIT[id];
     const full=(lim!=null&&S.items.filter(i=>i.type===id&&i.alive).length>=lim)||(c.kind==='sub'&&subN>=3);
     card.querySelector('output').textContent=n;card.classList.toggle('has',!!n);card.querySelector('[data-rm]').disabled=!n;card.querySelector('[data-add]').disabled=full||!!lockOf('type',id);});
 }
+function openDetail(t){const p=$('#pane-add');if(!catOpen)catTop=p.scrollTop;catOpen=t;const its=S.items.filter(i=>i.type===t);
+  if(its.length===1)S.sel=its[0];else if(S.sel&&S.sel.type!==t)S.sel=null; // 得一件就直接打開佢
+  renderJarList();p.scrollTop=0;renderOvR();const b=$('#detBack');if(b)b.focus({preventScroll:true});}
+function closeDetail(){const t=catOpen;catOpen=null;S.sel=null;renderCatList();renderJarList();$('#pane-add').scrollTop=catTop;renderOvR();const b=$(`[data-open="${t}"]`);if(b)b.focus({preventScroll:true});}
+/* 一種東西嘅詳情：說明、數量，同瓶內每一件嘅狀態同設定 */
 function renderJarList(){
-  const el=$('#pane-jar');renderChrome();
-  if(!$('#jarlist'))el.innerHTML=`<div id="jarlist"></div>`;
-  const its=[...S.items].sort((a,b)=>KIND_ORDER.indexOf(CAT[a.type].kind)-KIND_ORDER.indexOf(CAT[b.type].kind)||a.uid-b.uid);
-  const jt=paneTag.jar,jm=it=>{const k=CAT[it.type].kind;if(jt==='all')return true;if(jt==='scape')return k==='sub'||k==='decor';if(jt==='stress')return it.alive&&!!it.stress;if(jt==='baby')return it.age!=null&&it.age<4;return k===jt;};
-  const shown=its.filter(jm);
-  $('#jarlist').innerHTML=its.length?`${paneTagBar('jar',JAR_TAGS)}<p class="lede" style="margin:8px 0">${L('按一行就會在那裡打開設定。','Tap a row to open its settings right there.')}</p>${shown.length?'':`<div class="empty">${L('這個分類還沒有東西。','Nothing in this category.')}</div>`}<div class="list"${shown.length?'':' hidden'}>${shown.map(it=>{const c=CAT[it.type],deco=['sub','decor'].includes(c.kind);
-    return`<button class="row${S.sel===it?' sel':''}" data-uid="${it.uid}" aria-expanded="${S.sel===it}"><span class="dot" style="background:${c.color}"></span>
-    <span class="t"><b id="nm-${it.uid}">${esc(label(it))}</b><span id="st-${it.uid}"></span></span>${deco?'<span></span>':`<span class="hbar" id="hb-${it.uid}"><span></span></span>`}</button>${S.sel===it?'<div id="editor" class="acc"></div>':''}`;}).join('')}</div>`
-    :`<div class="empty">${L('瓶子還是空的。到「加入」由造景開始佈置。','The jar is empty. Start with hardscape in the Add tab.')}</div>`;
-  bindPaneTags('jar',$('#jarlist'),renderJarList);
-  $('#jarlist').querySelectorAll('[data-uid]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.uid==b.dataset.uid);if(!it)return;if(S.sel===it){S.sel=null;renderJarList();renderOvR();return;}select(it);});
-  if(S.sel)renderEditor();
-  updateJarLive();dirtyList=false;
+  renderChrome();dirtyList=false;const el=$('#jarlist');if(!el)return;$('#pane-add').classList.toggle('det',!!catOpen);
+  if(!catOpen){el.innerHTML='';updateJarLive();return;}
+  const id=catOpen,c=CAT[id],its=S.items.filter(i=>i.type===id).sort((a,b)=>a.uid-b.uid),lk=lockOf('type',id),deco=['sub','decor'].includes(c.kind),laid=c.kind==='sub'&&S.terra&&terraInfo(S.terra).subTypes[id];
+  const full=!!lk||LIMIT[id]!=null&&its.filter(i=>i.alive).length>=LIMIT[id]||c.kind==='sub'&&S.items.filter(i=>i.alive&&CAT[i.type].kind==='sub').length>=3;
+  el.innerHTML=`<button class="btn" id="detBack">‹ ${L('返回','Back')}</button>
+    <div class="det-top"><div class="pic">${thumbImg(id)}</div><div><h2>${N(c.name)}</h2>${c.sci?`<em>${c.sci}</em>`:''}
+      <div class="ctr"><button class="minus" id="detRm" aria-label="${L('減少','Remove')}" ${its.length?'':'disabled'}>−</button><output>${its.length}</output><button id="detAdd" aria-label="${L('加入','Add')}" ${full?'disabled':''}>+</button></div></div></div>
+    <div class="det-info">${lk?`<p>${lockText(lk)}</p>`:''}${speciesInfo(id)}</div>
+    <h3>${L('瓶內狀態','In this jar')}</h3>${its.length?`<div class="list">${its.map(it=>`<button class="row${S.sel===it?' sel':''}" data-uid="${it.uid}" aria-expanded="${S.sel===it}"><span class="dot" style="background:${c.color}"></span>
+    <span class="t"><b id="nm-${it.uid}">${esc(label(it))}</b><span id="st-${it.uid}"></span></span>${deco?'<span></span>':`<span class="hbar" id="hb-${it.uid}"><span></span></span>`}</button>${S.sel===it?'<div id="editor" class="acc"></div>':''}`).join('')}</div>`
+    :`<div class="empty">${laid?L('已經用「自訂造景」鋪了，可以在那裡修改。','Laid with Build; change it there.'):L('瓶內還沒有，按上面的 + 加入。','None in the jar yet. Tap + above to add.')}</div>`}`;
+  $('#detBack').onclick=closeDetail;$('#detAdd').onclick=()=>addFromCatalog(id);$('#detRm').onclick=()=>removeOne(id);
+  el.querySelectorAll('[data-uid]').forEach(b=>b.onclick=()=>{const it=S.items.find(i=>i.uid==b.dataset.uid);if(!it)return;if(S.sel===it){S.sel=null;renderJarList();renderOvR();return;}select(it);});
+  if(S.sel&&S.sel.type===id)renderEditor();
+  updateJarLive();
 }
+/* 圖卡上嘅狀態：同種之中最差嗰隻 */
+function updateTiles(){const rank={bad:2,warn:1},worst={};
+  for(const it of S.items){const s=statusOf(it),w=worst[it.type];if(!w||(rank[s[1]]||0)>(rank[w[1]]||0))worst[it.type]=s;}
+  document.querySelectorAll('#catList [data-card]').forEach(card=>{const e=card.querySelector('.need'),w=worst[card.dataset.card],deco=w&&CAT[card.dataset.card].kind==='decor',t=w&&!deco?w[0]:e.dataset.need,c='need'+(w&&!deco?' st '+(w[1]||'good'):'');if(e.textContent!==t)e.textContent=t;if(e.className!==c)e.className=c;});}
 function updateJarLive(){
+  if(!catOpen)updateTiles();
   for(const it of S.items){const st=$('#st-'+it.uid);if(!st)continue;const [t,c]=statusOf(it);st.textContent=t;st.className=c;
     const hb=$('#hb-'+it.uid);if(hb){hb.className='hbar'+(it.health<.35?' bad':it.health<.7?' warn':'');hb.firstChild.style.width=(it.health*100)+'%';}}
   const it=S.sel;if(!it)return;
@@ -276,7 +299,7 @@ function renderEditor(){
   if(k==='animal')notes.unshift(L('食物：','Food: ')+Object.keys(c.diet).map(p=>N(POOLNAME[p])).join(L('、',', '))+L('（按喜好排序）。',' (in order of preference).'));
   ed.innerHTML=`<div class="editor"><div class="ed-head"><span class="dot" style="background:${c.color}"></span><h2 id="edTitle">${esc(label(it))}</h2><button class="x" id="edClose" aria-label="${L('關閉','Close')}">×</button></div>
    ${(k==='animal'||k==='plant')&&it.alive?`<div class="field"><label for="p-name">${k==='animal'?L('幫牠改名','Give it a name'):L('名稱','Name')}</label><div class="namerow"><input type="text" id="p-name" maxlength="14" value="${esc(it.name||'')}" placeholder="${esc(N(c.name)+' #'+it.n)}"><button class="btn" id="nameRnd">${L('隨機名','Random')}</button></div></div>`:''}
-   ${vit.length?`<div class="vitals">${vit.map(([l,id])=>`<div class="vital">${l}<b id="${id}">–</b></div>`).join('')}</div>`:`<p class="lede">${N(c.desc)}</p>`}
+   ${vit.length?`<div class="vitals">${vit.map(([l,id])=>`<div class="vital">${l}<b id="${id}">–</b></div>`).join('')}</div>`:''}
    ${notes.length?`<p class="lede">${notes.join(' ')}</p>`:''}
    ${defs.map(([key,dk])=>{const d=PD[dk];return`<div class="param"><div class="ph"><label for="p-${key}">${N(d.l)}</label><output id="o-${key}">${it.params[key]} ${N(d.u)}</output></div>
      <input type="range" id="p-${key}" min="${d.min}" max="${d.max}" step="${d.step}" value="${it.params[key]}" ${it.alive?'':'disabled'}>${N(d.h)?`<small>${N(d.h)}</small>`:''}</div>`;}).join('')}
@@ -465,7 +488,7 @@ function loadPreset(key){
   Object.assign(S,{V:p.V,shape:p.shape,mat:p.mat||'glass',sealed:p.sealed,light:p.light,feed:p.feed,pump:!!p.pump,filter:!!p.filter,heater:!!p.heater,fan:!!p.fan,wc:p.wc||0,mist:p.mist||0,heat:!!p.heat,
     region:p.region||'hk',real:false,chal:null,deathN:0,water:p.water||'fresh',filled:p.filled!==false,fill:1,level:p.level||0,hillH:p.hillH??6,log:[],hour:6,day:1});
   p.items.forEach(([t,n,par])=>{for(let i=0;i<n;i++){const it=makeItem(t,par);it.n=nextN(t);S.items.push(it);}});
-  buildJar({keepChem:true});WV.c0=null;fxBuildUp();resetChem(S);renderAll();save();toast(L('已載入：','Loaded: ')+N(p.n),undoAct());
+  buildJar({keepChem:true});WV.c0=null;fxBuildUp();S.envSet=true;resetChem(S);renderAll();save();toast(L('已載入：','Loaded: ')+N(p.n),undoAct());
 }
 function shapeIcon(k){const sh=SHAPES[k];
   if(sh.box)return`<svg viewBox="0 0 40 50" aria-hidden="true"><rect x="5" y="${46-sh.H/2.7*40}" width="30" height="${sh.H/2.7*40}" rx="1"/></svg>`;
@@ -479,25 +502,35 @@ function setEnvAdv(v){envAdv=v;pref.set('ecojar.envAdv',v?'1':'0');renderAdvSeg(
 function renderAdvSeg(){document.body.classList.toggle('adv-on',envAdv);const g=$('#advSeg');if(!g)return;g.setAttribute('aria-label',L('顯示設定','Show settings'));
   g.innerHTML=[[0,['簡易','Simple']],[1,['進階','Advanced']]].map(([v,n])=>`<button data-adv-top="${v}" aria-pressed="${!!v===envAdv}" title="${esc(v?L('顯示全部設定','Show every setting'):L('只顯示常用設定','Common settings only'))}">${N(n)}</button>`).join('');
   g.querySelectorAll('[data-adv-top]').forEach(b=>b.onclick=()=>setEnvAdv(b.dataset.advTop==='1'));}
+/* 地區、天氣、水質嘅選項：「環境和天氣」面板同開新瓶視窗共用 */
+const cityOpts=noCustom=>Object.entries(REGIONS).filter(([,r])=>r.type==='city'&&!(noCustom&&r.custom)).map(([k,r])=>{const rr=r.custom?regionOf({region:'custom'}):r;return`<button class="opt" data-region="${k}" aria-pressed="${S.region===k}"><span>${esc(N(rr.n))}</span><em>${rr.t}°C · ${rr.hum}%</em></button>`;}).join('');
+const biomeOpts=()=>Object.entries(REGIONS).filter(([k,r])=>r.type==='biome'&&(r.modes.includes(modeKey())||S.region===k)).map(([k,r])=>{const lk=S.region!==k&&lockOf('region',k);return`<button class="opt" data-region="${k}" aria-pressed="${S.region===k}" ${lk?`disabled title="${esc(lockText(lk))}"`:''}><span>${lk?'🔒 ':''}${N(r.n)}</span><em>${lk?esc(N(lk.t)):`${r.t}°C · ${r.hum}%`}</em></button>`;}).join('');
+const wxOpts=()=>`<div class="opts">${[['auto',['自動','Auto']],...Object.entries(WX).filter(([k])=>regionOf(S).w[k]>0).map(([k,w])=>[k,w.n])].map(([k,n])=>`<button class="opt" data-wx="${k}" aria-pressed="${S.wxMode===k}"><span>${N(n)}</span></button>`).join('')}</div>`;
+const waterOpts=()=>`<div class="opts">${[['fresh',['淡水','Fresh']],['salt',['海水','Salt']]].map(([k,n])=>{const lk=k==='salt'&&S.water!=='salt'&&lockOf('feature','salt');return`<button class="opt" data-water="${k}" aria-pressed="${S.water===k}" ${lk?`disabled title="${esc(lockText(lk))}"`:''}><span>${lk?'🔒 ':''}${N(n)}</span>${lk?`<em>${esc(N(lk.t))}</em>`:''}</button>`;}).join('')}</div>`;
+function bindPlace(pe,after){
+  pe.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{S.region=b.dataset.region;if(S.wxMode!=='auto'&&!(regionOf(S).w[S.wxMode]>0))S.wxMode='auto';if(!(regionOf(S).w[S.wx]>0))S.wx=typicalWx(S.region);after();toast(L('地區：','Region: ')+N(regionOf(S).n));});
+  pe.querySelectorAll('[data-wx]').forEach(b=>b.onclick=()=>{S.wxMode=b.dataset.wx;if(S.wxMode!=='auto')S.wx=S.wxMode;after();toast(S.wxMode==='auto'?L('天氣自動變化','Weather changes on its own'):L('天氣固定為','Weather fixed to ')+N(WX[S.wx].n));});
+  pe.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{S.water=b.dataset.water;renderAll();after();toast(S.water==='salt'?L('已轉為海水','Switched to salt water'):L('已轉為淡水','Switched to fresh water'));});
+}
 function renderEnv(){
   const aq=S.mode==='aqua',wL=wLOf(S);
   const sw=(id,on,t,d)=>`<label class="switch" for="${id}"><span><b>${t}</b> ${tip(d)}</span><input type="checkbox" id="${id}" ${on?'checked':''}></label>`;
   const sl=(id,l,v,min,max,step,u,h)=>`<div class="field param"><div class="ph"><span><label for="${id}">${l}</label> ${tip(h)}</span><output id="o${id}">${v} ${u}</output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></div>`;
   const hasW=aq?S.filled:S.level>0,adv=x=>`<div data-adv>${x}</div>`;
   $('#pane-env').innerHTML=`
-   <div class="envmode"><b>${L('顯示設定','Show settings')}</b><div class="seg" role="group" aria-label="${L('顯示設定','Show settings')}"><button data-envm="0" aria-pressed="${!envAdv}">${L('簡易','Simple')}</button><button data-envm="1" aria-pressed="${envAdv}">${L('進階','Advanced')}</button></div><span class="lede">${envAdv?L('顯示全部設定','Showing every setting'):L('只顯示常用設定；形狀、材質、天氣、風扇、換水等等在「進階」','Common settings only; shape, material, weather, fan, water changes and more are under Advanced')}</span></div>
+   <div class="envmode"><b>${L('顯示設定','Show settings')}</b><div class="seg" role="group" aria-label="${L('顯示設定','Show settings')}"><button data-envm="0" aria-pressed="${!envAdv}">${L('簡易','Simple')}</button><button data-envm="1" aria-pressed="${envAdv}">${L('進階','Advanced')}</button></div><span class="lede">${envAdv?L('顯示全部設定','Showing every setting'):L('只顯示常用設定；形狀、材質、風扇、換水等等在「進階」','Common settings only; shape, material, fan, water changes and more are under Advanced')}</span></div>
    ${paneTagBar('env',ENV_TAGS)}
    <div class="field" data-sec="jar"><label for="e-name"><b>${L('這個瓶的名','Name of this jar')}</b></label><input type="text" id="e-name" class="txt" maxlength="16" value="${esc(S.jarName)}" placeholder="${esc(jarNames()[S.cur])}"></div>
    <section class="field" data-sec="place"><h3>${L('地區氣候','Region')}</h3>
      <p class="subhead">${L('城市／地方（可以自訂）','Cities and places (customisable)')}</p>
-     <div class="opts">${Object.entries(REGIONS).filter(([,r])=>r.type==='city').map(([k,r])=>{const rr=r.custom?regionOf({region:'custom'}):r;return`<button class="opt" data-region="${k}" aria-pressed="${S.region===k}"><span>${esc(N(rr.n))}</span><em>${rr.t}°C · ${rr.hum}%</em></button>`;}).join('')}</div>
+     <div class="opts">${cityOpts()}</div>
      ${S.region==='custom'?customRegionHtml():''}
-     <p class="subhead" data-adv>${L('真實生態地域','Real biomes')} · ${N({aqua:['水族','aquatic'],rain:['雨林','rainforest'],palu:['水陸','paludarium']}[modeKey()])}</p>
-     <div class="opts" data-adv>${Object.entries(REGIONS).filter(([k,r])=>r.type==='biome'&&(r.modes.includes(modeKey())||S.region===k)).map(([k,r])=>{const lk=S.region!==k&&lockOf('region',k);return`<button class="opt" data-region="${k}" aria-pressed="${S.region===k}" ${lk?`disabled title="${esc(lockText(lk))}"`:''}><span>${lk?'🔒 ':''}${N(r.n)}</span><em>${lk?esc(N(lk.t)):`${r.t}°C · ${r.hum}%`}</em></button>`;}).join('')}</div>
+     <p class="subhead">${L('真實生態地域','Real biomes')} · ${N({aqua:['水族','aquatic'],rain:['雨林','rainforest'],palu:['水陸','paludarium']}[modeKey()])}</p>
+     <div class="opts">${biomeOpts()}</div>
      <small class="lede">${N(regionOf(S).d)} ${L(`平均 ${regionOf(S).t}°C，日夜溫差 ${regionOf(S).sw}°C，濕度 ${regionOf(S).hum}%。`,`Average ${regionOf(S).t}°C, day–night swing ${regionOf(S).sw}°C, humidity ${regionOf(S).hum}%.`)}</small></section>
-   <section class="field" data-sec="place" data-adv><h3>${L('天氣','Weather')}</h3><div class="opts">${[['auto',['自動','Auto']],...Object.entries(WX).filter(([k])=>regionOf(S).w[k]>0).map(([k,w])=>[k,w.n])].map(([k,n])=>`<button class="opt" data-wx="${k}" aria-pressed="${S.wxMode===k}"><span>${N(n)}</span></button>`).join('')}</div>
+   <section class="field" data-sec="place"><h3>${L('天氣','Weather')}</h3>${wxOpts()}
      <small class="lede">${L('瓶子放在窗邊：天氣會改變光照和溫度；開口時下雨會沖淡氨、提高濕度；雷暴會打雷閃電。','The jar sits by a window: weather changes light and temperature; rain dilutes ammonia and raises humidity when open; storms bring lightning.')}</small></section>
-   ${aq?`<section class="field" data-sec="water"><h3>${L('水質','Water type')}</h3><div class="opts">${[['fresh',['淡水','Fresh']],['salt',['海水','Salt']]].map(([k,n])=>{const lk=k==='salt'&&S.water!=='salt'&&lockOf('feature','salt');return`<button class="opt" data-water="${k}" aria-pressed="${S.water===k}" ${lk?`disabled title="${esc(lockText(lk))}"`:''}><span>${lk?'🔒 ':''}${N(n)}</span>${lk?`<em>${esc(N(lk.t))}</em>`:''}</button>`;}).join('')}</div><small class="lede">${L('海馬、海月水母、寄居蟹和海葡萄要海水；其他淡水生物放入海水會死。','Seahorses, moon jellies, hermit crabs and sea grapes need salt water; freshwater life dies in it.')}</small></section>`:''}
+   ${aq?`<section class="field" data-sec="water"><h3>${L('水質','Water type')}</h3>${waterOpts()}<small class="lede">${L('海馬、海月水母、寄居蟹和海葡萄要海水；其他淡水生物放入海水會死。','Seahorses, moon jellies, hermit crabs and sea grapes need salt water; freshwater life dies in it.')}</small></section>`:''}
    <section class="field" data-sec="jar" data-adv><h3>${L('瓶形狀','Shape')}</h3><div class="opts">${Object.entries(SHAPES).map(([k,sh])=>`<button class="opt" data-shape="${k}" aria-pressed="${S.shape===k}">${shapeIcon(k)}<span>${N(sh.n)}</span></button>`).join('')}</div>
      <small class="lede">${L(`開口越窄，打開蓋時換氣越慢。現在開口換氣效率：${Math.round(J.open*100)}%`,`A narrower neck exchanges less air when open. Current opening efficiency: ${Math.round(J.open*100)}%`)}</small></section>
    <section class="field" data-sec="jar" data-adv><h3>${L('瓶材質','Material')}</h3><div class="opts">${Object.entries(MATS).map(([k,m])=>`<button class="opt" data-mat="${k}" aria-pressed="${S.mat===k}"><i class="sw" style="background:${matHex(k)};opacity:${Math.min(1,m.op*2.5+.3)}"></i><span>${N(m.n)}</span><em>${L('透光','light')} ${Math.round(m.tr*100)}%</em></button>`).join('')}</div>
@@ -529,10 +562,7 @@ function renderEnv(){
   chk('e-Real','real');const er=$('#e-Real');if(er)er.addEventListener('change',()=>{renderAll();toast(S.real?L('真實的瓶：所有生物和設定都可以使用，只作分析','Real tank: every species and setting is available, for analysis only'):L('轉回模擬瓶','Back to a simulated jar'));});chk('e-P','pump');chk('e-Fi','filter');chk('e-Ht','heater');chk('e-Fan','fan');chk('e-H','heat');chk('e-S','sealed');{const es=$('#e-S');if(es)es.addEventListener('change',renderEnv);}chk('e-B','breed');
   const ew=$('#e-W');if(ew)ew.onchange=()=>{if(!ew.checked&&!drainOk()){ew.checked=true;return;}fillWater(ew.checked);};
   const en=$('#e-name');en.oninput=()=>{S.jarName=en.value.trim().slice(0,16);renderJarSeg();save();};
-  const pe=$('#pane-env');bindPaneTags('env',pe);bindCustomRegion();
-  pe.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>{S.region=b.dataset.region;if(S.wxMode!=='auto'&&!(regionOf(S).w[S.wxMode]>0))S.wxMode='auto';if(!(regionOf(S).w[S.wx]>0))S.wx=typicalWx(S.region);renderEnv();renderMeters();save();toast(L('地區：','Region: ')+N(regionOf(S).n));});
-  pe.querySelectorAll('[data-wx]').forEach(b=>b.onclick=()=>{S.wxMode=b.dataset.wx;if(S.wxMode!=='auto')S.wx=S.wxMode;renderEnv();save();toast(S.wxMode==='auto'?L('天氣自動變化','Weather changes on its own'):L('天氣固定為','Weather fixed to ')+N(WX[S.wx].n));});
-  pe.querySelectorAll('[data-water]').forEach(b=>b.onclick=()=>{S.water=b.dataset.water;renderAll();save();toast(S.water==='salt'?L('已轉為海水','Switched to salt water'):L('已轉為淡水','Switched to fresh water'));});
+  const pe=$('#pane-env');bindPaneTags('env',pe);bindCustomRegion();bindPlace(pe,()=>{renderEnv();renderMeters();save();});
   pe.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{S.shape=b.dataset.shape;buildJar();renderEnv();renderJarList();renderEditor();save();toast(L('已換成','Changed to ')+N(SHAPES[S.shape].n));});
   pe.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{S.mat=b.dataset.mat;buildJar({keepCam:true});renderEnv();save();toast(L('已換成','Changed to ')+N(MATS[S.mat].n));});
   $('#e-presets').onclick=()=>$('#presetBtn').click();
@@ -541,7 +571,7 @@ function renderEnv(){
 function renderAll(){if(S.build)renderBuildBar();if(typeof renderOv==='function'){renderOv();renderIssuePop();}if(popIt)renderPop();renderChrome();renderJarSeg();renderModeSeg();renderSpeed();renderCatalog();renderJarList();renderEditor();renderEnv();renderMeters();if(ovOpen.L)renderBalance();}
 
 /* ================= 三個瓶 & 儲存 ================= */
-const SNAP_KEYS=['customRegion','terra','region','real','mode','V','shape','mat','sealed','light','feed','pump','filter','heater','fan','wc','mist','heat','water','filled','fill','level','hillH','breed','wxMode','wx','hour','day','chal','deathN'];
+const SNAP_KEYS=['customRegion','terra','region','real','mode','V','shape','mat','sealed','light','feed','pump','filter','heater','fan','wc','mist','heat','water','filled','fill','level','hillH','breed','envSet','wxMode','wx','hour','day','chal','deathN'];
 /* 瓶資料入閘檢查：分享連結同存檔都唔可以信（可以俾人改過，或者寫到一半壞咗）。
    只抄認得嘅欄位，數字、選項唔啱就用預設，所以後面畫 HTML 同模擬都收唔到古怪嘢。加新嘅瓶狀態要喺呢度加規則。 */
 const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
@@ -581,7 +611,7 @@ function restoreSnap(d){
   buildJar({keepChem:true});resetChem(S);Object.assign(S.c,d.c);S.log=d.log;S.hist=d.hist;
 }
 const blankSnap=i=>({terra:null,name:'',region:'hk',real:false,mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:false,light:12,feed:0,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,water:'fresh',filled:false,fill:1,level:0,hillH:6,breed:true,wxMode:'auto',wx:'sunny',hour:6,day:1,items:[]});
-function switchJar(i){if(i===S.cur)return;{const lk=jarLock(i);if(lk){toast(lockText(lk));return;}}S.jars[S.cur]=snapshot();S.cur=i;restoreSnap(S.jars[i]||blankSnap(i));renderAll();save();toast(L('轉了去 ','Switched to ')+jarNames()[i]);}
+function switchJar(i){if(i===S.cur)return;{const lk=jarLock(i);if(lk){toast(lockText(lk));return;}}S.jars[S.cur]=snapshot();S.cur=i;restoreSnap(S.jars[i]||blankSnap(i));renderAll();save();toast(L('轉了去 ','Switched to ')+jarNames()[i]);if(needSetup())openSetup();}
 const KEY='ecojar.v4';
 let saveT,saveFail=false;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const jars=S.jars.slice();jars[S.cur]=snapshot();S.jars=jars;localStorage.setItem(KEY,JSON.stringify({cur:S.cur,jars,ana:S.ana}));saveFail=false;}
   catch(e){if(!saveFail){saveFail=true;toast(L('⚠️ 無法儲存：瀏覽器空間已滿或禁止儲存，關閉後會失去這次的改動','⚠️ Cannot save: browser storage is full or blocked, so changes will be lost when you close'));}}},500);}

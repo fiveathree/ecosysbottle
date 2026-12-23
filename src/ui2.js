@@ -40,11 +40,11 @@ $('#edgeL').onclick=()=>setOv('L',!ovOpen.L);$('#edgeR').onclick=()=>setOv('R',!
 /* ---- 手機版：底部工具列 + 拉起面板 ----
    闊度 700px 以下：右邊面板變成由底部拉起嘅面板（半高／全高），用底部工具列揀分頁。 */
 const isPhone=()=>matchMedia('(max-width:700px)').matches;
-const DOCK_ICON={add:'＋',jar:'🫙',env:'⚙︎',ana:'🔍',play:'🏆'};
+const DOCK_ICON={add:'＋',preset:'🫙',env:'☁︎',ana:'🔍',play:'🏆'};
 const sheet={open:false,full:false};
-function renderDock(tabs){const d=$('#dock');if(!d)return;const short={add:['加入','Add'],jar:['瓶內','In jar'],env:['環境','Setup'],...(LITE?{}:{ana:['分析','Analyse'],play:['玩法','Play']})};
-  d.innerHTML=Object.keys(short).map(k=>`<button role="tab" data-dock="${k}" aria-selected="${sheet.open&&curTab===k}"><i aria-hidden="true">${DOCK_ICON[k]}</i><span>${N(short[k])}${k==='jar'?` ${S.items.filter(i=>i.alive).length}`:''}</span></button>`).join('');
-  d.querySelectorAll('[data-dock]').forEach(b=>b.onclick=()=>{const k=b.dataset.dock;if(sheet.open&&curTab===k){setSheet(false);return;}showTab(k);});}
+function renderDock(tabs){const d=$('#dock');if(!d)return;const short={add:['加入／瓶內','Add / In jar'],preset:['預設組合','Presets'],env:['環境和天氣','Setup'],...(LITE?{}:{ana:['分析','Analyse'],play:['玩法','Play']})};
+  d.innerHTML=Object.keys(short).map(k=>`<button role="tab" data-dock="${k}" aria-selected="${sheet.open&&curTab===k}"><i aria-hidden="true">${DOCK_ICON[k]}</i><span>${N(short[k])}${k==='add'?` ${S.items.filter(i=>i.alive).length}`:''}</span></button>`).join('');
+  d.querySelectorAll('[data-dock]').forEach(b=>b.onclick=()=>{const k=b.dataset.dock;if(k==='preset'){setSheet(false);$('#presetBtn').click();return;}if(sheet.open&&curTab===k){setSheet(false);return;}showTab(k);});}
 function setSheet(open,full){const p=$('#panel');if(open&&isPhone()){closePop();if(issueOpen){issueOpen=false;renderIssuePop();}} // 面板拉起時水缸得返上半截，彈窗放唔落
   sheet.open=open;if(full!=null)sheet.full=full;if(!open)sheet.full=false;
   p.classList.toggle('open',open);p.classList.toggle('full',sheet.full);p.style.height='';document.body.classList.toggle('sheet-open',open);
@@ -132,7 +132,7 @@ function fitOverlays(){const bb=$('#buildBar'),st=$('#stage'),inB=!bb.hidden,ph=
 let popIt=null;
 function select(it,ev,anchor){
   S.sel=it;
-  if(curTab==='jar'){renderJarList();renderEditor();if(!ev&&!anchor){const e=$('#editor');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});}}
+  if(curTab==='add'&&catOpen){catOpen=it.type;renderJarList();if(!ev&&!anchor){const e=$('#editor');if(e)e.scrollIntoView({block:'nearest',behavior:'smooth'});}}
   if(ev||anchor)openPop(it,ev,anchor);
   renderOvR();
 }
@@ -192,7 +192,7 @@ function renderPop(){
     if(v==='reset'){it.params.rotX=0;it.params.rotZ=0;}
     else{const [key,dv]=v.split(','),p=it.params;let n=(p[key]||0)+ +dv;if(key==='rot')n=(n%360+360)%360;else{if(n>180)n-=360;if(n<-180)n+=360;}p[key]=n;}
     placeItem(it);save();if(S.sel===it&&$('#editor'))renderEditor();});
-  $('#popMore').onclick=()=>{closePop();showTab('jar');renderJarList();renderEditor();const e=$('#editor');if(e)e.scrollIntoView({behavior:'smooth',block:'nearest'});if(innerWidth<920)$('.panel').scrollIntoView({behavior:'smooth',block:'start'});};
+  $('#popMore').onclick=()=>{if(!catOpen)catTop=$('#pane-add').scrollTop;catOpen=it.type;S.sel=it;closePop();showTab('add');renderJarList();const e=$('#editor');if(e)e.scrollIntoView({behavior:'smooth',block:'nearest'});if(innerWidth<920)$('.panel').scrollIntoView({behavior:'smooth',block:'start'});};
   $('#popDel').onclick=()=>{closePop();removeItem(it);};
 }
 
@@ -309,6 +309,27 @@ const zpipe=(u,T)=>new Response(new Blob([u]).stream().pipeThrough(new T('deflat
 async function packJar(){const o=snapshot();delete o.log;delete o.hist;o.real=false;delete o.chal;delete o.deathN;return b64u.enc(await zpipe(new TextEncoder().encode(JSON.stringify(o)),CompressionStream));}
 async function unpackJar(t){return JSON.parse(new TextDecoder().decode(await zpipe(b64u.dec(t),DecompressionStream)));}
 function openDlg(html){const d=$('#dlg');d.innerHTML=html;if(!d.open)d.showModal();d.onclick=e=>{if(e.target===d)d.close();};d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close());return d;}
+/* 開新瓶：先揀瓶嘅類型、地區同天氣；之後喺「環境和天氣」隨時再改 */
+const needSetup=()=>!S.envSet&&!S.items.length&&!S.terra&&!S.real&&!wLOf(S);
+function setupMode(k){S.mode=k==='aqua'?'aqua':'rain';S.level=k==='palu'?5:0;S.filled=false;S.fill=1;if(k!=='aqua')S.water='fresh';
+  const r=REGIONS[S.region];if(r.type==='biome'&&!r.modes.includes(k)){S.region='hk';S.wxMode='auto';S.wx=typicalWx('hk');}
+  buildJar({keepChem:true});resetChem(S);renderAll();}
+function openSetup(done){let next=done;
+  const draw=()=>{const y=$('#setupBody')?$('#setupBody').scrollTop:0,mk=modeKey();
+    const d=openDlg(`<h4>${L('先設定這個瓶','Set up this jar')}</h4><p class="lede">${L('之後隨時可以在「環境和天氣」再改。','You can change all of this later under Setup & weather.')}</p>
+    <div id="setupBody"><h3>${L('瓶的類型','Type of jar')}</h3><div class="opts">${[['aqua',['水族','Aquatic'],['全部是水','all water']],['rain',['雨林','Rainforest'],['陸地植物','land plants']],['palu',['水陸','Paludarium'],['一半水一半陸','half and half']]].map(([k,n,e])=>{const lk=k!==mk&&k!=='aqua'&&(lockOf('feature','rain')||k==='palu'&&lockOf('feature','palu'));return`<button class="opt" data-sm="${k}" aria-pressed="${mk===k}" ${lk?`disabled title="${esc(lockText(lk))}"`:''}><span>${lk?'🔒 ':''}${N(n)}</span><em>${N(e)}</em></button>`;}).join('')}</div>
+    ${mk==='aqua'?`<h3>${L('水質','Water type')}</h3>${waterOpts()}`:''}
+    <h3>${L('地區','Place')}</h3><div class="opts">${cityOpts(true)}${biomeOpts()}</div>
+    <h3>${L('天氣','Weather')}</h3>${wxOpts()}</div>
+    <div class="acts"><button class="btn" id="setupPreset">${L('改用預設組合','Use a preset instead')}</button><button class="btn primary" id="setupGo">${L('開始','Start')}</button></div>`);
+    d.classList.add('setupdlg');$('#setupBody').scrollTop=y;
+    const keep=f=>{const a=document.activeElement,k=a&&['sm','region','wx','water'].find(x=>a.dataset[x]),v=k&&a.dataset[k];f();if(k){const b=d.querySelector(`[data-${k}="${v}"]`);if(b)b.focus({preventScroll:true});}};
+    d.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>keep(()=>{setupMode(b.dataset.sm);draw();}));
+    bindPlace(d,()=>keep(()=>{renderEnv();renderMeters();draw();}));
+    $('#setupGo').onclick=()=>d.close();
+    $('#setupPreset').onclick=()=>{next=()=>{$('#presetBtn').click();if(done)$('#dlg').addEventListener('close',done,{once:true});};d.close();};
+    return d;};
+  draw().addEventListener('close',()=>{$('#dlg').classList.remove('setupdlg');Object.assign(S,{envSet:true,hour:6,day:1,hist:[],log:[]});renderAll();save();if(next)next();},{once:true});}
 $('#shareBtn').onclick=async()=>{
   if(!S.items.some(i=>i.alive)){toast(L('瓶子還是空的，先放些東西再分享','The jar is empty; add something first'));return;}
   let url;try{url=location.href.split('#')[0]+'#s='+await packJar();}catch(e){toast(L('這個瀏覽器無法建立分享連結','This browser cannot make share links'));return;}
@@ -355,8 +376,9 @@ const TOUR=[
   {sel:['#stage'],t:['這個就是你的瓶','This is your jar'],d:['單指拖動可以轉動瓶子，兩指可以縮放；按一隻生物可以查看資料、換顏色，或者用牠的第一視角觀看。','Drag to turn it and pinch to zoom. Tap a creature to see its details, change its colour or see through its eyes.']},
   {only:'full',sel:['#status'],t:['瓶子狀況如何','How is the jar doing?'],d:['綠色＝穩定，黃色＝要留意，紅色＝危險。按它查看有什麼問題，很多問題按一下就能處理。','Green is stable, amber needs watching, red is danger. Tap it to see the problems; many have a one-tap fix.']},
   {only:'full',sel:['#meters'],t:['水質和空氣','Water and air'],d:['溶氧、氨、溫度等等會隨時間變。讀數條變紅就要處理。','Oxygen, ammonia, temperature and more change over time. A red bar needs attention.']},
-  {only:'lite',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['動手打造','Build it up'],d:['在「加入」按圖片倒入細沙、擺石頭，再按「注水」看著水慢慢升起（隨時可以停止，也可以拖動水壺），最後種水草、放魚蝦。','Under Add, tap a picture to pour in sand and drop in stones, tap Fill and watch the water rise (stop any time, or drag the jug), then add plants, fish and shrimp.']},
-  {only:'lite',sel:['#presetBtn'],t:['想快一點？','In a hurry?'],d:['選一個預設組合，整個瓶會在你眼前一步步砌好。','Pick a preset and watch a whole jar being put together.']},
+  {only:'lite',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['動手打造','Build it up'],d:['在「加入／瓶內」按 + 倒入細沙、擺石頭（按圖片可以看狀態和說明），再按「注水」看著水慢慢升起（隨時可以停止，也可以拖動水壺），最後種水草、放魚蝦。','Tap + to pour in sand (tap a picture for its status and details) and drop in stones, tap Fill and watch the water rise (stop any time, or drag the jug), then add plants, fish and shrimp.']},
+  {only:'lite',sel:['[data-dock="env"]','#envBtn'],t:['環境和天氣','Setup and weather'],d:['剛才選的地區和天氣，隨時可以在這裡再改。','Change the place and weather you just picked at any time.']},
+  {only:'lite',sel:['[data-dock="preset"]','#presetBtn'],t:['想快一點？','In a hurry?'],d:['選一個預設組合，整個瓶會在你眼前一步步砌好。','Pick a preset and watch a whole jar being put together.']},
   {only:'full',sel:['[data-dock="add"]','.tabs [data-tab="add"]'],t:['加入生物和造景','Add life and scenery'],d:['由細沙、石頭開始，再加水草、細菌，最後才加魚蝦。卡片上寫著每種生物需要什麼。','Start with sand and stones, then plants and bacteria, and add fish and shrimp last. Each card shows what it needs.']},
   {sel:['#balBtn'],t:['一鍵平衡','Auto-balance'],d:[`不知道怎麼調？按「一鍵平衡」，它會試算未來幾天，加水草、調整光照和餵食，盡量保住每一隻生物。${LITE?'這個按鈕變紅，就是有生物不舒服。':''}`,(LITE?'When this button turns red, something is unwell. ':'')+'Not sure what to change? Auto-balance simulates the next few days and adjusts plants, light and food to keep everything alive.']},
   {sel:['#playBtn'],t:['時間','Time'],d:['暫停或者加快時間。1 日／秒最快，可以看到生物生 BB。','Pause or speed up time. At 1 day per second you can watch animals have young.']},

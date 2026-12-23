@@ -512,25 +512,41 @@ html,body{overflow:hidden;overscroll-behavior:none}
 .card.water .ctr{grid-column:1/-1;grid-row:auto;justify-self:stretch}.card.water .ctr .wide{flex:1;height:42px;font-size:14px;font-weight:700}
 .card.tile{position:relative;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--surface);border:2px solid transparent;box-shadow:0 1px 5px rgba(10,40,45,.1);text-align:center}
 .card.tile.has{border-color:var(--accent)}
-.pic{position:relative;border:0;padding:0;width:100%;aspect-ratio:1.12;border-radius:10px;background:radial-gradient(circle at 50% 38%,var(--surface),var(--accent-soft));overflow:hidden}
+.picw{position:relative}
+.pic{display:block;position:relative;border:0;padding:0;width:100%;aspect-ratio:1.12;border-radius:10px;background:radial-gradient(circle at 50% 38%,var(--surface),var(--accent-soft));overflow:hidden}
 .th{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .3s,transform .2s}.th.on{opacity:1}
 .pic:hover:not(:disabled) .th{transform:scale(1.1)}
 .pic:disabled{opacity:.5;cursor:default}
-.plus{position:absolute;right:5px;bottom:5px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-style:normal;font-size:19px;line-height:25px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
-.pic:disabled .plus{display:none}
+.plus{position:absolute;right:4px;bottom:4px;border:0;padding:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-style:normal;font-size:21px;line-height:32px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.plus::after{content:"";position:absolute;inset:-8px}
+.plus:active{transform:scale(.92)}.plus:disabled{opacity:.35;cursor:default}
 .tile .nm{justify-content:center;font-size:12.5px;line-height:1.3;min-height:2.6em;align-items:center}
 .tile .ctr{align-self:center;gap:8px;visibility:hidden}.tile.has .ctr{visibility:visible}
 .tile .ctr button{width:30px;height:30px;border-radius:50%;font-size:16px}
-.need{font-size:11px;color:var(--warn);line-height:1.25}
+.need{font-size:11px;color:var(--warn);line-height:1.25;min-height:1.25em;display:block}
+.need.st.good{color:var(--good)}.need.st.bad{color:var(--bad);font-weight:700}
 .inf{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);font:italic 700 12px/1 Georgia,serif;padding:0;vertical-align:middle;position:relative}
 .inf::after{content:'';position:absolute;inset:-9px}
 .inf:hover{color:var(--accent);border-color:var(--accent)}
-.tile>.inf{position:absolute;left:10px;top:10px;z-index:1}
 .infopop{position:fixed;z-index:70;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:0 12px 40px rgba(0,0,0,.28);font-size:13px}
 .infopop p{margin:4px 0 8px}.infopop em{color:var(--muted);font-size:12px}
 .toast{z-index:80;box-shadow:var(--shadow);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis}
 .toast.act.on{pointer-events:auto;padding-right:6px}
 .toast button{margin-left:12px;border:0;border-radius:99px;padding:6px 14px;background:var(--accent);color:var(--on-accent);font-weight:700}
+/* 種類詳情 */
+.pane.det :is(#catBar,#catList){display:none}
+.det-top{display:flex;gap:14px;align-items:center;margin:12px 0}.det-top .pic{width:124px;flex:none}.det-top .th{height:110px}.det-top h2{font-size:20px;margin:0}.det-top em{color:var(--muted);font-size:12px}
+.det-top .ctr{margin-top:8px;justify-content:flex-start}.det-info p{margin:0 0 8px}
+#jarlist h3{margin:16px 0 8px}#jarlist .ed-head{display:none}
+/* 環境和天氣：由頂部嘅掣打開，取代成塊面板 */
+.panehead{display:none;align-items:center;justify-content:space-between;padding:10px 8px 8px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.panel.env .panehead{display:flex}.panel.env .tabs{display:none}
+.top .btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+/* 開新瓶 */
+.setupdlg .lede{margin:0 0 12px}
+.dlg.setupdlg{width:min(600px,calc(100vw - 24px))}
+#setupBody{height:min(580px,calc(100vh - 200px));overflow-y:auto;padding-right:6px}#setupBody h3{margin:14px 0 8px}#setupBody h3:first-child{margin-top:0}
+.setupdlg .opts{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
 @media (min-width:701px){.toast{bottom:auto;top:108px;left:calc((100% - var(--pw,0px))/2)}}
 @media (min-width:701px) and (max-width:1120px){.top{flex-wrap:wrap}.brand{display:none}.bar .grp.time .tag{display:none}}
 /* ---- 手機：頂部兩行，個瓶食晒中間，底部工具列＋拉起面板 ---- */
@@ -541,11 +557,10 @@ html,body{overflow:hidden;overscroll-behavior:none}
   .brand{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
   .ctrls{display:contents}
   .jars{grid-area:1/1}.grp.adv{grid-area:1/2;justify-self:end}.grp.more{grid-area:1/3}
-  .seg.mode{grid-area:2/1/3/3}.seg.mode button{flex:1;padding:8px 4px}#presetBtn{grid-area:2/3}
+  .seg.mode{grid-area:2/1/3/4}.seg.mode button{flex:1;padding:8px 4px}#presetBtn,#envBtn{display:none}
   .jars button{padding:7px 9px;min-width:0}.top .seg button{padding:7px 9px}.top .btn{padding:8px 11px;min-height:0}
   .top{grid-template-columns:minmax(0,1fr) auto auto}.jars{justify-self:start;max-width:100%}
   .top :is(.jars,.grp.adv .seg) button{font-size:12.5px;padding-inline:8px}
-  #presetBtn{font-size:13px}
   .main{display:flex;flex-direction:column}
   .stage{position:relative;flex:1;inset:auto;border-radius:18px;overflow:hidden}
   .hint{display:none}
@@ -563,7 +578,7 @@ html,body{overflow:hidden;overscroll-behavior:none}
   .catbar{background:var(--surface);backdrop-filter:none}
   .ov{width:150px;top:50px}.ovL{width:calc(100% - 20px);z-index:7}.edge{top:50px}.edgeL.open{display:none}
   body.sheet-open .app{padding-bottom:calc(60px + var(--sheet) + var(--safe-b))}
-  body.sheet-open :is(.seg.mode,#presetBtn,.grp.act,.meters,.ov,.edge,#dnBtn,#taskChip){display:none}
+  body.sheet-open :is(.seg.mode,.grp.act,.meters,.ov,.edge,#dnBtn,#taskChip){display:none}
   body.building .app{padding-bottom:calc(8px + var(--safe-b))}
   body.building :is(.top,.hud,.ov,.edge,.dock,.bb-head){display:none}
   .buildbar{padding:8px;gap:6px;left:6px;right:6px;bottom:6px}

@@ -7,7 +7,8 @@ if(!load()){
 }
 renderAll();resize();fitOverlays();
 if(saveBroken)openDlg(`<h4>${L('上次的存檔讀不到','Your last save could not be read')}</h4><p>${L('存檔資料已損壞，所以先開了一個新瓶。舊資料已在這個瀏覽器保留了備份，其他設定不受影響。','The saved data is damaged, so a new jar was opened. The old data is kept as a backup in this browser; other settings are not affected.')}</p><div class="acts"><button class="btn primary" data-close>${L('知道了','OK')}</button></div>`);
-{const shared=location.hash.startsWith('#s=');checkShareLink();if(!shared&&!saveBroken&&pref.get('ecojar.tour')!=='1')setTimeout(startTour,700);} // 第一次嚟：新手教學
+{const shared=location.hash.startsWith('#s=');checkShareLink();const tour1=()=>{if(pref.get('ecojar.tour')!=='1')setTimeout(startTour,300);};
+  if(!shared&&!saveBroken)setTimeout(()=>needSetup()?openSetup(tour1):tour1(),400);} // 新瓶先設定環境；第一次嚟再行新手教學
 let last=performance.now(),acc=0,lastUI=0,lastBal=0,lastSave=0,lastOv=0;
 const editing=()=>{const a=document.activeElement;return a&&a.closest&&a.closest('#editor,#catBar,#pane-env,#pane-ana')&&['INPUT','SELECT'].includes(a.tagName);};
 /* 撳緊掣嗰刻唔好重畫清單：mousedown 同 mouseup 之間換走粒掣，瀏覽器就唔會送出 click */

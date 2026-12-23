@@ -4,6 +4,7 @@
     <div class="jars" id="jarSeg" role="group" aria-label="Jars"></div>
     <div class="seg mode" id="modeSeg" role="group" aria-label="Mode"></div>
     <button class="btn" id="presetBtn"></button>
+    <button class="btn" id="envBtn" aria-pressed="false"></button>
     <div class="ctrls">
       <div class="grp adv"><div class="seg" id="advSeg" role="group"></div></div>
       <div class="grp more"><button class="btn" id="moreBtn" aria-haspopup="menu" aria-expanded="false">⋯</button><div class="menu" id="moreMenu" role="menu" hidden><button role="menuitem" id="shareBtn"></button><button role="menuitem" id="langBtn"></button><button role="menuitem" id="tourBtn"></button><button role="menuitem" id="qBtn"></button></div></div>
@@ -31,13 +32,11 @@
       <div class="grab" id="grab" role="button" tabindex="0"><span></span></div>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="add" aria-selected="true"></button>
-        <button role="tab" data-tab="jar" aria-selected="false"></button>
-        <button role="tab" data-tab="env" aria-selected="false"></button>
         <button role="tab" data-tab="ana" aria-selected="false"></button>
         <button role="tab" data-tab="play" aria-selected="false"></button>
       </nav>
+      <div class="panehead" id="envHead"><b></b><button class="x" id="envX">×</button></div>
       <div class="pane" id="pane-add"></div>
-      <div class="pane" id="pane-jar" hidden></div>
       <div class="pane" id="pane-env" hidden></div>
       <div class="pane" id="pane-ana" hidden></div>
       <div class="pane" id="pane-play" hidden></div>

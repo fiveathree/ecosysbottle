@@ -47,7 +47,22 @@ const small=T=>T.J.H*.02;
   T.addItem('guppy',null,true);run(T,4);const c=JSON.stringify(S.c),w=S.wL;S.c.NO3=20;T.fillWater(false);run(T,2);T.stopPour();ok(S.filled&&S.fill>.05&&S.fill<.98&&S.items.some(i=>i.type==='guppy'&&i.alive)&&Math.abs(S.c.NO3/S.wL-20/w)<1e-6,'抽水中途停：魚冇事，水質濃度不變');
   const n=S.items.length,fl=S.fill;T.emptyJar();D.querySelector('#toast button').onclick();ok(S.items.length===n&&Math.abs(S.fill-fl)<1e-6,'一鍵清空之後可以「復原」');}
 {const T=lite(),{S,J}=T;S.mode='rain';T.loadPreset(Object.entries(T.PRESETS.rain).find(([,p])=>p.level>0)[0]);run(T,13);const l0=S.level;T.setLevel(l0+4);run(T,2.2);T.stopPour();ok(S.level>=l0&&S.level<l0+4&&Math.abs(J.waterTop-J.waterGoal)<1e-9,'水陸缸加水中途停：水位 '+l0+' → '+S.level+' cm');}
-{const T=lite(),D=T.w.document;ok(D.querySelectorAll('#catList .tile .pic img').length>20&&D.querySelector('[data-inf="guppy"],[data-inf="shrimp"]'),'目錄用圖片，每張有 ⓘ');const q=D.querySelector('#qBtn');const a=q.textContent;q.onclick();ok(q.textContent!==a&&T.w.localStorage.getItem('ecojar.q'),'畫質可以揀');}
+{const T=lite(),D=T.w.document;ok(D.querySelectorAll('#catList .tile .pic img').length>20&&D.querySelectorAll('[data-open]').length===D.querySelectorAll('[data-add]').length,'目錄用圖片：按圖看狀態，按 + 加入');const q=D.querySelector('#qBtn');const a=q.textContent;q.onclick();ok(q.textContent!==a&&T.w.localStorage.getItem('ecojar.q'),'畫質可以揀');}
+{const T=lite(),{S}=T,D=T.w.document,q=s=>D.querySelector(s),d=q('#dlg'); // 開新瓶先設定環境
+  ok(T.needSetup(),'新瓶要先設定環境');T.openSetup();ok(d.open&&q('#dlg [data-region]')&&q('#dlg [data-wx]')&&q('#dlg [data-sm]'),'設定視窗有類型、地區、天氣');
+  q('#dlg [data-sm="palu"]').onclick();ok(S.mode==='rain'&&S.level>0,'揀到水陸');q('#dlg [data-sm="aqua"]').onclick();ok(S.mode==='aqua'&&!S.filled&&T.J.waterTop===null,'轉返水族：空瓶唔會自己有水');
+  q('#dlg [data-region="tokyo"]').onclick();q('#dlg [data-wx="rain"]').onclick();q('#setupGo').onclick();d.dispatchEvent(new T.w.Event('close'));
+  ok(S.region==='tokyo'&&S.wx==='rain'&&S.wxMode==='rain'&&S.envSet&&!T.needSetup(),'揀完有效，之後唔會再問');ok(T.cleanSnap(JSON.parse(JSON.stringify(T.snapshot()))).envSet===true,'記得已經設定過');
+  q('#envBtn').onclick();ok(!q('#pane-env').hidden&&q('#pane-env [data-region="hk"]'),'之後按「環境和天氣」可以再改');q('#pane-env [data-region="hk"]').onclick();ok(S.region==='hk','改到地區');q('#envBtn').onclick();ok(!q('#pane-add').hidden,'再按一次返去目錄');
+  T.loadPreset('eco');ok(!T.needSetup(),'用預設組合唔使再設定');}
+{const T=lite(),{S}=T,D=T.w.document,q=s=>D.querySelector(s); // 加入同瓶內合一
+  ok(!q('[data-tab="jar"]')&&!q('#pane-jar'),'冇獨立「瓶內」分頁');T.addItem('sand',null,true);q('[data-open="sand"]').onclick();ok(S.items.length===1&&q('#pane-add').classList.contains('det')&&/cm 厚/.test(q('#jarlist').textContent)&&q('#p-depth'),'按細沙圖：見到瓶內細沙嘅狀態同設定，唔會多加一份');
+  q('#detBack').onclick();ok(!q('#pane-add').classList.contains('det')&&/cm 厚/.test(q('[data-card="sand"] .need').textContent),'返回目錄，圖卡都有狀態');
+  q('[data-open="guppy"]').onclick();q('#detAdd').onclick();q('#detAdd').onclick();ok(D.querySelectorAll('#jarlist [data-uid]').length===2,'詳情入面可以加，逐隻列出');D.querySelector('#jarlist [data-uid]').onclick();ok(q('#editor #p-name'),'按一隻打開設定');q('#detRm').onclick();ok(D.querySelectorAll('#jarlist [data-uid]').length===1,'可以減');q('#detBack').onclick();
+  q('[data-tag="in"]').onclick();ok(D.querySelectorAll('#catList [data-card]').length===2&&/瓶內 2/.test(q('[data-tag="in"]').textContent),'「瓶內」標籤只列瓶內嘅嘢');}
+{const T=lite(),D=T.w.document,P=T.w.HTMLElement.prototype; // jsdom 冇排版，畀佢一個假闊度
+  Object.defineProperty(P,'clientWidth',{get:()=>300,configurable:true});P.getBoundingClientRect=function(){return this.matches('[data-tag]')?{left:100,right:150,top:0,bottom:20,width:50,height:20}:{left:0,right:300,top:0,bottom:20,width:300,height:20};};
+  D.querySelector('#tagRow').scrollLeft=120;[...D.querySelectorAll('[data-tag]')].pop().click();const a=D.querySelector('#tagRow');T.showTab('env');T.showTab('add');ok(a.scrollLeft===120&&a.querySelector('[aria-pressed="true"]')===a.lastElementChild,'揀標籤：標籤列留喺原位，唔會跳返開頭');}
 {const T=lite(),S=T.S,b=()=>T.w.document.querySelector('#waterBtn').onclick();S.mode='aqua';T.loadPreset('eco');b();const kept=S.filled;b();ok(kept&&!S.filled,'有動物時抽水要撳兩下');}
 {const T=lite();T.w.matchMedia=q=>({matches:/reduced-motion/.test(q),addEventListener(){}});T.fillWater(true);T.addItem('stone',null,true);ok(T.J.waterTop===T.J.waterGoal&&!T.fxBusy(),'系統設定咗減少動態：即刻到位');}
 {const T=lite();let calls=0;T.w.Storage.prototype.setItem=()=>{calls++;throw new Error('full');};T.addItem('sand',null,false);
