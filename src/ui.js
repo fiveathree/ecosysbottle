@@ -83,7 +83,7 @@ function renderChrome(){
   $('#brandT').textContent=L('生態瓶實驗室','Eco Jar Lab');$('#brandS').textContent=L('ECO JAR LAB','生態瓶實驗室');
   $('#playBtn').textContent=S.running?L('暫停','Pause'):L('繼續','Play');
   $('#feedBtn').textContent=L('立即餵食','Feed now');renderAdvSeg();$('#buildHdr').textContent=S.build?L('完成造景','Finish building'):(lockOf('feature','build')?'🔒 ':'')+L('自訂造景','Build');if(typeof renderTaskChip==='function')renderTaskChip();$('#buildHdr').classList.toggle('on',!!S.build);$('#balBtn').textContent=L('一鍵平衡','Auto-balance');$('#qBtn').textContent=N({auto:['🎨 畫質：自動','🎨 Graphics: auto'],high:['🎨 畫質：高','🎨 Graphics: high'],low:['🎨 畫質：省電','🎨 Graphics: battery saver']}[Q.mode]);$('#shareBtn').textContent=L('🔗 分享這個瓶','🔗 Share this jar');$('#presetBtn').textContent=L('預設組合','Presets');$('#envBtn').textContent=L('環境和天氣','Setup & weather');$('#envHead').firstChild.textContent=L('環境和天氣','Setup & weather');$('#envX').setAttribute('aria-label',L('關閉','Close'));
-  $('#langBtn').textContent=LANG==='en'?'🌐 中文':'🌐 English';$('#moreBtn').setAttribute('aria-label',L('更多','More'));$('#tourBtn').textContent=L('🧭 新手教學','🧭 Quick guide');$('#langBtn').setAttribute('aria-label',L('Switch to English','切換到中文'));
+  $('#saveBtn').textContent=L('匯出／匯入存檔','Export / import save');$('#langBtn').textContent=LANG==='en'?'🌐 中文':'🌐 English';$('#moreBtn').setAttribute('aria-label',L('更多','More'));$('#tourBtn').textContent=L('🧭 新手教學','🧭 Quick guide');$('#langBtn').setAttribute('aria-label',L('Switch to English','切換到中文'));
   if(!clearArm)$('#clearBtn').textContent=L('一鍵清空','Empty jar');
   const tabs={add:['加入／瓶內','Add / In jar'],bal:['平衡分析','Balance'],ana:['分析水缸','Analyse a tank'],play:['玩法','Play']};
   document.querySelectorAll('.tabs button').forEach(b=>{b.textContent=N(tabs[b.dataset.tab])+(b.dataset.tab==='add'?` (${S.items.filter(i=>i.alive).length})`:'');});
@@ -618,8 +618,12 @@ function restoreSnap(d){
 const blankSnap=i=>({terra:null,name:'',region:'hk',real:false,mode:'aqua',V:4,shape:'jar',mat:'glass',sealed:false,light:12,feed:0,pump:false,filter:false,heater:false,fan:false,wc:0,mist:0,heat:false,water:'fresh',filled:false,fill:1,level:0,hillH:6,breed:true,wxMode:'auto',wx:'sunny',hour:6,day:1,items:[]});
 function switchJar(i){if(i===S.cur)return;{const lk=jarLock(i);if(lk){toast(lockText(lk));return;}}S.jars[S.cur]=snapshot();S.cur=i;restoreSnap(S.jars[i]||blankSnap(i));renderAll();save();toast(L('轉了去 ','Switched to ')+jarNames()[i]);if(needSetup())openSetup();}
 const KEY='ecojar.v4';
-let saveT,saveFail=false;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{const jars=S.jars.slice();jars[S.cur]=snapshot();S.jars=jars;localStorage.setItem(KEY,JSON.stringify({cur:S.cur,jars,ana:S.ana}));saveFail=false;}
-  catch(e){if(!saveFail){saveFail=true;toast(L('⚠️ 無法儲存：瀏覽器空間已滿或禁止儲存，關閉後會失去這次的改動','⚠️ Cannot save: browser storage is full or blocked, so changes will be lost when you close'));}}},500);}
+let saveT,saveFail=false;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,500);}
+function saveNow(){clearTimeout(saveT);try{const jars=S.jars.slice();jars[S.cur]=snapshot();S.jars=jars;localStorage.setItem(KEY,JSON.stringify({cur:S.cur,jars,ana:S.ana}));saveFail=false;}
+  catch(e){if(!saveFail){saveFail=true;toast(L('⚠️ 無法儲存：瀏覽器空間已滿或禁止儲存，關閉後會失去這次的改動','⚠️ Cannot save: browser storage is full or blocked, so changes will be lost when you close'));}}}
+/* 匯出／匯入：只帶進度，介面設定（語言、畫質等）唔帶 */
+$('#saveBtn').onclick=()=>window.openSaveTransfer({id:'ecosysbottle',name:L('生態瓶實驗室','Eco Jar Lab'),lang:LANG,flush:saveNow,keys:[KEY,...['ach','col','unl','task','all'].map(k=>'ecojar.'+k)],
+  check:(k,d)=>k===KEY?Array.isArray(d.jars)&&d.jars.length<=3&&d.jars.some(Boolean)&&d.jars.every(j=>j===null||!!cleanSnap(j)):k==='ecojar.all'?d===0||d===1:!!d&&typeof d==='object'&&!Array.isArray(d)});
 /* 舊版自動改嘅瓶名（「瓶 1」「瓶 1（分出）」「（試）」）清走，顯示返預設「瓶1」；自己改嘅名保留 */
 function cleanJarName(n){if(!n)return'';const t=String(n).replace(/(（分出）|（試）| \(split\)| \(trial\))+$/,'');return /^(瓶 ?\d+|Jar \d+)$/.test(t)?'':t;}
 let saveBroken=false;
